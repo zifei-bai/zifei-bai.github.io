@@ -136,13 +136,13 @@ html[data-lang=en] .gcopy{--y:31!important}
 @media (orientation:portrait) and (min-aspect-ratio:66/100){.campus{--mw:182!important;--mx:34!important}#may .word{--my:12.5!important}#may .gcopy{--my:22.5!important}.balloons{--mw:21!important}}
 .party{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .party.front{z-index:5}
-.bigm::before{content:"";position:absolute;left:2%;right:-3%;bottom:-3.5%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(24,52,20,.5),rgba(24,52,20,.22) 60%,transparent)}
-.bigm img{position:relative}
+.usign::before{content:"";position:absolute;left:2%;right:-3%;bottom:-3.5%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(24,52,20,.5),rgba(24,52,20,.22) 60%,transparent)}
+.usign img{position:relative}
 .sway{transform-origin:50% 96%;animation:sway 5.5s ease-in-out infinite alternate}
 .s2{animation-duration:6.7s;animation-delay:-3s}
 @keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 @media (orientation:portrait) and (min-aspect-ratio:52/100) and (max-aspect-ratio:66/100){ /* short phones: a lower building, tighter words */
-  .campus{--mw:186!important;--mx:25!important}.balloons{--mw:23.5!important}
+  .campus{--mw:186!important;--mx:25!important}.balloons{--mw:21.5!important}
   #may .word{--my:13.5!important}html[data-lang=zh] #may .word{--mw:44!important}html[data-lang=en] #may .word{--mw:74!important}
   #may .gcopy{--my:20!important;line-height:1.35}.gcopy .deg{margin-top:.35em}
 }

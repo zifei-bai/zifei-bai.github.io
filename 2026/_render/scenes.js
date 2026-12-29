@@ -17,10 +17,30 @@ const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str
 
 // April breaks in two: the whole word, the piece above the break (_a) and the one below it (_b)
 [['',0],['_a',1],['_b',-1]].forEach(([x,part])=>{ T('w_apr_zh'+x,'失望','#7f90ba',{h:900,crack:{part,w:1.95,top:.5,bot:-.33,n:11,amp:.07,seed:64007,hairs:7}}); T('w_apr_en'+x,'LET DOWN','#7f90ba',{fat:.03,h:640,crack:{part,w:4.75,top:.33,bot:-.2,n:22,amp:.075,seed:23007,hairs:10}}); });
-// May: the block M (outline measured from a photo), maize in front and blue on the sides
+// May: the block M (outline measured from a photo), maize in front and blue on the sides. Not on the page at the moment; the balloons reuse its outline
 const HM=[[0,.61],[.266,1],[.68,1],[.68,.72],[.577,.72],[.577,.283],[.68,.283],[.68,0],[.181,0],[.181,.283],[.278,.283],[.278,.56],[0,.18]];
 T('block_m','M','#ffcb05',{shape:[...HM,...HM.slice(1,-1).reverse().map(([x,y])=>[-x,y])],side:'#1c3f7d',fat:0,dep:.17,rnd:.05,h:1500,az:-22,el:7,blur:2});
 S.w_may_zh.h=1100; S.w_may_en.h=600;
+// May: the stone sign in front of the Michigan Union (dark granite, cream letters, brick posts)
+const M_SHAPE=[...HM,...HM.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+S.union_sign={w:2300,h:700,az:-5,el:6,dist:24,H:2.02,tgt:[0,.74,0],bound:3.5,sh:0,step:.8,text:{str:'Michigan Union',font:'700 $ "Iowan Old Style"',mat:{c:'#fff'},fat:.012,ls:4},
+ mats:{gran:{c:'#3b2a2b',r:.26},let:{c:'#fff0d6',r:.5},stone:{c:'#e6cdb0',r:.75},brick:{c:'#b9482f',r:.75},mort:{c:'#e3c3a4',r:.9}},code:`
+float bricks(vec3 q){ float u=abs(q.x)>abs(q.z)?q.z:q.x; float row=floor(q.y/.15); vec2 g=vec2(fract(u/.30+.5*mod(row,2.))-.5,fract(q.y/.15)-.5)*vec2(.30,.15); return min(.15-abs(g.x),.075-abs(g.y)); }
+vec2 map(vec3 p){ vec2 r=vec2(box(p-vec3(0,.74,0),vec3(2.42,.56,.17),.03),float(M_gran)); r=U(r,vec2(box(p-vec3(0,.09,0),vec3(2.50,.10,.27),.04),float(M_stone))); r=U(r,vec2(box(p-vec3(0,1.33,0),vec3(2.50,.075,.27),.045),float(M_stone)));
+ vec3 q=vec3(abs(p.x)-2.74,p.y-.70,p.z); float b=box(q,vec3(.31,.70,.31),.04); if(b<.08) b+=.016*(1.-smoothstep(.004,.022,bricks(vec3(q.x,p.y,q.z)))); r=U(r,vec2(b,float(M_brick))); r=U(r,vec2(box(q-vec3(0,.76,0),vec3(.38,.085,.38),.05),float(M_stone))); r=U(r,vec2(box(q-vec3(0,-.62,0),vec3(.36,.09,.36),.04),float(M_stone)));
+ vec2 u=(p.xy-vec2(0,.745))/.595; vec2 c=clamp(u/uTxS+.5,.004,.996); float t=(texture(uTx,c).r-.012+length((u/uTxS+.5-c)*uTxS))*.595; r=U(r,vec2(ext(t,p.z-.17,.035,.018),float(M_let))); return r; }`,
+ paint:`if(id==M_gran){ float a=noise(p*26.),b=noise(p*61.+7.); m.c*=.62+.75*a*b*1.6; if(a*b>.50) m.c=mix(m.c,vec3(.30,.13,.09),.55); } if(id==M_brick){ vec3 q=vec3(abs(p.x)-2.74,p.y,p.z); if(bricks(q)<.011) m.c=vec3(.72,.50,.34); else { float row=floor(p.y/.15),u=abs(q.x)>abs(q.z)?q.z:q.x; m.c*=.82+.36*h13(vec3(row,floor(u/.30+.5*mod(row,2.)),sign(p.x))); } }`};
+// May: chubby toy balloons, two columns (star, round one with the block M, star)
+const BAL=(az,t1,t2,y1,ph)=>({w:620,h:1840,az,el:4,dist:22,H:5.62,tgt:[0,2.63,0],bound:3.1,sh:0,step:.75,q:1.6,text:{str:'M',shape:M_SHAPE,mat:{c:'#fff'},fat:0},mats:{maize:{c:'#ffcb05',r:.34},blue:{c:'#18428c',r:.38},m:{c:'#ffcb05',r:.35},sb:{c:'#18428c',r:.5},sm:{c:'#ffcb05',r:.5}},code:`
+float rc(vec2 q,float r1,float r2,float h){ float b=(r1-r2)/h,a=sqrt(1.-b*b),k=dot(q,vec2(-b,a)); return k<0.?length(q)-r1:k>a*h?length(q-vec2(0,h))-r2:dot(q,vec2(a,b))-r1; }
+float st(vec3 p){ p.z*=1.05; float d=1e3; for(int i=0;i<5;i++){ float a=float(i)*1.256637; vec2 e=vec2(sin(a),cos(a)); d=smin(d,rc(vec2(length(vec2(p.x*e.y-p.y*e.x,p.z)),dot(p.xy,e)),.40,.135,.70),.13); } return d*.92; }
+vec2 map(vec3 p){ vec3 q=p-vec3(0,4.50,0); q.xz*=rot(${y1.toFixed(3)}); q.xy*=rot(${t1.toFixed(3)}); vec2 r=vec2(st(q),float(M_maize)); q=p-vec3(0,1.88,.02); q.xy*=rot(${t2.toFixed(3)}); r=U(r,vec2(st(q),float(M_maize)));
+ q=p-vec3(0,3.22,-.02); float b=ell(q,vec3(.70,.68,.50)); r=U(r,vec2(b,float(M_blue))); vec2 u=q.xy/.62+vec2(0,.0); vec2 c=clamp(u/uTxS+.5,.01,.99); float t=(texture(uTx,c).r+length((u/uTxS+.5-c)*uTxS))*.62; r=U(r,vec2(max(smax(b-.028,t,.03),-q.z),float(M_m)));
+ r=U(r,vec2(cone(p-vec3(0,1.17,0),.11,.05,.13,.02),float(M_maize)));
+ if(p.y<1.35){ float y=p.y; float e=max(y-1.18,.37-y); vec2 w=vec2(sin(y*11.+${ph.toFixed(2)}),cos(y*11.+${ph.toFixed(2)}))*.085; r=U(r,vec2(max(length(p.xz-vec2(-.05,0)-w)-.030,e)*.6,float(M_sb))); r=U(r,vec2(max(length(p.xz-vec2(.05,0)+w)-.030,e)*.6,float(M_sm))); }
+ float a=atan(p.z,p.x); float s=ell(p-vec3(0,.15,0),vec3(.29,.20,.29)); s=smin(s,cone(p-vec3(0,.28,0),.09,.20+.022*sin(a*7.),.17,.03),.06); r=U(r,vec2(s*.8,float(M_blue))); return r; }`,
+ paint:`vec3 hd=normalize(vec3(-.52,.62,.59)); float k=0.; if(id==M_blue&&p.y>2.){ k=smoothstep(.952,.968,dot(n,normalize(vec3(-.60,.58,.55))))+smoothstep(.992,.996,dot(n,normalize(vec3(-.80,.18,.57)))); } if(id==M_maize&&p.y>1.3){ vec2 q=p.xy-vec2(0,p.y>3.2?4.50:1.88); k=smoothstep(.10,.075,length((q-vec2(-.17,.22))*mat2(.8,.6,-.6,.8)*vec2(1.,.52)))+smoothstep(.040,.028,length(q-vec2(-.29,.06))); } if(k>0.) m.c=mix(m.c,id==M_blue?vec3(.42,.62,.95):vec3(1.,.95,.62),min(k,1.)*.85);`});
+S.balloons_l=BAL(12,-.12,.10,.42,0.); S.balloons_r=BAL(-10,.08,-.10,-.10,1.6);
 for (const k of ['w_dec_zh','w_dec_en']) S[k].text.cols=['#4285f4','#ea4335','#ffffff','#34a853'];
 /* ---------- Jan–Feb: snow ---------- */
 S.pine={w:660,h:900,H:3.1,tgt:[0,1.27,0],mats:{leaf:{c:'#3f8f7c',r:.65},trunk:{c:'#8a5a3c'},snow},code:`vec2 map(vec3 p){ float a=atan(p.z,p.x); vec2 r=vec2(cyl(p-vec3(0,.2,0),.13,.25,.03),float(M_trunk)); 
