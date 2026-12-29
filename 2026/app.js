@@ -214,22 +214,22 @@
     const el = size.map(([w, , k]) => { const e = new Image(); e.alt = ''; e.decoding = 'async'; e.style.setProperty('--n', w / k); box.append(e); return e; });
     const load = () => { if (!loaded) { loaded = true; el.forEach((e, i) => { e.src = `img/no_${i + 1}.webp`; }); } };
     const put = (i, x, y, s, r, o) => { const st = el[i].style; if (o < .004) { st.opacity = 0; return; } const [w, h, k] = size[i]; st.transform = `translate3d(${(x - w * F / k / 2).toFixed(1)}px,${(y - h * F / k / 2).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`; st.opacity = o.toFixed(3); };
-    const rise = (i, sx, sy, gate) => {
+    const rise = (i, sx, sy, gate, wall) => { // wall: where the room's side wall ends
       const u = ((T / GAP + N - i) % N) / 6.2; if (u >= 1) { put(i, 0, 0, 1, 0, 0); return 0; }
       const side = i % 2 ? 1 : -1, sw = Math.sin(T * .8 + i * 2.1), y0 = Math.min(sy, vh * 1.05);
-      const y = mix(y0, vh * (portrait ? .25 : .07), Math.pow(u, .9)), high = portrait ? ease(seg(.56, .36, y / vh)) : ease(seg(.33, .12, y / vh));
+      const y = mix(y0, portrait ? Math.max(vh * .25, vh * .14 + 92) : vh * .07, Math.pow(u, .9)), high = portrait ? ease(seg(wall, wall - vh * .2, y)) : ease(seg(.33, .12, y / vh));
       const cx = portrait ? sx + U * 1 : sx - U * 5, tx = portrait ? vw * (.3 + .38 * lane[i]) : cx + U * (-6 + 58 * lane[i]);
       let x = mix(mix(sx, cx + side * U * 1.6, ease(clamp(u / .3))), tx, high) + sw * U * .8 * clamp(u * 3);
       const grow = ease(clamp(u / .26)), s = portrait ? mix(.08 + .5 * grow, 1, high) : .1 + .74 * grow + .16 * high;
       x = Math.max(x, size[i][0] * F / size[i][2] / 2 * s + U * 2.5); // never cut by the left edge
-      put(i, x, y, s, side * 3.5 + sw * 3.5, Math.max(gate, seg(.5, .57, y / vh)) * clamp(u / .05) * (1 - ease(seg(.8, 1, u))));
+      put(i, x, y, s, side * 3.5 + sw * 3.5, Math.max(gate, seg(wall, wall + vh * .06, y)) * clamp(u / .05) * (1 - ease(seg(.8, 1, u))));
       return u < .1 ? Math.sin(Math.PI * u / .1) : 0;
     };
     const fit = () => { const f = portrait ? U * 5.4 : Math.max(U * 3.5, 17); if (f !== F) { F = f; box.style.setProperty('--f', f + 'px'); } };
     return { load, draw(p, dt) {
-      load(); T += dt; fit(); const b = buzz.getBoundingClientRect(), sx = b.left + b.width / 2, sy = b.top + b.height / 2 - box.getBoundingClientRect().top, gate = portrait ? seg(.45, .54, p) : 1; // on phones the space above the room is taken until the first text has gone
+      load(); T += dt; fit(); const b = buzz.getBoundingClientRect(), sx = b.left + b.width / 2, sy = b.top + b.height / 2 - box.getBoundingClientRect().top, gate = portrait ? seg(.5, .6, p) : 1; // on phones the space above the room belongs to the text, then the big word, then these
       let lit = 0;
-      for (let i = 0; i < N; i++) lit = Math.max(lit, rise(i, sx, sy, gate));
+      for (let i = 0; i < N; i++) lit = Math.max(lit, rise(i, sx, sy, gate, sy - b.width * 2.6));
       buzz.style.opacity = (.3 + .7 * lit).toFixed(3);
     } };
   })();
