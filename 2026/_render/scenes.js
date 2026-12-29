@@ -12,6 +12,9 @@ const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str
 [['0','0'],['2','2'],['6','6']].forEach(([n,s])=>T('d'+n,s,n==='0'?'#ff5b3a':n==='6'?'#2f7bf6':'#ffc21a',{h:900,fat:.045,dep:.2,rnd:.11,az:n==='0'?14:-18}));
 [['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#2a5bd0'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','继续','KEEP GOING','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c);T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
 
+// April: wording from real PhD rejection letters, drifting out of the phone
+['Unfortunately','We regret to\ninform you','unable to offer\nyou admission','other\ncandidates','highly\ncompetitive','many qualified\napplicants','limited space','a record number\nof applicants','difficult\ndecisions','after careful\nreview','we wish you\nevery success','not selected'].forEach((t,i)=>T('no_'+(i+1),t,'#fff1d2',{fat:.024,ls:7,h:t.includes('\n')?300:170,az:i%2?9:-9,el:4,lh:.98}));
+
 for (const k of ['w_dec_zh','w_dec_en']) S[k].text.cols=['#4285f4','#ea4335','#ffffff','#34a853'];
 /* ---------- Jan–Feb: snow ---------- */
 S.pine={w:660,h:900,H:3.1,tgt:[0,1.27,0],mats:{leaf:{c:'#3f8f7c',r:.65},trunk:{c:'#8a5a3c'},snow},code:`vec2 map(vec3 p){ float a=atan(p.z,p.x); vec2 r=vec2(cyl(p-vec3(0,.2,0),.13,.25,.03),float(M_trunk)); 

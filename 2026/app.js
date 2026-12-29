@@ -206,6 +206,34 @@
     };
   })();
 
+  /* ---------- April: phrases from the rejection letters, drifting out of the phone ---------- */
+  const notes = (() => {
+    const box = $('#notes'), buzz = $('#apr .buzz'), seg = (a, b, v) => clamp((v - a) / (b - a));
+    const size = [[601,132,74],[608,228,85],[701,233,85],[518,216,85],[559,230,85],[692,226,85],[566,134,74],[764,224,85],[449,217,85],[594,213,85],[633,230,85],[529,125,74]]; // width, height, letter height
+    const lane = [.1, .62, .34, .86, .5, .02, .74, .26, .94, .42, .68, .18], N = size.length, GAP = 1.9; let T = GAP * 4.6, F = 0, loaded = false;
+    const el = size.map(([w, , k]) => { const e = new Image(); e.alt = ''; e.decoding = 'async'; e.style.setProperty('--n', w / k); box.append(e); return e; });
+    const load = () => { if (!loaded) { loaded = true; el.forEach((e, i) => { e.src = `img/no_${i + 1}.webp`; }); } };
+    const put = (i, x, y, s, r, o) => { const st = el[i].style; if (o < .004) { st.opacity = 0; return; } const [w, h, k] = size[i]; st.transform = `translate3d(${(x - w * F / k / 2).toFixed(1)}px,${(y - h * F / k / 2).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`; st.opacity = o.toFixed(3); };
+    const rise = (i, sx, sy, gate) => {
+      const u = ((T / GAP + N - i) % N) / 6.2; if (u >= 1) { put(i, 0, 0, 1, 0, 0); return 0; }
+      const side = i % 2 ? 1 : -1, sw = Math.sin(T * .8 + i * 2.1), y0 = Math.min(sy, vh * 1.05);
+      const y = mix(y0, vh * (portrait ? .25 : .07), Math.pow(u, .9)), high = portrait ? ease(seg(.56, .36, y / vh)) : ease(seg(.33, .12, y / vh));
+      const cx = portrait ? sx + U * 1 : sx - U * 5, tx = portrait ? vw * (.3 + .38 * lane[i]) : cx + U * (-6 + 58 * lane[i]);
+      let x = mix(mix(sx, cx + side * U * 1.6, ease(clamp(u / .3))), tx, high) + sw * U * .8 * clamp(u * 3);
+      const grow = ease(clamp(u / .26)), s = portrait ? mix(.08 + .5 * grow, 1, high) : .1 + .74 * grow + .16 * high;
+      x = Math.max(x, size[i][0] * F / size[i][2] / 2 * s + U * 2.5); // never cut by the left edge
+      put(i, x, y, s, side * 3.5 + sw * 3.5, Math.max(gate, seg(.5, .57, y / vh)) * clamp(u / .05) * (1 - ease(seg(.8, 1, u))));
+      return u < .1 ? Math.sin(Math.PI * u / .1) : 0;
+    };
+    const fit = () => { const f = portrait ? U * 5.4 : Math.max(U * 3.5, 17); if (f !== F) { F = f; box.style.setProperty('--f', f + 'px'); } };
+    return { load, draw(p, dt) {
+      load(); T += dt; fit(); const b = buzz.getBoundingClientRect(), sx = b.left + b.width / 2, sy = b.top + b.height / 2 - box.getBoundingClientRect().top, gate = portrait ? seg(.45, .54, p) : 1; // on phones the space above the room is taken until the first text has gone
+      let lit = 0;
+      for (let i = 0; i < N; i++) lit = Math.max(lit, rise(i, sx, sy, gate));
+      buzz.style.opacity = (.3 + .7 * lit).toFixed(3);
+    } };
+  })();
+
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
   let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0;
@@ -241,6 +269,8 @@
     if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
     if (y > by.jan.top - vh) march.load();
     if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
+    if (y > by.mar.top) notes.load();
+    if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
@@ -260,6 +290,7 @@
   });
 
   if (still) { // no motion: show every scene at rest
+    notes.load();
     const c = bgAt(scenes[0].bg, 0); ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j]})`));
     scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.el.style.setProperty('--halo', halo(k[3])); s.dot.classList.add('seen'); }); neet(1); inbox.classList.add('hit'); count.textContent = 1; return;
   }

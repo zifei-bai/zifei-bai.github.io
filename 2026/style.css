@@ -122,6 +122,10 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 .shade{position:absolute;left:39.7%;top:77.9%;width:14%;height:7.4%;border-radius:50%;background:radial-gradient(closest-side,rgba(66,30,60,.62),rgba(66,30,60,.3) 55%,transparent)}
 .look{position:absolute;left:47.3%;top:82.4%;width:18%;transform:translate(-50%,-100%)}
 html.js:not(.still) .look{display:none}
+/* April: phrases from the rejection letters drift out of the phone on the floor */
+.buzz{position:absolute;left:20.9%;top:77.4%;width:25%;aspect-ratio:1.5;margin:-8.3% 0 0 -12.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,214,.95),rgba(255,232,178,.42) 45%,rgba(255,226,160,0));mix-blend-mode:screen;opacity:0}
+#notes{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#notes img{position:absolute;left:0;top:0;width:calc(var(--n)*var(--f,24px));opacity:0;will-change:transform,opacity}
 @media (orientation:landscape){html[data-lang=en] #apr .word{--w:50!important}}
 html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .car .purr{position:relative}
@@ -226,6 +230,9 @@ html:not(.js) .ground,.still .ground,html:not(.js) .hint,.still .hint,.still #fx
 html:not(.js) .bar,.still .bar{position:absolute}
 html:not(.js) .sink::before,.still .sink::before,html:not(.js) .extra,.still .extra,html:not(.js) .sun,.still .sun,html:not(.js) .walker,.still .walker,html:not(.js) .shade,.still .shade,html:not(.js) .hang::before,.still .hang::before,html:not(.js) .glow,.still .glow{display:none!important}
 html:not(.js) :is(.drive,.sink,.belt),.still :is(.drive,.sink,.belt){position:static;transform:none!important;width:auto;background:none;display:contents}
+.still #notes{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 30px;width:min(760px,86vw);margin:0 auto}
+.still #notes img{position:static;opacity:.92}
+.still #notes img:nth-child(n+7){display:none}
 html:not(.js) .strip img,.still .strip img{width:min(620px,86vw)}
 html:not(.js) .canyon,.still .canyon{--u:calc(min(1000px,86vw)/177.8);position:relative;inset:auto;order:3;width:calc(177.8*var(--u));height:calc(100*var(--u));border-radius:26px;overflow:hidden;background:linear-gradient(#1f7fe0,#8fd2ff 40%)}
 html:not(.js) .canyon .sp,.still .canyon .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%)!important}
