@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 · Zifei Bai</title>
+<meta name="description" content="A year opened one blind box at a time. 把这一年，拆成十二个盲盒。">
+<meta property="og:title" content="2026 · Zifei Bai">
+<meta property="og:description" content="A year opened one blind box at a time. 把这一年，拆成十二个盲盒。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zifei-bai.github.io/2026/">
+<meta property="og:image" content="https://zifei-bai.github.io/2026/img/secret.webp">
+<meta name="theme-color" content="#f58bb0">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<script>
+/* Pick the language before first paint: ?lang= wins, then the last choice, then the browser. */
+(function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('zb2026-lang')}catch(e){}
+var l=(q==='zh'||q==='en')?q:(s||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en'));
+var h=document.documentElement;h.dataset.lang=l;h.lang=l==='zh'?'zh-CN':'en';h.classList.add('js');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  How this page is put together
+  - Every month is a <section class="scene">. data-len is its scroll length in screens.
+  - Text: edit the .zh and .en spans directly.
+  - Pictures: every sprite is a transparent image in img/. Replace a file under the same name to swap the art.
+  - Sprite position: --x / --y (percent of the screen, bottom-centre of the picture), --w (width). --mx/--my/--mw are for phones.
+  - data-t is the scroll timeline: "progress: x, y, s(cale), r(otate), o(pacity)". data-d is parallax depth.
+-->
+<div class="sky" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="chip" href="/"><span aria-hidden="true">←</span> Zifei Bai</a>
+  <p class="chip inbox" id="inbox" aria-live="polite"><span class="zh">收到的 offer</span><span class="en">Offers so far</span> <b id="count">0</b></p>
+  <button class="chip lang" id="lang" type="button"><span class="zh">English</span><span class="en">中文</span></button>
+</header>
+
+<nav class="rail" id="rail" aria-label="Months"></nav>
+
+<main>
+
+<!-- ============ OPENING ============ -->
+<section class="scene" id="start" data-len="2.3" data-name-zh="开始" data-name-en="Start" data-bg="0:#f58bb0,#ffd6e2,#f9a8c3,#4d1029">
+  <div class="stage">
+    <h1 class="sr">2026</h1>
+    <div class="sp mid" style="--x:22;--y:40;--w:42;--mx:27;--my:31;--mw:42" data-d=".25" data-t="0:x=0,y=0,r=-6; 1:x=-60,y=-22,r=-40"><img class="bob b1" src="img/d2.webp" alt="" fetchpriority="high"></div>
+    <div class="sp mid" style="--x:41;--y:36;--w:42;--mx:73;--my:31;--mw:42" data-d=".4" data-t="0:x=0,y=0,r=5; 1:x=-24,y=-58,r=30"><img class="bob b2" src="img/d0.webp" alt="" fetchpriority="high"></div>
+    <div class="sp mid" style="--x:59;--y:40;--w:42;--mx:27;--my:53;--mw:42" data-d=".3" data-t="0:x=0,y=0,r=-4; 1:x=26,y=-60,r=-26"><img class="bob b3" src="img/d2.webp" alt=""></div>
+    <div class="sp mid" style="--x:78;--y:36;--w:42;--mx:73;--my:53;--mw:42" data-d=".2" data-t="0:x=0,y=0,r=7; 1:x=64,y=-20,r=44"><img class="bob b1" src="img/d6.webp" alt=""></div>
+    <div class="sp" style="--x:50;--y:97;--w:40;--mx:50;--my:93;--mw:50;z-index:4" data-d=".1" data-t="0:s=1; .35:s=1.05; 1:s=9,y=250,o=1"><img class="shake" src="img/box.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:74;--cw:30;--mx:7;--my:12;z-index:5" data-t="0:o=1; .25:o=0,y=-8">
+      <p class="big"><span class="zh">把这一年，<br>拆成十二个盲盒。</span><span class="en">A year, opened one blind box at a time.</span></p>
+    </div>
+    <p class="hint" data-t="0:o=1; .15:o=0"><span class="zh">往下滚，开始拆</span><span class="en">Scroll to open</span></p>
+  </div>
+</section>
+
+<!-- ============ JAN – FEB ============ -->
+<section class="scene" id="jan" data-len="3" data-fx="snow" data-name-zh="1–2 月" data-name-en="Jan–Feb" data-bg="0:#7fb2e8,#dcebfb,#eef5fd,#16325a; 1:#6f9bd2,#c9dcf3,#e3edf9,#16325a">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">1 月和 2 月：等待</span><span class="en">January and February: Waiting</span></h2>
+    <div class="sp melt" style="--x:50;--y:106;--w:240;--mx:50;--my:100;--mw:260" data-d=".12" data-t="0:x=8; 1:x=-8"><img src="img/hills.webp" alt=""></div>
+    <div class="sp" style="--x:91;--y:76;--w:26;--mx:88;--my:80;--mw:28" data-d=".3" data-t="0:x=4; 1:x=-3"><img src="img/pine.webp" alt=""></div>
+    <div class="sp" style="--x:8;--y:80;--w:32;--mx:6;--my:82;--mw:32" data-d=".35" data-t="0:x=-6; 1:x=2"><img src="img/pine.webp" alt=""></div>
+    <div class="sp mid word" style="--x:66;--y:27;--w:84;--mx:50;--my:43;--mw:78" data-d=".5" data-t="0:y=0,s=1; 1:y=-5,s=1.05"><img class="zh" src="img/w_jan_zh.webp" alt=""><img class="en" src="img/w_jan_en.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:98;--w:72;--mx:52;--my:96;--mw:92;z-index:3" data-d=".22" data-t="0:s=.96; 1:s=1.04"><img src="img/fig_wait.webp" alt=""></div>
+    <div class="sp" style="--x:37;--y:97;--w:25;--mx:14;--my:99;--mw:30;z-index:4" data-d=".7" data-t="0:o=0,y=10; .45:o=0,y=10; .6:o=1,y=0; 1:o=1"><img src="img/mailbox.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:18;--cw:32" data-t="0:o=1; .4:o=1; .5:o=0,y=-6">
+      <p class="mo"><span class="zh">1–2 月</span><span class="en">Jan–Feb</span></p>
+      <p><span class="zh">2026 Fall 的 PhD 申请已经全部交出去了。能做的都做完了，剩下的只有等。</span><span class="en">My Fall 2026 PhD applications were all in. Everything I could do was done. What was left was waiting.</span></p>
+    </div>
+    <div class="copy" style="--x:7;--y:18;--cw:32" data-t="0:o=0,y=8; .5:o=0,y=8; .62:o=1,y=0; 1:o=1">
+      <p><span class="zh">雪一场接一场地下。我在准备也许会来的面试，也在和焦虑待在一起。</span><span class="en">The snow kept coming. I got ready for interviews that might or might not happen, and sat with the nerves.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARCH ============ -->
+<section class="scene" id="mar" data-len="5" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9f4f,#ffe0ae,#f8c081,#5a1c08; .74:#ff9f4f,#ffe0ae,#f8c081,#5a1c08; .84:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">3 月：大峡谷和 Sedona</span><span class="en">March: Grand Canyon and Sedona</span></h2>
+    <div class="sp mid word" style="--x:60;--y:24;--w:90;--mx:50;--my:40;--mw:88" data-d=".5" data-t="0:s=1; .2:s=1.04; .3:o=0,s=1.12,y=-14; 1:o=0"><img class="zh" src="img/w_mar_zh.webp" alt=""><img class="en" src="img/w_mar_en.webp" alt=""></div>
+    <!-- beat 1: arriving -->
+    <div class="sp" style="--x:88;--y:90;--w:62;--mx:82;--my:84;--mw:62" data-d=".3" data-t="0:x=0; .28:x=6; .4:x=90; 1:x=90"><img src="img/sedona.webp" alt=""></div>
+    <div class="sp" style="--x:8;--y:92;--w:26;--mx:9;--my:84;--mw:26" data-d=".45" data-t="0:x=0; .28:x=-5; .4:x=-60; 1:x=-60"><img src="img/cactus.webp" alt=""></div>
+    <div class="sp" style="--x:56;--y:97;--w:49;--mx:48;--my:96;--mw:62;z-index:3" data-d=".2" data-t="0:s=1; .28:s=1.04; .4:y=80; 1:y=80"><img src="img/fig_travel.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:15;--cw:26" data-t="0:o=1; .22:o=1; .3:o=0,y=-6">
+      <p class="mo"><span class="zh">3 月</span><span class="en">March</span></p>
+      <p><span class="zh">春假，我们去了凤凰城、Sedona 和大峡谷。</span><span class="en">Over spring break we went to Phoenix, Sedona and the Grand Canyon.</span></p>
+    </div>
+    <!-- beat 2: the car -->
+    <div class="sp" style="--x:50;--y:90;--w:96;--mx:50;--my:84;--mw:98;z-index:3" data-t="0:x=170,o=1; .28:x=170; .4:x=12; .5:x=-6; .58:x=-190; 1:x=-190"><img class="purr" src="img/camaro.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:18;--cw:36" data-t="0:o=0,y=8; .34:o=0,y=8; .4:o=1,y=0; .5:o=1; .56:o=0,y=-6">
+      <p><span class="zh">开的是一辆科迈罗。可惜不是大黄蜂的黄色，是银色。</span><span class="en">We drove a Camaro. Not Bumblebee yellow, sadly. Silver.</span></p>
+    </div>
+    <!-- beat 3: the helicopter -->
+    <div class="sp" style="--x:58;--y:102;--w:150;--mx:50;--my:92;--mw:124" data-t="0:y=90; .5:y=90; .62:y=0; .74:y=0,s=1.03; .84:y=95; 1:y=95"><img src="img/canyon.webp" alt=""></div>
+    <div class="sp" style="--x:62;--y:48;--w:58;--mx:55;--my:54;--mw:66;z-index:4" data-t="0:x=130,y=-10,r=-4; .54:x=130,y=-10,r=-4; .64:x=0,y=0,r=-8; .73:x=-12,y=-3,r=-2; .84:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:15;--cw:30" data-t="0:o=0,y=8; .58:o=0,y=8; .64:o=1,y=0; .72:o=1; .78:o=0,y=-6">
+      <p><span class="zh">还坐直升机，从天上看了一遍大峡谷。</span><span class="en">Then a helicopter took us up to see the canyon from above.</span></p>
+    </div>
+    <!-- beat 4: the hook -->
+    <div class="sp" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .8:y=95; .92:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .84:o=0,y=8; .92:o=1,y=0; 1:o=1">
+      <p><span class="zh">旅行结束，信箱还是空的。</span><span class="en">The trip ended. The mailbox was still empty.</span></p>
+      <p><span class="zh">别人已经拿到了 PhD offer，我这边一个好消息都没有。</span><span class="en">Other people already had PhD offers. I had no good news at all.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APRIL ============ -->
+<section class="scene" id="apr" data-len="3" data-fx="rain" data-name-zh="4 月" data-name-en="Apr" data-bg="0:#232a52,#45538c,#1c2244,#eef2ff; 1:#141935,#2d3768,#10142c,#eef2ff">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">4 月：失望</span><span class="en">April: Let down</span></h2>
+    <div class="sp mid word" style="--x:64;--y:21;--w:74;--mx:50;--my:41;--mw:80" data-d=".6" data-t="0:y=0,r=0; .3:y=0,r=0; .55:y=8,r=5,o=1; .7:o=0,y=16,r=9; 1:o=0"><img class="zh" src="img/w_apr_zh.webp" alt=""><img class="en" src="img/w_apr_en.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:104;--w:84;--mx:50;--my:97;--mw:104;z-index:2;transform-origin:50% 55%" data-d=".2" data-t="0:s=.92; .35:s=.96; .75:s=1.45,y=10,x=11; 1:s=1.55,y=12,x=15" data-t-m="0:s=.92; .35:s=.96; .75:s=1.35,y=4; 1:s=1.42,y=5"><img src="img/bathroom.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:26;--cw:32" data-t="0:o=1; .38:o=1; .48:o=0,y=-6">
+      <p class="mo"><span class="zh">4 月</span><span class="en">April</span></p>
+      <p><span class="zh">4 月 15 日，PhD 申请季的最后一天。我没有收到任何 offer。</span><span class="en">April 15, the last day of PhD season. I had not received a single offer.</span></p>
+      <p><span class="zh">2026 Fall 的申请，正式失败。</span><span class="en">My Fall 2026 application had officially failed.</span></p>
+    </div>
+    <div class="copy" style="--x:7;--y:36;--cw:22;--my:14" data-t="0:o=0,y=8; .58:o=0,y=8; .72:o=1,y=0; 1:o=1">
+      <p><span class="zh">有一天，我一个人躲在卫生间里，痛哭了一场。</span><span class="en">One day I hid in the bathroom, alone, and cried my eyes out.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAY ============ -->
+<section class="scene" id="may" data-len="10" data-fx="confetti" data-fx-range=".13,.25" data-name-zh="5 月" data-name-en="May" data-bg="0:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .07:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .12:#ffd43b,#fff2b8,#ffdc5e,#1c3166; .26:#ffd43b,#fff2b8,#ffdc5e,#1c3166; .32:#63d2c6,#d5f6f0,#9be5db,#0c3f47; .46:#63d2c6,#d5f6f0,#9be5db,#0c3f47; .54:#4fa3e3,#d9f0fb,#e9c98f,#0d2f4d; .62:#4fa3e3,#d9f0fb,#e9c98f,#0d2f4d; .7:#86bfe6,#eef6ee,#b9cf86,#16351f; .78:#86bfe6,#eef6ee,#b9cf86,#16351f; .87:#79bfe4,#ffe9d6,#8fcfe0,#0c3350; 1:#6fb4df,#ffdcc4,#8fcfe0,#0c3350">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">5 月：毕业</span><span class="en">May: Graduated</span></h2>
+    <!-- side note: the fever -->
+    <div class="sp" style="--x:66;--y:90;--w:49;--mx:54;--my:88;--mw:69" data-d=".25" data-t="0:s=1; .07:s=1; .12:s=.5,x=70,o=0; 1:o=0"><img class="shiver" src="img/fig_sick.webp" alt=""></div>
+    <div class="copy" style="--x:12;--y:38;--cw:30;--mx:7;--my:16" data-t="0:o=1; .06:o=1; .095:o=0,y=-6">
+      <p class="mo"><span class="zh">5 月</span><span class="en">May</span></p>
+      <p><span class="zh">先来一个小插曲：月初发烧了。</span><span class="en">First, a small detour: I started the month with a fever.</span></p>
+    </div>
+    <!-- graduation -->
+    <div class="sp mid word" style="--x:64;--y:24;--w:88;--mx:50;--my:37;--mw:90" data-t="0:o=0,y=20,s=.8; .095:o=0,y=20,s=.8; .145:o=1,y=0,s=1; .24:s=1.04; .28:o=0,y=-16; 1:o=0"><img class="zh" src="img/w_may_zh.webp" alt=""><img class="en" src="img/w_may_en.webp" alt=""></div>
+    <div class="sp" style="--x:64;--y:98;--w:31;--mx:52;--my:97;--mw:43;z-index:3" data-t="0:y=110; .09:y=110; .15:y=0; .18:y=-3; .21:y=0; .245:y=0; .3:y=115; 1:y=115"><img src="img/fig_grad.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:34;--cw:30;--my:14" data-t="0:o=0,y=8; .12:o=0,y=8; .16:o=1,y=0; .24:o=1; .27:o=0,y=-6">
+      <p><span class="zh">然后，我终于参加了毕业典礼。</span><span class="en">Then, finally, commencement.</span></p>
+      <p><span class="zh">本科，正式毕业。</span><span class="en">Undergrad, officially done.</span></p>
+    </div>
+    <!-- the graduation trip -->
+    <div class="copy" style="--x:7;--y:12;--cw:46;--my:14" data-t="0:o=0,y=8; .285:o=0,y=8; .32:o=1,y=0; .45:o=1; .48:o=0,y=-6">
+      <p><span class="zh">接着是毕业旅行：纽约、盐湖城、黄石、旧金山。</span><span class="en">Next came the graduation trip: New York, Salt Lake City, Yellowstone, San Francisco.</span></p>
+    </div>
+    <div class="pan" data-t="0:x=130; .27:x=130; .34:x=0; .37:x=0; .43:x=-106; .455:x=-106; .53:x=-250; 1:x=-250">
+      <figure class="stop" style="--px:0"><img src="img/nyc.webp" alt=""><figcaption><span class="zh">纽约</span><span class="en">New York</span></figcaption></figure>
+      <figure class="stop" style="--px:106"><img src="img/slc.webp" alt=""><figcaption><span class="zh">盐湖城</span><span class="en">Salt Lake City</span></figcaption></figure>
+    </div>
+    <!-- Yellowstone: the spring and the geyser -->
+    <div class="sp" style="--x:88;--y:72;--w:41;--mx:84;--my:70;--mw:48;z-index:1" data-d=".12" data-t="0:x=130; .45:x=130; .53:x=0; .62:x=-6; .69:x=-150; 1:x=-150"><img class="erupt" src="img/geyser.webp" alt=""></div>
+    <div class="sp" style="--x:54;--y:99;--w:136;--mx:50;--my:88;--mw:139;z-index:2" data-d=".25" data-t="0:x=150; .45:x=150; .53:x=0; .62:x=-8; .69:x=-170; 1:x=-170"><img src="img/prism.webp" alt=""></div>
+    <div class="sp" style="--x:72;--y:98;--w:39;--mx:64;--my:97;--mw:53;z-index:4" data-d=".4" data-t="0:x=170; .46:x=170; .54:x=0; .62:x=-10; .69:x=-190; 1:x=-190"><img src="img/fig_yellow.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:17;--cw:30;--my:14" data-t="0:o=0,y=8; .5:o=0,y=8; .545:o=1,y=0; .615:o=1; .65:o=0,y=-6">
+      <p><span class="zh">在黄石，看到了大棱镜和间歇泉。</span><span class="en">In Yellowstone, the Grand Prismatic Spring and a geyser.</span></p>
+    </div>
+    <!-- Yellowstone: the locals -->
+    <div class="sp" style="--x:64;--y:98;--w:130;--mx:50;--my:80;--mw:141;z-index:1" data-d=".15" data-t="0:x=170; .61:x=170; .69:x=0; .775:x=-8; .84:x=-180; 1:x=-180"><img src="img/bison.webp" alt=""></div>
+    <div class="sp" style="--x:62;--y:99;--w:62;--mx:46;--my:96;--mw:84;z-index:4" data-d=".4" data-t="0:x=190; .62:x=190; .71:x=12; .775:x=2; .84:x=-190; 1:x=-190"><img class="plod" src="img/bear.webp" alt="" style="transform:scaleX(-1)"></div>
+    <div class="copy" style="--x:7;--y:22;--cw:19;--my:14" data-t="0:o=0,y=8; .665:o=0,y=8; .705:o=1,y=0; .77:o=1; .8:o=0,y=-6">
+      <p><span class="zh">还有熊，和满山的野牛。</span><span class="en">There was a bear, and a whole hillside of bison.</span></p>
+    </div>
+    <!-- San Francisco: the box that waits until December -->
+    <div class="sp" style="--x:60;--y:88;--w:118;--mx:50;--my:80;--mw:124;z-index:1" data-d=".12" data-t="0:x=170; .77:x=170; .86:x=0; 1:x=-3"><img src="img/bridge.webp" alt=""></div>
+    <div class="sp" style="--x:76;--y:98;--w:39;--mx:70;--my:97;--mw:56;z-index:4" data-d=".35" data-t="0:x=190; .775:x=190; .87:x=0; 1:x=0"><img src="img/fig_sf.webp" alt=""></div>
+    <div class="sp" style="--x:45;--y:97;--w:18;--mx:24;--my:96;--mw:27;z-index:5" data-d=".45" data-t="0:x=170; .78:x=170; .88:x=0; 1:x=0"><img class="shake" src="img/box.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:17;--cw:29;--my:14" data-t="0:o=0,y=8; .82:o=0,y=8; .87:o=1,y=0; 1:o=1">
+      <p><span class="zh">最后一站，旧金山。</span><span class="en">Last stop, San Francisco.</span></p>
+    </div>
+    <div class="copy" style="--x:7;--y:26;--cw:27;--my:20" data-t="0:o=0,y=6; .9:o=0,y=6; .94:o=1,y=0; 1:o=1">
+      <p><span class="zh">桥边有个盒子，当时没顾上拆。</span><span class="en">There was a box by the bridge. I didn’t get around to opening it.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JUNE – JULY ============ -->
+<section class="scene" id="jun" data-len="9" data-name-zh="6–7 月" data-name-en="Jun–Jul" data-bg="0:#ff7a5c,#ffd2bf,#ff9c7f,#4a1205; .1:#ff7a5c,#ffd2bf,#ff9c7f,#4a1205; .2:#2f8fe6,#bfe3fb,#b9cf7a,#0c2b52; .8:#2f8fe6,#bfe3fb,#b9cf7a,#0c2b52; 1:#1f6fd0,#a9d8fb,#c9d58a,#0c2b52">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">6 月和 7 月：自驾西藏</span><span class="en">June and July: the road to Tibet</span></h2>
+    <!-- Changsha -->
+    <div class="sp" style="--x:77;--y:97;--w:35;--mx:66;--my:93;--mw:48;z-index:3" data-d=".2" data-t="0:s=1; .09:s=1.02; .17:y=115; 1:y=115"><img src="img/fig_changsha.webp" alt=""></div>
+    <div class="sp" style="--x:51;--y:94;--w:48;--mx:32;--my:95;--mw:60;z-index:4" data-d=".35" data-t="0:s=1; .09:s=1.03; .17:y=80,r=-10; 1:y=80"><img src="img/tofu.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:34;--cw:28;--my:16" data-t="0:o=1; .08:o=1; .13:o=0,y=-6">
+      <p class="mo"><span class="zh">6–7 月</span><span class="en">Jun–Jul</span></p>
+      <p><span class="zh">5 月底到 6 月初，先去了一趟长沙。</span><span class="en">Late May into early June, a trip to Changsha came first.</span></p>
+    </div>
+    <!-- the road -->
+    <div class="pan far" data-t="0:x=0,y=120; .1:y=120; .2:y=0; 1:x=-90,y=0"><div class="sp" style="--px:40;--y:84;--w:180"><img src="img/range.webp" alt=""></div><div class="sp" style="--px:196;--y:84;--w:180"><img src="img/range.webp" alt=""></div><div class="sp" style="--px:352;--y:84;--w:180"><img src="img/range.webp" alt=""></div></div>
+    <div class="sp mid word" style="--x:50;--y:25;--w:112;--mx:50;--my:34;--mw:92" data-t="0:o=0,y=24; .13:o=0,y=24; .21:o=1,y=0; .3:o=1; .36:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_jun_zh.webp" alt=""><img class="en" src="img/w_jun_en.webp" alt=""></div>
+    <div class="ground" data-t="0:y=90; .1:y=90; .2:y=0; 1:y=0"><i class="road"></i></div>
+    <div class="pan" data-t="0:x=60,o=0; .14:x=60,o=0; .2:o=1; .9:x=-520; 1:x=-520" id="tibet">
+      <div class="sp" style="--px:180;--y:80;--w:104"><img src="img/peak.webp" alt=""></div>
+      <div class="sp" style="--px:258;--y:80;--w:42"><img src="img/yak.webp" alt=""></div>
+      <div class="sp" style="--px:330;--y:81;--w:96"><img src="img/lake.webp" alt=""></div>
+      <div class="sp" style="--px:420;--y:80;--w:48"><img src="img/stupa.webp" alt=""></div>
+      <div class="sp" style="--px:478;--y:80;--w:36"><img src="img/yak.webp" alt="" style="transform:scaleX(-1)"></div>
+      <div class="sp" style="--px:590;--y:80;--w:120"><img src="img/peak.webp" alt="" style="transform:scaleX(-1)"></div>
+    </div>
+    <div class="sp" style="--x:34;--y:94;--w:58;--mx:40;--my:94;--mw:66;z-index:4" data-t="0:x=-110; .15:x=-110; .25:x=0; .55:x=6; .62:x=-6; .76:x=-6; .86:x=-130; 1:x=-130"><img class="purr" src="img/suv.webp" alt="" style="transform:scaleX(-1)"></div>
+    <div class="sp" style="--x:74;--y:98;--w:40;--mx:66;--my:97;--mw:57;z-index:5" data-t="0:y=115; .57:y=115; .635:y=0; .66:y=-3; .685:y=0; .735:y=0; .79:y=115; 1:y=115"><img src="img/fig_alt.webp" alt=""></div>
+    <div class="sp" style="--x:69;--y:97;--w:60;--mx:58;--my:97;--mw:79;z-index:5" data-t="0:x=130; .8:x=130; .92:x=0; 1:x=-3"><img class="plod" src="img/fig_yak.webp" alt=""></div>
+    <div class="pan front" data-t="0:x=220; .3:x=220; 1:x=-420"><div class="sp mid" style="--px:120;--y:13;--w:180"><img class="sway" src="img/flags.webp" alt=""></div><div class="sp mid" style="--px:330;--y:10;--w:180"><img class="sway" src="img/flags.webp" alt=""></div></div>
+    <div class="copy card" style="--x:7;--y:18;--cw:26;--my:15" data-t="0:o=0,y=8; .36:o=0,y=8; .41:o=1,y=0; .54:o=1; .58:o=0,y=-6">
+      <p><span class="zh">然后，上路。开车去西藏。</span><span class="en">Then we hit the road, all the way to Tibet.</span></p>
+    </div>
+    <div class="copy card" style="--x:7;--y:18;--cw:26;--my:15" data-t="0:o=0,y=8; .6:o=0,y=8; .65:o=1,y=0; .74:o=1; .78:o=0,y=-6">
+      <p><span class="zh">站上海拔 5457 米。</span><span class="en">5,457 metres above sea level.</span></p>
+    </div>
+    <div class="copy card" style="--x:7;--y:18;--cw:28;--my:15" data-t="0:o=0,y=8; .84:o=0,y=8; .91:o=1,y=0; 1:o=1">
+      <p><span class="zh">这是一整年里最精彩的两个月。</span><span class="en">These were the best two months of the year.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUGUST ============ -->
+<section class="scene" id="aug" data-len="3.4" data-name-zh="8 月" data-name-en="Aug" data-bg="0:#4fcfa3,#d2f7e7,#8fe3c4,#06402f">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">8 月：找工作</span><span class="en">August: Job hunt</span></h2>
+    <div class="sp" style="--x:68;--y:98;--w:62;--mx:52;--my:95;--mw:78" data-d=".3" data-t="0:s=1; .3:s=1.02; .46:x=95; 1:x=95"><img src="img/towers.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:36;--cw:30;--my:15" data-t="0:o=1; .28:o=1; .38:o=0,y=-6">
+      <p class="mo"><span class="zh">8 月</span><span class="en">August</span></p>
+      <p><span class="zh">去了一趟广州和深圳。</span><span class="en">A trip to Guangzhou and Shenzhen.</span></p>
+    </div>
+    <div class="sp mid word" style="--x:62;--y:22;--w:92;--mx:50;--my:37;--mw:88" data-t="0:o=0,y=22; .4:o=0,y=22; .54:o=1,y=0; 1:o=1,s=1.04"><img class="zh" src="img/w_aug_zh.webp" alt=""><img class="en" src="img/w_aug_en.webp" alt=""></div>
+    <div class="sp" style="--x:62;--y:98;--w:80;--mx:52;--my:96;--mw:99;z-index:3" data-t="0:y=110; .38:y=110; .54:y=0; 1:y=0"><img src="img/fig_laptop.webp" alt=""></div>
+    <div class="sp mid" style="--x:66;--y:65;--w:18;--mw:22;--mx:64;--my:76;z-index:2" data-t="0:o=0; .55:o=0,x=0,y=0,s=.3,r=10; .62:o=1; .84:x=-62,y=-52,s=1.1,r=24; 1:x=-80,y=-70,o=1"><img src="img/plane.webp" alt=""></div>
+    <div class="sp mid" style="--x:66;--y:65;--w:16;--mw:20;--mx:64;--my:76;z-index:4" data-t="0:o=0; .62:o=0,x=0,y=0,s=.3,r=10; .7:o=1; .94:x=-46,y=-10,s=1.2,r=8; 1:x=-56,y=-14"><img src="img/plane.webp" alt=""></div>
+    <div class="sp mid" style="--x:66;--y:65;--w:15;--mw:18;--mx:64;--my:76;z-index:2" data-t="0:o=0; .68:o=0,x=0,y=0,s=.3,r=20; .76:o=1; 1:x=-22,y=-52,s=1,r=40"><img src="img/plane.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:36;--cw:27;--my:14" data-t="0:o=0,y=8; .5:o=0,y=8; .62:o=1,y=0; 1:o=1">
+      <p><span class="zh">然后翻开新的一章：找工作，找实习。</span><span class="en">Then a new chapter opened: looking for a job, looking for an internship.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEPTEMBER – OCTOBER ============ -->
+<section class="scene" id="sep" data-len="7" data-name-zh="9–10 月" data-name-en="Sep–Oct" data-bg="0:#9d86fb,#e7e0ff,#bfb0ff,#24165e; .5:#9d86fb,#e7e0ff,#bfb0ff,#24165e; .62:#2a2168,#4e42a6,#1f184f,#f2efff; 1:#2a2168,#4e42a6,#1f184f,#f2efff">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">9 月和 10 月：继续</span><span class="en">September and October: Keep going</span></h2>
+    <div class="sp mid word" style="--x:50;--y:24;--w:92;--mx:50;--my:36;--mw:88" data-d=".5" data-t="0:s=1; .08:s=1.02; .15:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_sep_zh.webp" alt=""><img class="en" src="img/w_sep_en.webp" alt=""></div>
+    <!-- teaching -->
+    <div class="sp" style="--x:66;--y:98;--w:92;--mx:52;--my:94;--mw:106;z-index:3" data-d=".2" data-t="0:s=.8,y=0; .1:s=.8; .18:s=1; .24:s=1; .31:x=-170; 1:x=-170"><img src="img/fig_teach.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:44;--cw:26;--my:13" data-t="0:o=1; .1:o=1; .14:o=1; .22:o=1; .27:o=0,y=-6">
+      <p class="mo"><span class="zh">9–10 月</span><span class="en">Sep–Oct</span></p>
+      <p><span class="zh">9 月给教授带了一个月的 discussion，一共四节课。</span><span class="en">In September I taught discussion for a professor: one month, four classes.</span></p>
+    </div>
+    <!-- lab -->
+    <div class="sp" style="--x:66;--y:92;--w:58;--mx:54;--my:90;--mw:72" data-t="0:x=150; .24:x=150; .32:x=0; .37:x=0; .44:x=-160; 1:x=-160"><img src="img/globe.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:36;--cw:28;--my:15" data-t="0:o=0,y=8; .27:o=0,y=8; .32:o=1,y=0; .37:o=1; .41:o=0,y=-6">
+      <p><span class="zh">加入了新的 lab，开始和新同学一起做研究。</span><span class="en">I joined a new lab and started working with the people in it.</span></p>
+    </div>
+    <!-- gym -->
+    <div class="sp" style="--x:66;--y:97;--w:53;--mx:52;--my:95;--mw:70" data-t="0:x=150; .38:x=150; .45:x=0; .48:y=-2; .5:y=0,x=0; .57:y=115; 1:y=115,x=0"><img class="lift" src="img/fig_gym.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:38;--cw:26;--my:16" data-t="0:o=0,y=8; .41:o=0,y=8; .45:o=1,y=0; .51:o=1; .55:o=0,y=-6">
+      <p><span class="zh">也开始去学校健身房锻炼。</span><span class="en">I started working out at the campus gym, too.</span></p>
+    </div>
+    <!-- NeetCode: invert a binary tree, driven by scroll -->
+    <div class="copy" style="--x:7;--y:18;--cw:26;--my:12" data-t="0:o=0,y=8; .58:o=0,y=8; .64:o=1,y=0; .84:o=1; .88:o=0,y=-6">
+      <p><span class="zh">剩下的时间，交给 NeetCode。</span><span class="en">The rest of the time went to NeetCode.</span></p>
+    </div>
+    <div class="neet" id="neet" data-t="0:o=0,y=14; .57:o=0,y=14; .64:o=1,y=0; .86:o=1; .91:o=0,y=-10" aria-hidden="true">
+      <svg viewBox="0 0 700 420" id="tree"></svg>
+      <pre id="code"><span>def invertTree(root):</span>
+<span>    if not root: return None</span>
+<span>    root.left, root.right = \</span>
+<span>        root.right, root.left</span>
+<span>    invertTree(root.left)</span>
+<span>    invertTree(root.right)</span>
+<span>    return root</span></pre>
+      <b class="ac" id="ac">Accepted</b>
+    </div>
+    <div class="sp dim" style="--x:26;--y:86;--w:20;--mx:16;--my:84;--mw:20" data-t="0:y=110; 0.87:y=110; 0.94:y=0; 1:y=0"><img src="img/box.webp" alt=""></div>
+    <div class="sp dim" style="--x:41;--y:86;--w:22;--mx:36;--my:84;--mw:23" data-t="0:y=110; 0.88:y=110; 0.95:y=0; 1:y=0"><img src="img/box.webp" alt=""></div>
+    <div class="sp dim" style="--x:57;--y:86;--w:25;--mx:58;--my:84;--mw:27" data-t="0:y=110; 0.89:y=110; 0.96:y=0; 1:y=0"><img src="img/box.webp" alt=""></div>
+    <div class="sp dim glow" style="--x:75;--y:86;--w:30;--mx:83;--my:84;--mw:33" data-t="0:y=110; 0.90:y=110; 0.97:y=0; 1:y=0"><img src="img/box.webp" alt=""></div>
+    <div class="copy center" style="--x:50;--y:20;--cw:60;--my:20" data-t="0:o=0,y=8; .88:o=0,y=8; .94:o=1,y=0; 1:o=1">
+      <p class="big"><span class="zh">Google 的流程，也从 9 月开始了。</span><span class="en">In September, the Google process started too.</span></p>
+      <p><span class="zh">它很长，一直走到 12 月。</span><span class="en">It was a long one. It ran until December.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NOVEMBER ============ -->
+<section class="scene" id="nov" data-len="4.6" data-fx="confetti" data-fx-range="0,.36" data-name-zh="11 月" data-name-en="Nov" data-bg="0:#ff7eb0,#ffdbe8,#ffa4c7,#5a0f33; .38:#ff7eb0,#ffdbe8,#ffa4c7,#5a0f33; .52:#2b2a72,#7a5bb0,#232058,#fff0fa; 1:#1d1f5c,#5f4ca0,#181a48,#fff0fa">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">11 月：生日</span><span class="en">November: Birthday</span></h2>
+    <div class="sp mid word" style="--x:64;--y:22;--w:84;--mx:50;--my:36;--mw:90" data-d=".5" data-t="0:s=1; .3:s=1.04; .42:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_nov_zh.webp" alt=""><img class="en" src="img/w_nov_en.webp" alt=""></div>
+    <div class="sp" style="--x:64;--y:92;--w:34;--mx:52;--my:89;--mw:45;z-index:3" data-d=".2" data-t="0:s=1; .32:s=1.03; .46:y=115; 1:y=115"><img src="img/fig_bday.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:36;--cw:28;--my:15" data-t="0:o=1; .3:o=1; .38:o=0,y=-6">
+      <p class="mo"><span class="zh">11 月</span><span class="en">November</span></p>
+      <p><span class="zh">过生日，又长大一岁。</span><span class="en">My birthday. One year older.</span></p>
+    </div>
+    <div class="sp" style="--x:70;--y:97;--w:86;--mx:62;--my:86;--mw:110" data-t="0:y=115; .4:y=115; .56:y=0; 1:y=0,s=1.05"><img src="img/nyc_night.webp" alt=""></div>
+    <div class="sp" style="--x:46;--y:91;--w:29;--mx:26;--my:89;--mw:40;z-index:4" data-t="0:y=115; .48:y=115; .62:y=0; 1:y=0,s=1.03"><img src="img/fig_hi.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:18;--cw:30;--my:13" data-t="0:o=0,y=8; .54:o=0,y=8; .64:o=1,y=0; 1:o=1">
+      <p><span class="zh">10 月、11 月、12 月，每个月去一趟纽约，见对象，也吃到了很多好吃的。</span><span class="en">October, November, December: one trip to New York each month, to see my partner and eat very well.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DECEMBER ============ -->
+<section class="scene" id="dec" data-len="6" data-fx="snow,gold" data-fx-range="0,.4,.68,1" data-name-zh="12 月" data-name-en="Dec" data-bg="0:#10143c,#3a3f94,#0d1030,#ffffff; .64:#0b0e2c,#2b2f78,#090b24,#ffffff; .7:#ffb40f,#fff0b0,#ffc839,#452a00; 1:#ffb40f,#fff0b0,#ffc839,#452a00">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">12 月：意想不到</span><span class="en">December: Unexpected</span></h2>
+    <div class="sp" style="--x:60;--y:93;--w:67;--mx:44;--my:86;--mw:84" data-d=".3" data-t="0:s=1; .26:s=1.03; .4:y=125; 1:y=125"><img src="img/xmas.webp" alt=""></div>
+    <div class="sp" style="--x:82;--y:97;--w:35;--mx:74;--my:93;--mw:46;z-index:3" data-d=".45" data-t="0:s=1; .26:s=1.02; .38:y=115; 1:y=115"><img src="img/fig_ny.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:36;--cw:30;--my:14" data-t="0:o=1; .25:o=1; .33:o=0,y=-6">
+      <p class="mo"><span class="zh">12 月</span><span class="en">December</span></p>
+      <p><span class="zh">在纽约，看到了最大的那棵圣诞树。</span><span class="en">In New York, I saw the biggest Christmas tree.</span></p>
+    </div>
+    <div class="sp dim" style="--x:50;--y:90;--w:112;--mx:50;--my:80;--mw:124;z-index:1" data-d=".12" data-t="0:o=0,y=6; .44:o=0,y=6; .54:o=.62,y=0; .64:o=.62; .67:o=0; 1:o=0"><img src="img/bridge.webp" alt=""></div>
+    <div class="sp" style="--x:50;--y:93;--w:42;--mx:50;--my:86;--mw:60;z-index:3" data-t="0:y=115; .36:y=115; .48:y=0,r=0; .54:r=-4; .57:r=5; .6:r=-6; .63:r=7,s=1.05; .66:r=0,s=1.14,o=1; .672:o=1,s=1.18; .68:o=0; 1:o=0"><img src="img/box.webp" alt=""></div>
+    <div class="copy center" style="--x:50;--y:15;--cw:60;--my:18" data-t="0:o=0,y=8; .46:o=0,y=8; .52:o=1,y=0; .62:o=1; .66:o=0,y=-6">
+      <p class="big"><span class="zh">还剩最后一个盒子。</span><span class="en">One box left.</span></p>
+      <p><span class="zh">是 5 月留在金门大桥边的那个。</span><span class="en">The one I left by the Golden Gate in May.</span></p>
+    </div>
+    <div class="sp mid word" style="--x:50;--y:20;--w:112;--mx:50;--my:18;--mw:94;z-index:2" data-t="0:o=0,s=.4,y=24; .67:o=0,s=.4,y=24; .75:o=1,s=1,y=0; 1:s=1.04"><img class="zh" src="img/w_dec_zh.webp" alt=""><img class="en" src="img/w_dec_en.webp" alt=""></div>
+    <div class="sp" style="--x:68;--y:97;--w:62;--mx:50;--my:91;--mw:82;z-index:4" data-t="0:o=0,s=.85,x=-28; .66:o=0,s=.85,x=-28; .672:o=1,s=1.12,x=-28; .69:s=1.16,x=-28; .74:s=1,x=0; 1:s=1.02" data-t-m="0:o=0,s=.85; .66:o=0,s=.85; .672:o=1,s=1.12; .69:s=1.14; .74:s=1; 1:s=1.02"><img src="img/secret.webp" alt=""></div>
+    <div class="copy" style="--x:9;--y:44;--cw:36;--my:26" data-t="0:o=0,y=8; .74:o=0,y=8; .8:o=1,y=0; 1:o=1">
+      <p class="big"><span class="zh">隐藏款：<br>Google 实习</span><span class="en">The rare one: a Google internship</span></p>
+      <p><span class="zh">12 月，结果终于定了。就在湾区，明年夏天，回到那座桥边。</span><span class="en">In December it was finally settled. It’s in the Bay Area, so next summer I’m going back to that bridge.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="scene last" id="end" data-len="1.6" data-name-zh="收藏" data-name-en="The set" data-bg="0:#ff8a66,#ffdcc6,#ffb394,#4a1408">
+  <div class="stage">
+    <div class="finale">
+      <div class="say">
+        <h2 class="big"><span class="zh">年初一心想读 PhD，<br>年末拿到了 Google 的实习。</span><span class="en">I began the year set on a PhD.<br>I ended it with a Google internship.</span></h2>
+        <p><span class="zh">这个转变，年初的我完全想象不到。有些失败，并不一定是完全的失败，也可能是别的机会正在到来。</span><span class="en">In January I could not have imagined that turn. A failure is not always a complete failure. Sometimes it means another chance is on its way.</span></p>
+      </div>
+      <ol class="shelf" id="shelf">
+        <li><a href="#jan"><img src="img/fig_wait.webp" alt=""><span><span class="zh">等待</span><span class="en">Waiting</span></span></a></li>
+        <li><a href="#mar"><img src="img/fig_travel.webp" alt=""><span><span class="zh">大峡谷</span><span class="en">Canyons</span></span></a></li>
+        <li><a href="#apr"><img src="img/bathroom.webp" alt=""><span><span class="zh">失望</span><span class="en">Let down</span></span></a></li>
+        <li><a href="#may"><img src="img/fig_grad.webp" alt=""><span><span class="zh">毕业</span><span class="en">Graduated</span></span></a></li>
+        <li><a href="#jun"><img src="img/fig_yak.webp" alt=""><span><span class="zh">西藏</span><span class="en">Tibet</span></span></a></li>
+        <li><a href="#aug"><img src="img/fig_laptop.webp" alt=""><span><span class="zh">找工作</span><span class="en">Job hunt</span></span></a></li>
+        <li><a href="#sep"><img src="img/fig_gym.webp" alt=""><span><span class="zh">继续</span><span class="en">Keep going</span></span></a></li>
+        <li><a href="#nov"><img src="img/fig_bday.webp" alt=""><span><span class="zh">生日</span><span class="en">Birthday</span></span></a></li>
+        <li><a href="#dec"><img src="img/secret.webp" alt=""><span><span class="zh">隐藏款</span><span class="en">The rare one</span></span></a></li>
+      </ol>
+      <p class="bye"><a class="chip" href="#start"><span class="zh">再拆一遍</span><span class="en">Open it again</span></a> <a class="chip" href="/"><span class="zh">回到主页</span><span class="en">Back to my site</span></a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="proc" id="proc" aria-hidden="true"><span class="lbl">Google</span><div class="lane"><i style="--at:0">9</i><i style="--at:1">10</i><i style="--at:2">11</i><i style="--at:3">12</i><b id="ball"></b></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
