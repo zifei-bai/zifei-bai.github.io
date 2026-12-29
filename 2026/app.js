@@ -162,11 +162,11 @@
     };
   })();
 
-  /* ---------- March: the car leaves, the desert sinks, the canyon slides together, the lookout rises ---------- */
+  /* ---------- March: the car leaves, the desert sinks, the canyon rises, then the lookout ---------- */
   const march = (() => {
-    const drive = $('#drive'), car = $('#car'), near = $('#near'), dust = $('.dust', car), rims = $$('.rim img', car), canyon = $('#canyon'), stand = $('#stand'), walker = $('#walker'), hop = $('.hop', walker), sharp = $('img', hop), g = $('canvas', hop).getContext('2d');
-    const nums = (e, k) => e.dataset[k].split(',').map(Number), sinks = $$('.sink', drive).map(e => ({ e, s: nums(e, 's') })), flats = $$('.flat', canyon).map(e => ({ e, k: nums(e, 'k'), f: e.matches('.f') }));
-    const seg = (p, a, b) => clamp((p - a) / (b - a)), land = t => 1 + 1.75 * (t - 1) ** 3 + .75 * (t - 1) ** 2; // lands a touch too far, then settles
+    const drive = $('#drive'), car = $('#car'), near = $('#near'), dust = $('.dust', car), rims = $$('.rim img', car), canyon = $('#canyon'), vista = $('#vista'), stand = $('#stand'), walker = $('#walker'), hop = $('.hop', walker), sharp = $('img', hop), g = $('canvas', hop).getContext('2d');
+    const nums = (e, k) => e.dataset[k].split(',').map(Number), sinks = $$('.sink', drive).map(e => ({ e, s: nums(e, 's') }));
+    const seg = (p, a, b) => clamp((p - a) / (b - a));
     const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
     // 30 frames in two sheets: arms at the sides -> arms up, laughing
     const N = 30, sheets = []; let asked = false, drawn = -1, S = 1, own = 0;
@@ -192,13 +192,10 @@
           const spin = (dist + own) / 5.4 * 57.3; rims.forEach(r => { r.style.transform = `rotate(${(spin % 360).toFixed(1)}deg)`; });
           for (const { e, s } of sinks) { const q = seg(p, s[0], s[1]), d = q * q * (1.5 - .5 * q); e.style.transform = `translate3d(0,${(d * vh * 1.04).toFixed(1)}px,0)`; vis(e, q < 1); }
         }
-        const on = p > .33 && p < .965; vis(canyon, on); if (!on) return;
-        const up = ease(seg(p, .53, .67)), down = ease(seg(p, .78, .87)), fly = ease(seg(p, .78, .9)), lift = up * .5 + down * .5;
-        for (const { e, k: [side, a, b, out, par, spread], f } of flats) {
-          const t = seg(p, a, b), q = ease(seg(p, out, out + .05)), away = 1 - land(t) + q, D = vw * .5 + 27 * U, shown = t > 0 && q < 1; vis(e, shown); if (!shown) continue;
-          const x = side * (away * D + fly * spread * U) - mx * par, yy = (lift * par * .16 - Math.sin(Math.PI * Math.min(1, t * 1.15)) * 1.6 * (t < .87 ? 1 : 0)) * U - my * par * .4;
-          e.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0) rotate(${(side * away * (f ? 1.2 : 3)).toFixed(3)}deg) scale(${(1 + fly * (f ? .03 : .05)).toFixed(4)})`;
-        }
+        const on = p > .345 && p < .965; vis(canyon, on); if (!on) return;
+        const up = ease(seg(p, .53, .67)), down = ease(seg(p, .78, .87)), fly = ease(seg(p, .78, .9));
+        const gone = seg(p, .89, .955), low = 1 - ease(seg(p, .34, .475)) + gone * gone * (1.5 - .5 * gone); // 0 in place, 1 just below the screen
+        vista.style.transform = `translate3d(${(-mx * 7).toFixed(1)}px,${((low * .69 + (up + down) * .006) * vh - my * 4).toFixed(1)}px,0) scale(${(1.012 + fly * .07).toFixed(4)})`;
         const here = up > 0 && down < 1; vis(stand, here); if (!here) return;
         const H = 1296 * S; stand.style.transform = `translate3d(${(-mx * 20).toFixed(1)}px,${(H * .055 + ((1 - up) + down) * H * 1.0 - my * 8).toFixed(1)}px,0)`;
         const f = seg(p, .632, .708); show(Math.round(f * (N - 1)));

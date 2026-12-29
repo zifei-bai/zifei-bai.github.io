@@ -100,7 +100,7 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 .strip{top:auto;bottom:calc((100 - var(--y))*1%);right:auto;display:flex;align-items:flex-end;width:max-content;will-change:transform}
 .strip img{width:calc(var(--tw)*var(--u));flex:none}
 
-/* March: the road, then a puppet-stage canyon */
+/* March: the road, then the canyon */
 .drive,.sink{position:absolute;inset:0;pointer-events:none}
 .sink{will-change:transform}
 .sand::before,.rock::before{content:"";position:absolute;left:0;right:0;top:83.6%;height:60vh;background:linear-gradient(#d98a56,#c9743f)} /* what the hills and the range stand on, seen once the piece in front has dropped */
@@ -108,17 +108,12 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 .sun{position:absolute;left:58%;top:34%;width:calc(44*var(--u));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 38%,#fffbe6,#ffe9a8 60%,#ffd685)}
 .ground.desert{top:81%;background:linear-gradient(#e9935a,#dc7a42 34%,#cc6637);border-radius:0;-webkit-mask:linear-gradient(#000 66%,transparent 96%);mask:linear-gradient(#000 66%,transparent 96%)}
 .desert .road{top:7vh;height:10.5vh;background:#5d5a68}
-.canyon{--half:50vw;position:absolute;inset:0;pointer-events:none}
-/* a flat hangs from its top edge: --y screen % of that edge, --e where the edge sits in the picture.
-   .f runs across the middle; .l and .r end --in units from the centre and always reach the side of the screen */
-.flat{position:absolute;max-width:none;top:calc(var(--y)*1%);width:var(--W);transform-origin:50% 100%;will-change:transform}
-.flat.f{--W:max(calc(var(--w)*var(--u)),calc(2.08*var(--half) + 2*max(var(--dx,0),0 - var(--dx,0))*var(--u)),calc(var(--mh,0)*1vh));left:calc(var(--half) + var(--dx,0)*var(--u));translate:-50% calc(var(--e)*-100%)}
-.flat.l{--W:max(calc(var(--w)*var(--u)),calc(var(--half) + (var(--in) + 5)*var(--u)));left:calc(var(--half) + var(--in)*var(--u));translate:-100% calc(var(--e)*-100%)}
-.flat.r{--W:max(calc(var(--w)*var(--u)),calc(var(--half) - (var(--in) - 5)*var(--u)));left:calc(var(--half) + var(--in)*var(--u));translate:0 calc(var(--e)*-100%)}
-.flat[src*=mid]{height:calc(.291*(var(--W) + var(--w)*var(--u)))} /* very wide windows: stretch a little instead of growing down over the river */
+.canyon{position:absolute;inset:0;pointer-events:none}
 .drift{animation:drift 11s ease-in-out infinite alternate}
 @keyframes drift{0%{transform:translateX(-2.2%)}100%{transform:translateX(2.2%)}}
-.stand{--vw:max(100vw,177.8vh);--vw:max(100vw,177.8lvh);position:absolute;top:50%;left:clamp(calc(100vw - var(--vw)),calc(50vw - .473*var(--vw)),0px);width:var(--vw);aspect-ratio:16/9;translate:0 -50%;will-change:transform}
+.stand,.vista{--vw:max(100vw,177.8vh);--vw:max(100vw,177.8lvh);position:absolute;left:clamp(calc(100vw - var(--vw)),calc(50vw - .473*var(--vw)),0px);width:var(--vw);will-change:transform}
+.vista{top:33%;max-width:none;transform-origin:47.3% 0} /* its top edge is the skyline: a third of the screen stays sky */
+.stand{top:50%;aspect-ratio:16/9;translate:0 -50%}
 .lookout{position:absolute;inset:0;width:100%;height:100%}
 .walker{position:absolute;left:0;top:0;width:594px;height:640px;transform-origin:0 0}
 .hop{position:absolute;inset:0;transform-origin:50% 99%;will-change:transform}
@@ -197,8 +192,6 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   #mar .copy{top:calc(var(--my,12)*1%)}
   .belt .wide{display:none}
   .belt .sp{left:0;top:calc(var(--y)*1%);width:calc(var(--w)*var(--u))}
-  .js:not(.still) .flat[src*=far]{-webkit-mask:linear-gradient(#000 66%,transparent 94%);mask:linear-gradient(#000 66%,transparent 94%)}
-  .js:not(.still) .flat{--y:var(--my)!important;--w:var(--mw)!important;--in:var(--min)!important;--dx:var(--mdx)!important}
   .copy{left:calc(var(--mx,7)*1%);top:max(calc(var(--my,12)*1%),84px);width:auto;right:7%;max-width:32em}
   .copy.center{left:50%;right:auto;width:86vw}
   .mo{margin-bottom:.1em}
@@ -232,9 +225,10 @@ html:not(.js) .bar,.still .bar{position:absolute}
 html:not(.js) .sink::before,.still .sink::before,html:not(.js) .extra,.still .extra,html:not(.js) .sun,.still .sun,html:not(.js) .walker,.still .walker,html:not(.js) .shade,.still .shade,html:not(.js) .hang::before,.still .hang::before,html:not(.js) .glow,.still .glow{display:none!important}
 html:not(.js) :is(.drive,.sink,.belt),.still :is(.drive,.sink,.belt){position:static;transform:none!important;width:auto;background:none;display:contents}
 html:not(.js) .strip img,.still .strip img{width:min(620px,86vw)}
-html:not(.js) .canyon,.still .canyon{--u:calc(min(1000px,86vw)/177.8);--half:calc(88.9*var(--u));position:relative;inset:auto;order:3;width:calc(177.8*var(--u));height:calc(100*var(--u));border-radius:26px;overflow:hidden;background:linear-gradient(#1f7fe0,#8fd2ff 40%)}
+html:not(.js) .canyon,.still .canyon{--u:calc(min(1000px,86vw)/177.8);position:relative;inset:auto;order:3;width:calc(177.8*var(--u));height:calc(100*var(--u));border-radius:26px;overflow:hidden;background:linear-gradient(#1f7fe0,#8fd2ff 40%)}
 html:not(.js) .canyon .sp,.still .canyon .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%)!important}
-html:not(.js) .stand,.still .stand{left:0;top:56%;width:100%}
+html:not(.js) :is(.stand,.vista),.still :is(.stand,.vista){left:0;width:100%}
+html:not(.js) .stand,.still .stand{top:56%}
 html:not(.js) #mar .cw,.still #mar .cw{order:2}
 html:not(.js) #mar .late,.still #mar .late{order:4}
 html:not(.js) .lid,.still .lid{display:none}

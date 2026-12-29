@@ -123,30 +123,22 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 <!--
   0 – .26     the road: everything inside .drive streams past on its own (data-belt = "speed,loop length", data-px = place on the loop)
   .25 – .41   the car drives off to the right and the desert set sinks through the floor (data-s = "from,to" for each piece)
-  .33 – .56   the canyon is put together like a puppet stage: flats slide in from both sides, back to front
-              (data-k = "side,from,to,leaves at,pointer parallax,spread")
+  .34 – .48   the whole canyon rises from below as one picture, the clouds come up behind it
   .53 – .73   the lookout rises with the figure on it, arms at the sides; they go up as it nears the middle (canvas, frames in arms_1..2.webp)
   .78 – .87   the lookout sinks again, the helicopter flies through
-  .88 – 1     the flats slide away, the empty mailbox
+  .89 – 1     canyon and clouds sink away again, the empty mailbox
 -->
 <section class="scene" id="mar" data-len="9" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; 0.29:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; .34:#fab9ac,#ffeedd,#f8d6cc,#5a1c08; .368:#8fa6ee,#e3e6fb,#dcdff8,#fff3ea; .4:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .88:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .95:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
   <div class="stage">
     <h2 class="sr"><span class="zh">3 月：大峡谷和 Sedona</span><span class="en">March: Grand Canyon and Sedona</span></h2>
-    <!-- the puppet stage, behind the desert until the desert is gone -->
+    <!-- behind the desert until the desert is gone -->
     <div class="canyon" id="canyon">
-      <div class="sp" style="--x:73;--y:34;--w:56;--mx:78;--my:36;--mw:62" data-d="0.05" data-t="0:o=0,x=90; .37:o=0,x=90; .47:o=1,x=0; .88:o=1,x=0; .95:o=0,x=90; 1:o=0,x=90"><img class="drift" src="img/sky_1.webp" alt=""></div>
-      <div class="sp" style="--x:93;--y:39;--w:34;--mx:12;--my:37;--mw:36" data-d="0.05" data-t="0:o=0,x=90; .39:o=0,x=90; .49:o=1,x=0; .88:o=1,x=0; .95:o=0,x=90; 1:o=0,x=90"><img class="drift" src="img/sky_2.webp" alt=""></div>
-      <div class="sp" style="--x:80;--y:12;--w:16;--mx:84;--my:11;--mw:22" data-d="0.12" data-t="0:o=0,x=90; .42:o=0,x=90; .52:o=1,x=0; .88:o=1,x=0; .95:o=0,x=90; 1:o=0,x=90"><img class="drift" src="img/sky_3.webp" alt=""></div>
-      <div class="sp" style="--x:41;--y:36.6;--w:16;--mx:46;--my:36;--mw:20" data-d="0.05" data-t="0:o=0,x=-90; .36:o=0,x=-90; .46:o=1,x=0; .88:o=1,x=0; .95:o=0,x=-90; 1:o=0,x=-90"><img class="drift" src="img/sky_4.webp" alt=""></div>
-      <div class="sp" style="--x:90;--y:12;--w:12;--mx:14;--my:12;--mw:15" data-d="0.14" data-t="0:o=0,x=90; .44:o=0,x=90; .53:o=1,x=0; .88:o=1,x=0; .95:o=0,x=90; 1:o=0,x=90"><img class="drift" src="img/sky_5.webp" alt=""></div>
-      <img class="flat f" src="img/cn_far_r.webp" alt="" style="--e:0.276;--y:35.9;--w:176;--my:33.6;--mw:200;--mdx:0" data-k="1,.335,.42,.905,4,0">
-      <img class="flat f" src="img/cn_far_l.webp" alt="" style="--e:0.276;--y:35.9;--w:176;--my:33.6;--mw:200;--mdx:0" data-k="-1,.335,.42,.905,4,0">
-      <img class="flat f" src="img/cn_river_r.webp" alt="" style="--e:0.294;--y:56.1;--w:184;--dx:-10;--my:48.4;--mh:128;--mw:276;--mdx:11" data-k="1,.375,.46,.9,7,0">
-      <img class="flat f" src="img/cn_river_l.webp" alt="" style="--e:0.294;--y:56.1;--w:184;--dx:-10;--my:48.4;--mh:128;--mw:276;--mdx:11" data-k="-1,.375,.46,.9,7,0">
-      <img class="flat l" src="img/cn_mid_l.webp" alt="" style="--e:0.15;--y:36.4;--in:-28;--w:56;--my:34.4;--min:-16;--mw:50" data-k="-1,.42,.5,.89,11,3">
-      <img class="flat r" src="img/cn_mid_r.webp" alt="" style="--e:0.113;--y:37.1;--in:16;--w:68;--my:34.3;--min:0;--mw:62" data-k="1,.435,.515,.89,11,3">
-      <img class="flat l" src="img/cn_near_l.webp" alt="" style="--e:0.156;--y:74.4;--in:-22;--w:60;--my:81.8;--min:4;--mw:90" data-k="-1,.465,.545,.88,18,8">
-      <img class="flat r" src="img/cn_near_r.webp" alt="" style="--e:0.07;--y:67.7;--in:17;--w:67;--my:76.9;--min:-20;--mw:100" data-k="1,.48,.56,.88,18,8">
+      <div class="sp" style="--x:71;--y:29;--w:42;--mx:80;--my:31.5;--mw:44" data-d="0.05" data-t="0:o=0,y=52; .4:o=0,y=52; .505:o=1,y=0; .885:y=0,o=1; .95:o=0,y=60; 1:o=0"><img class="drift" src="img/sky_1.webp" alt=""></div>
+      <div class="sp" style="--x:93;--y:31;--w:27;--mx:10;--my:31;--mw:30" data-d="0.05" data-t="0:o=0,y=52; .4:o=0,y=52; .505:o=1,y=0; .885:y=0,o=1; .95:o=0,y=60; 1:o=0"><img class="drift" src="img/sky_2.webp" alt=""></div>
+      <div class="sp" style="--x:40;--y:30.5;--w:13;--mx:48;--my:30;--mw:16" data-d="0.05" data-t="0:o=0,y=52; .4:o=0,y=52; .505:o=1,y=0; .885:y=0,o=1; .95:o=0,y=60; 1:o=0"><img class="drift" src="img/sky_4.webp" alt=""></div>
+      <div class="sp" style="--x:80;--y:12;--w:16;--mx:84;--my:11;--mw:22" data-d="0.12" data-t="0:o=0,y=52; .38:o=0,y=52; .485:o=1,y=0; .885:y=0,o=1; .95:o=0,y=60; 1:o=0"><img class="drift" src="img/sky_3.webp" alt=""></div>
+      <div class="sp" style="--x:91;--y:12;--w:11;--mx:14;--my:12;--mw:15" data-d="0.14" data-t="0:o=0,y=52; .38:o=0,y=52; .485:o=1,y=0; .885:y=0,o=1; .95:o=0,y=60; 1:o=0"><img class="drift" src="img/sky_5.webp" alt=""></div>
+      <img class="vista" id="vista" src="img/canyon_full.webp" alt="">
       <div class="stand" id="stand"><img class="lookout" src="img/lookout.webp" alt=""><i class="shade"></i><div class="walker" id="walker" aria-hidden="true"><div class="hop"><canvas width="594" height="640"></canvas><img src="img/fig_canyon.webp" alt=""></div></div><img class="look" src="img/fig_canyon.webp" alt=""></div>
     </div>
     <div class="sp mid word cw" style="--x:50;--y:17;--w:44;--mx:50;--my:22;--mw:66" data-d=".2" data-t="0:o=0,s=.7,y=-30; .5:o=0,s=.7,y=-30; .56:o=1,s=1,y=0; .69:s=1.03,o=1,y=0; .725:o=0,y=-16; 1:o=0"><img class="zh" src="img/w_mar_zh.webp" alt=""><img class="en" src="img/w_mar_en.webp" alt=""></div>
@@ -191,7 +183,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
     </div>
 
     <!-- on the lookout, then the helicopter -->
-    <div class="copy lit late" style="--x:7;--y:13;--cw:33;--my:14" data-t="0:o=0,y=8; .715:o=0,y=8; .74:o=1,y=0; .78:o=1; .8:o=0,y=-6">
+    <div class="copy lit late" style="--x:7;--y:13;--cw:42;--my:14" data-t="0:o=0,y=8; .715:o=0,y=8; .74:o=1,y=0; .78:o=1; .8:o=0,y=-6">
       <p class="big"><span class="zh">站上观景台，<br>整个大峡谷都在身后。</span><span class="en">On the lookout, with the whole canyon behind me.</span></p>
     </div>
     <div class="sp late" style="--x:58;--y:72;--w:58;--mx:52;--my:66;--mw:76;z-index:4" data-t="0:x=130,y=-6,r=-4; .785:x=130,y=-6,r=-4; .845:x=0,y=0,r=-8; .885:x=-10,y=-3,r=-2; .94:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
@@ -199,8 +191,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <p class="big"><span class="zh">还坐直升机，<br>从天上看了一遍。</span><span class="en">Then a helicopter took us up to see it from above.</span></p>
     </div>
     <!-- the hook -->
-    <div class="sp late" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .92:y=95; .965:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
-    <div class="copy late" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .94:o=0,y=8; .97:o=1,y=0; 1:o=1">
+    <div class="sp late" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .935:y=95; .975:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
+    <div class="copy late" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .95:o=0,y=8; .98:o=1,y=0; 1:o=1">
       <p><span class="zh">旅行结束，信箱还是空的。</span><span class="en">The trip ended. The mailbox was still empty.</span></p>
       <p><span class="zh">别人已经拿到了 PhD offer，我这边一个好消息都没有。</span><span class="en">Other people already had PhD offers. I had no good news at all.</span></p>
     </div>

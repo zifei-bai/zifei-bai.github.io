@@ -1,6 +1,6 @@
 # Toy renderer
 
-Draws the 3D lettering and most of the scenery in `../img/`. These were made in ChatCut instead, in the project "2026 总结 · 盲盒公仔": the figures (`fig_*`, `bathroom`, `heli`, `secret`), February (`horse`, `cloud_*`, `lantern_*`, `crackers`), March (`car_side`, `rim_*`, `redrange`, `cactus_hills`, `rk_*`, `pl_*`, `lookout`, the canyon flats `cn_*`, the clouds `sky_*`, `arms_*`) and Yellowstone (`prism`, `geyser`, `bison`, `bear`). `arms_1` and `arms_2` hold 30 frames of one clip in which the figure raises both arms, 15 per sheet. The `cn_*` flats are cut from wider pictures, so each left and right pair has to stay aligned. Jekyll ignores this folder, so it is not published on the site.
+Draws the 3D lettering and most of the scenery in `../img/`. These were made in ChatCut instead, in the project "2026 总结 · 盲盒公仔": the figures (`fig_*`, `bathroom`, `heli`, `secret`), February (`horse`, `cloud_*`, `lantern_*`, `crackers`), March (`car_side`, `rim_*`, `redrange`, `cactus_hills`, `rk_*`, `pl_*`, `lookout`, `canyon_full` (one picture with its sky cut away), the clouds `sky_*`, `arms_*`) and Yellowstone (`prism`, `geyser`, `bison`, `bear`). `arms_1` and `arms_2` hold 30 frames of one clip in which the figure raises both arms, 15 per sheet. Jekyll ignores this folder, so it is not published on the site.
 
 1. `FONT=/path/to/NotoSansSC-SemiBold.woff2 node server.mjs`
 2. Open `http://127.0.0.1:4826/index.html?s=w_jan_zh,w_jan_en&spp=150` in Chrome. `s` is a list of scene names from `scenes.js`, or `all`.
