@@ -10,13 +10,17 @@ const FIGW={w:760,h:960,H:2.45,tgt:[0,.95,0]};
 /* ---------- 3D lettering ---------- */
 const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str,mat:{c,r:.28},fat:o.fat??.022,dep:.16,rnd:.075,...o}};};
 [['0','0'],['2','2'],['6','6']].forEach(([n,s])=>T('d'+n,s,n==='0'?'#ff5b3a':n==='6'?'#2f7bf6':'#ffc21a',{h:900,fat:.045,dep:.2,rnd:.11,az:n==='0'?14:-18}));
-[['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#2a5bd0'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','继续','KEEP GOING','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c);T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
+[['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#ffcb05'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','继续','KEEP GOING','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c);T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
 
 // April: wording of PhD rejection letters (most of it from letters applicants have posted), drifting out of the phone
 ['Unfortunately','We regret to\ninform you','unable to offer\nyou admission','other\ncandidates','highly\ncompetitive','many qualified\napplicants','limited space','a record number\nof applicants','difficult\ndecisions','after careful\nreview','we wish you\nevery success','not selected'].forEach((t,i)=>T('no_'+(i+1),t,'#fff1d2',{fat:.024,ls:7,h:t.includes('\n')?300:170,az:i%2?9:-9,el:4,lh:.98}));
 
 // April breaks in two: the whole word, the piece above the break (_a) and the one below it (_b)
 [['',0],['_a',1],['_b',-1]].forEach(([x,part])=>{ T('w_apr_zh'+x,'失望','#7f90ba',{h:900,crack:{part,w:1.95,top:.5,bot:-.33,n:11,amp:.07,seed:64007,hairs:7}}); T('w_apr_en'+x,'LET DOWN','#7f90ba',{fat:.03,h:640,crack:{part,w:4.75,top:.33,bot:-.2,n:22,amp:.075,seed:23007,hairs:10}}); });
+// May: the block M (outline measured from a photo), maize in front and blue on the sides
+const HM=[[0,.61],[.266,1],[.68,1],[.68,.72],[.577,.72],[.577,.283],[.68,.283],[.68,0],[.181,0],[.181,.283],[.278,.283],[.278,.56],[0,.18]];
+T('block_m','M','#ffcb05',{shape:[...HM,...HM.slice(1,-1).reverse().map(([x,y])=>[-x,y])],side:'#1c3f7d',fat:0,dep:.17,rnd:.05,h:1500,az:-22,el:7,blur:2});
+S.w_may_zh.h=1100; S.w_may_en.h=600;
 for (const k of ['w_dec_zh','w_dec_en']) S[k].text.cols=['#4285f4','#ea4335','#ffffff','#34a853'];
 /* ---------- Jan–Feb: snow ---------- */
 S.pine={w:660,h:900,H:3.1,tgt:[0,1.27,0],mats:{leaf:{c:'#3f8f7c',r:.65},trunk:{c:'#8a5a3c'},snow},code:`vec2 map(vec3 p){ float a=atan(p.z,p.x); vec2 r=vec2(cyl(p-vec3(0,.2,0),.13,.25,.03),float(M_trunk)); 

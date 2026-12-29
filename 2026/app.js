@@ -47,7 +47,7 @@
   const scenes = $$('.scene').map(el => {
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
-    return { el, id: el.id, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number) };
+    return { el, id: el.id, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -66,10 +66,10 @@
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
     scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size();
-    fx.size(); kick();
+    fx.size(); party.size(); kick();
   };
 
-  /* ---------- particles: snow, rain, confetti, gold ---------- */
+  /* ---------- particles: snow, rain, paper bits, gold ---------- */
   const fx = (() => {
     const c = $('#fx'), g = c.getContext('2d'); let W, H, D, P = [];
     const pal = { confetti: ['#ff5b3a', '#ffcb05', '#2f7bf6', '#19b48a', '#ff7fb0', '#ffffff'], spring: ['#ffd25a', '#ffb52e', '#ff7a45', '#fff0c9'], gold: ['#4285f4', '#ea4335', '#ffffff', '#34a853', '#ff8a00'] };
@@ -234,9 +234,71 @@
     } };
   })();
 
+  /* ---------- May: long blue and maize streamers, gold and silver flakes ---------- */
+  const party = (() => {
+    const cs = [$('#party-b'), $('#party-f')], gs = cs.map(c => c.getContext('2d')), rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+    const hue = [['#ffcb05', '#d79a00', '#ffe88f'], ['#12427f', '#00274c', '#4c86d0']]; // front, back, sheen
+    const metal = [['#ffd23f', '#e0a100', '#fff3b8'], ['#eef3fa', '#b4c3d8', '#ffffff']];
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64; { const q = glow.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,252,232,.85)'); r.addColorStop(.35, 'rgba(255,240,180,.3)'); r.addColorStop(1, 'rgba(255,240,180,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
+    let K = 1, D = 1, W = 0, H = 0, T = 0, T0 = 0, on = false, R = [], F = [];
+    const drop = (r, first) => { r.y = first ? -r.L * .8 - Math.random() * H * 1.3 : -r.L - rnd(0, H * .35); r.x = r.lane * W + rnd(-.05, .05) * W; r.ph = rnd(0, TAU); };
+    const fill = () => {
+      const n = portrait ? 11 : 20; R = []; F = [];
+      for (let i = 0; i < n; i++) {
+        const front = i % 5 === 4, z = front ? rnd(1.15, 1.35) : rnd(.62, 1.02), curl = i % 3 !== 1;
+        // in front they keep to the edges, away from the words and the face
+        const r = { front, z, curl, c: hue[i % 2], lane: front ? [.012, .968, .99, .955][(i / 5 | 0) % 4] : ((i * .618 + .07) % 1), L: rnd(270, 520) * K * z, w: rnd(10, 14) * K * z, v: rnd(105, 165) * z * K, turn: rnd(.7, 1.5) * (i % 4 < 2 ? 1 : -1) };
+        if (!front && r.lane > .03 && r.lane < (portrait ? .8 : .37)) r.c = hue[0]; // dark words there: no blue behind them
+        drop(r, true); R.push(r);
+      }
+      for (let i = 0, m = portrait ? 100 : 220; i < m; i++) { const f = { front: i % 3 === 0, z: rnd(.5, 1.25), c: metal[i % 2], a: rnd(0, TAU), b: rnd(0, TAU), va: rnd(-2.4, 2.4), vb: rnd(2.2, 6), v: rnd(70, 150) }; f.s = rnd(4.5, 9.5) * K * f.z; f.x = Math.random() * W; f.y = -Math.random() * H * 1.4; F.push(f); }
+    };
+    // a coiled streamer: each half turn is one face, far halves first
+    const coil = (g, r) => {
+      const rad = r.w * 1.25, pitch = r.w * 2.5, turns = Math.round(r.L / pitch), sp = T * r.turn * 2 + r.ph, tilt = rad * .42;
+      const ax = y => Math.sin(y / r.L * 2.6 + T * .9 + r.ph) * r.w * 2.2 * (.4 + y / r.L), half = (k, back, col, a0, a1, top, bot) => {
+        g.beginPath();
+        for (let e = 0; e < 2; e++) for (let j = 0; j <= 6; j++) {
+          const q = e ? 1 - j / 6 : j / 6, th = (back ? Math.PI : 0) + mix(a0, a1, q), y = pitch * (k + (th + Math.PI / 2 - sp % TAU) / TAU); if (y < 0 || y > r.L) continue;
+          g.lineTo(ax(y) + Math.sin(th) * rad, y + Math.cos(th) * tilt + r.w * (e ? bot : top));
+        }
+        g.closePath(); g.fillStyle = col; g.fill();
+      };
+      const P = Math.PI / 2; for (let k = -1; k <= turns + 1; k++) half(k, true, r.c[1], -P, P, 0, 1);
+      for (let k = -1; k <= turns + 1; k++) { half(k, false, r.c[0], -P, P, 0, 1); half(k, false, r.c[2], -.95, -.35, .06, .94); }
+    };
+    // a loose streamer: waves down and turns over now and then
+    const wave = (g, r) => {
+      const N = 40, X = [], Y = [], C = []; const amp = r.w * 3.4;
+      for (let i = 0; i <= N; i++) { const q = i / N; X.push(Math.sin(q * 9.5 + T * 1.5 * r.turn + r.ph) * amp * (.45 + .55 * q) + Math.sin(q * 3 + T * .7 + r.ph) * amp * .7); Y.push(q * r.L); C.push(Math.cos(q * 7.5 + r.ph + T * 1.1)); }
+      const nx = [], ny = []; for (let i = 0; i <= N; i++) { const a = Math.max(0, i - 1), b = Math.min(N, i + 1), dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1; nx.push(-dy / l); ny.push(dx / l); }
+      const strip = (a, b, col, lo, hi) => { g.beginPath(); for (let i = a; i <= b; i++) { const h = r.w * .6 * (.16 + .84 * Math.abs(C[i])); g.lineTo(X[i] + nx[i] * h * lo, Y[i] + ny[i] * h * lo); } for (let i = b; i >= a; i--) { const h = r.w * .6 * (.16 + .84 * Math.abs(C[i])); g.lineTo(X[i] + nx[i] * h * hi, Y[i] + ny[i] * h * hi); } g.closePath(); g.fillStyle = col; g.fill(); };
+      let a = 0; for (let i = 1; i <= N; i++) if (i === N || (C[i] > 0) !== (C[a] > 0)) { const up = C[Math.min(a + 1, N)] > 0; strip(a, Math.min(N, i), up ? r.c[0] : r.c[1], -1, 1); if (up) strip(a, Math.min(N, i), r.c[2], -.55, -.2); a = i; }
+    };
+    return {
+      size() { K = clamp(Math.min(vw, vh) / 850, .62, 1.5); W = vw; H = vh; D = Math.min(devicePixelRatio || 1, 1.6); cs.forEach(c => { c.width = W * D; c.height = H * D; }); on = false; },
+      draw(a, dt, dy) {
+        if (a <= 0) { if (on) { on = false; gs.forEach(g => g.clearRect(0, 0, W * D, H * D)); } return false; }
+        if (!on) { on = true; T0 = T; fill(); } T += dt; const rush = 1 + 4 * Math.exp((T0 - T) * 1.6); // a burst at first, then they drift
+        gs.forEach(g => { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); });
+        for (const r of R) {
+          r.y += r.v * rush * dt + dy * r.z * .35; if (r.y > H + 30) drop(r); if (r.y < -r.L * 1.2 - H * 1.6) r.y = -r.L; if (r.y < -r.L - 10) continue;
+          const g = gs[+r.front]; g.save(); g.globalAlpha = a; g.translate(r.x + Math.sin(T * .55 + r.ph) * 22 * K, r.y); g.rotate(Math.sin(T * .7 + r.ph * 2) * .13); r.curl ? coil(g, r) : wave(g, r); g.restore();
+        }
+        for (const f of F) {
+          f.y += f.v * f.z * rush * dt + dy * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; } if (f.y < -14) continue;
+          const g = gs[+f.front], c = Math.cos(f.b), k = Math.abs(c), s = f.s; g.save(); g.translate(f.x, f.y);
+          if (k > .88) { const q = (k - .88) / .12; g.globalAlpha = a * q * .8; g.drawImage(glow, -s * 2.6, -s * 2.6, s * 5.2, s * 5.2); const l = s * (1.2 + 1.7 * q); g.globalAlpha = a * q; g.fillStyle = f.c[2]; g.beginPath(); for (let i = 0; i < 8; i++) { const th = i * Math.PI / 4, d = i % 2 ? l * .16 : l; g.lineTo(Math.cos(th) * d, Math.sin(th) * d); } g.closePath(); g.fill(); }
+          g.globalAlpha = a; g.rotate(f.a); g.scale(1, .18 + .82 * k); g.fillStyle = k > .8 ? f.c[2] : c > 0 ? f.c[0] : f.c[1]; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
+        }
+        return true;
+      }
+    };
+  })();
+
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
-  let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0;
+  let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0, ahead = false;
   const prog = s => clamp((y - s.top) / s.len);
   const frame = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
@@ -270,7 +332,9 @@
     if (y > by.jan.top - vh) march.load();
     if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
     if (y > by.mar.top) notes.load();
+    if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (party.draw(ease(clamp((p - q[0]) / .02)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
