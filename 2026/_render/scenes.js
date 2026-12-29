@@ -17,11 +17,11 @@ const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str
 
 // April breaks in two: the whole word, the piece above the break (_a) and the one below it (_b)
 [['',0],['_a',1],['_b',-1]].forEach(([x,part])=>{ T('w_apr_zh'+x,'失望','#7f90ba',{h:900,crack:{part,w:1.95,top:.5,bot:-.33,n:11,amp:.07,seed:64007,hairs:7}}); T('w_apr_en'+x,'LET DOWN','#7f90ba',{fat:.03,h:640,crack:{part,w:4.75,top:.33,bot:-.2,n:22,amp:.075,seed:23007,hairs:10}}); });
-// May: the block M (outline measured from a photo), maize in front and blue on the sides. Not on the page at the moment; the balloons reuse its outline
+// May: the block M (outline measured from a photo), maize in front and blue on the sides. The balloons reuse its outline
 const HM=[[0,.61],[.266,1],[.68,1],[.68,.72],[.577,.72],[.577,.283],[.68,.283],[.68,0],[.181,0],[.181,.283],[.278,.283],[.278,.56],[0,.18]];
 T('block_m','M','#ffcb05',{shape:[...HM,...HM.slice(1,-1).reverse().map(([x,y])=>[-x,y])],side:'#1c3f7d',fat:0,dep:.17,rnd:.05,h:1500,az:-22,el:7,blur:2});
 S.w_may_zh.h=1100; S.w_may_en.h=600;
-// May: the stone sign in front of the Michigan Union (dark granite, cream letters, brick posts)
+// May: the stone sign in front of the Michigan Union (dark granite, cream letters, brick posts). Tried in place of the block M, not on the page now
 const M_SHAPE=[...HM,...HM.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
 S.union_sign={w:2300,h:700,az:-5,el:6,dist:24,H:2.02,tgt:[0,.74,0],bound:3.5,sh:0,step:.8,text:{str:'Michigan Union',font:'700 $ "Iowan Old Style"',mat:{c:'#fff'},fat:.012,ls:4},
  mats:{gran:{c:'#3b2a2b',r:.26},let:{c:'#fff0d6',r:.5},stone:{c:'#e6cdb0',r:.75},brick:{c:'#b9482f',r:.75},mort:{c:'#e3c3a4',r:.9}},code:`
