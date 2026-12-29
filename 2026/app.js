@@ -47,7 +47,7 @@
   });
 
   /* ---------- chapter boxes ---------- */
-  const rail = $('#rail'), dots = ['#ff5b8f', '#4a9be6', '#f2632b', '#5f74b8', '#ffc21a', '#e8392f', '#17b48a', '#7a5cf0', '#ff5f9e', '#ffb300', '#ff7a55'];
+  const rail = $('#rail'), dots = ['#ff5b8f', '#4a9be6', '#ffb62e', '#f2632b', '#5f74b8', '#ffc21a', '#e8392f', '#17b48a', '#7a5cf0', '#ff5f9e', '#ffb300', '#ff7a55'];
   scenes.forEach((s, i) => {
     const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.zh = s.el.dataset.nameZh; a.dataset.en = s.el.dataset.nameEn; a.style.setProperty('--dot', dots[i]);
     a.innerHTML = `<i></i><em aria-hidden="true"><span class="zh">${a.dataset.zh}</span><span class="en">${a.dataset.en}</span></em>`;
@@ -56,19 +56,19 @@
   setLang(root.dataset.lang);
 
   /* ---------- layout ---------- */
-  let vw, vh, U, portrait, y = scrollY;
+  let vw, vh, U, portrait, y = scrollY, mx = 0, my = 0, tmx = 0, tmy = 0;
   const measure = () => {
     vw = innerWidth; vh = innerHeight; portrait = vh > vw;
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); });
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size();
     fx.size(); kick();
   };
 
   /* ---------- particles: snow, rain, confetti, gold ---------- */
   const fx = (() => {
     const c = $('#fx'), g = c.getContext('2d'); let W, H, D, P = [];
-    const pal = { confetti: ['#ff5b3a', '#ffcb05', '#2f7bf6', '#19b48a', '#ff7fb0', '#ffffff'], gold: ['#4285f4', '#ea4335', '#ffffff', '#34a853', '#ff8a00'] };
+    const pal = { confetti: ['#ff5b3a', '#ffcb05', '#2f7bf6', '#19b48a', '#ff7fb0', '#ffffff'], spring: ['#ffd25a', '#ffb52e', '#ff7a45', '#fff0c9'], gold: ['#4285f4', '#ea4335', '#ffffff', '#34a853', '#ff8a00'] };
     const seed = (p, k, top) => { p.k = k; p.x = Math.random() * vw; p.y = top ? -20 - Math.random() * vh * .3 : Math.random() * vh; p.z = .35 + Math.random() ** 2 * .9; p.a = Math.random() * 6.3; p.w = (Math.random() - .5) * .12; p.c = pal[k] ? pal[k][Math.random() * pal[k].length | 0] : 0; p.dead = false; return p; };
     return {
       busy: () => P.length > 0, clear() { P = []; },
@@ -76,7 +76,7 @@
       draw(kind, amt, dy, dt) {
         const want = kind ? Math.round(amt * (kind === 'snow' ? 150 : kind === 'rain' ? 90 : 110) * clamp(vw / 1100, .5, 1.3)) : 0;
         let n = P.filter(p => p.k === kind && !p.dead).length;
-        for (; n < want; n++) P.push(seed({}, kind, kind === 'confetti' || kind === 'gold'));
+        for (; n < want; n++) P.push(seed({}, kind, !!pal[kind]));
         g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, vw, vh);
         for (const p of P) {
           const fall = p.k === 'snow' ? 46 : p.k === 'rain' ? 520 : 150; p.y += (fall * p.z + 6) * dt - dy * p.z * .55; p.a += p.w * dt * 60; p.x += Math.sin(p.a + p.y * .012) * (p.k === 'rain' ? 0 : 22) * dt;
@@ -113,9 +113,98 @@
     };
   })();
 
+  /* ---------- things that stream past: roadside, hills, New Year clouds ---------- */
+  const belts = $$('[data-belt]').map(el => {
+    const [k, len] = el.dataset.belt.split(',').map(Number), tile = +el.style.getPropertyValue('--tw');
+    return { id: el.closest('.scene').id, el, k, len, tile, items: $$('[data-px]', el).map(e => ({ e, px: +e.dataset.px, m: parseFloat(e.style.getPropertyValue('--w')) / 2 + 3 })) };
+  });
+  const mod = (a, n) => ((a % n) + n) % n;
+  const stream = (id, dist) => { // dist: how far the scene has travelled, in scene units
+    const wide = vw / U;
+    for (const b of belts) {
+      if (b.id !== id) continue;
+      if (b.tile) { b.el.style.transform = `translate3d(${(-mod(dist * b.k, b.tile) * U).toFixed(1)}px,0,0)`; continue; }
+      const len = Math.max(b.len, wide + 90);
+      for (const i of b.items) i.e.style.transform = `translate(-50%,-100%) translate3d(${((mod(i.px - dist * b.k + i.m, len) - i.m) * U).toFixed(1)}px,0,0)`;
+    }
+  };
+
+  /* ---------- February: tail, mane and scarf move like fire and cloth ---------- */
+  const horse = (() => {
+    const box = $('#horse'), img = $('img', box); if (still) return () => {};
+    const W = 1010, H = 1018, c = document.createElement('canvas'), g = c.getContext('2d'); let L = null;
+    const shape = {
+      tail: [640, 655, 650, 618, 700, 535, 740, 485, 860, 465, 1010, 490, 1010, 770, 860, 775, 740, 738, 704, 726, 684, 692, 664, 668],
+      scarf: [640, 350, 668, 336, 700, 316, 880, 306, 880, 445, 830, 446, 750, 502, 700, 498, 636, 462, 628, 420, 640, 395],
+      neck: [285, 385, 330, 398, 405, 392, 410, 440, 428, 470, 426, 502, 396, 530, 432, 565, 432, 592, 400, 614, 340, 610, 300, 560, 285, 480],
+      top: [98, 388, 104, 336, 150, 292, 225, 262, 264, 300, 264, 334, 300, 330, 355, 348, 355, 396, 300, 402, 285, 380, 272, 350, 240, 360, 205, 402, 140, 414]
+    };
+    const path = (ctx, a, from = -1) => { ctx.moveTo(Math.max(a[0], from), a[1]); for (let i = 2; i < a.length; i += 2) ctx.lineTo(Math.max(a[i], from), a[i + 1]); ctx.closePath(); };
+    const cut = (draw, rule) => { const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d'); x.beginPath(); draw(x); x.clip(rule || 'nonzero'); x.drawImage(img, 0, 0, W, H); return o; };
+    const build = () => {
+      L = {}; for (const k in shape) L[k] = cut(x => path(x, shape[k]));
+      // the body keeps a few pixels of each root, so no gap opens where they join
+      L.body = cut(x => { x.rect(0, 0, W, H); path(x, shape.tail, 672); path(x, shape.scarf, 664); }, 'evenodd');
+      c.width = W; c.height = H; box.append(c); box.classList.add('on');
+    };
+    const wait = () => img.decode().then(build).catch(() => {}); if (img.complete) wait(); else img.addEventListener('load', wait, { once: true });
+    return t => {
+      if (!L) return; g.clearRect(0, 0, W, H);
+      for (let x = 640; x < 1010; x += 5) { const u = (x - 640) / 370; g.drawImage(L.tail, x, 440, 6, 360, x, 440 + 24 * u ** 1.3 * Math.sin(5.4 * u - t * 8), 6, 360); }
+      for (let x = 628; x < 884; x += 5) { const u = (x - 628) / 256; g.drawImage(L.scarf, x, 280, 6, 250, x, 280 + 15 * u ** 1.2 * Math.sin(5 * u - t * 9.5), 6, 250); }
+      g.drawImage(L.body, 0, 0);
+      for (let y = 384; y < 616; y += 4) g.drawImage(L.neck, 285, y, 150, 5, 285, y, 150 * (1 + .1 * (.5 + .5 * Math.sin(y * .045 - t * 8))), 5);
+      for (let x = 96; x < 358; x += 4) { const k = 1 + .1 * (.5 + .5 * Math.sin(x * .04 - t * 8)); g.drawImage(L.top, x, 256, 5, 160, x, 416 - 160 * k, 5, 160 * k); }
+    };
+  })();
+
+  /* ---------- March: drive, pull the canyon in, walk to the tip, look back ---------- */
+  const march = (() => {
+    const train = $('#train'), pano = $('#pano'), view = $('#view'), drive = $('#drive'), near = $('#near'), rope = $('.rope', train), dust = $('.dust', train), rims = $$('.rim img', train);
+    const vista = $('.vista', view), look = $('.lookout', view), title = $('.title', view), shade = $('.shade', view), walk = $('#walk'), sharp = $('img', walk), g = $('canvas', walk).getContext('2d');
+    // frames: 0-23 one walking cycle, 24-45 slowing down and standing, 46-67 turning, 68-79 the smile
+    const N = 80, LOOP = 24, sheets = []; let asked = false, drawn = -1, ready = 0, S = 1;
+    const load = () => {
+      if (asked) return; asked = true;
+      for (let i = 0; i < 4; i++) { const im = new Image(); im.src = `img/walk_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; ready++; drawn = -1; kick(); }).catch(() => {}); }
+    };
+    const show = f => {
+      const s = sheets[f / 20 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 20;
+      g.clearRect(0, 0, 371, 720); g.drawImage(s, 371 * (j % 5), 720 * (j / 5 | 0), 371, 720, 0, 0, 371, 720);
+    };
+    const seg = (p, a, b) => clamp((p - a) / (b - a));
+    return {
+      load, size() { S = view.offsetWidth / 2304; },
+      driving: p => p < .42,
+      draw(p, dist) {
+        const q = ease(seg(p, .27, .4)), pull = q * vw * 1.06, full = q > .999, gone = ease(seg(p, .88, .945));
+        drive.style.visibility = full ? 'hidden' : ''; near.style.opacity = clamp(1 - q * 4).toFixed(3); near.style.visibility = q > .25 ? 'hidden' : '';
+        train.style.transform = `translate3d(${pull.toFixed(1)}px,0,0)`; train.style.visibility = gone > .999 ? 'hidden' : '';
+        rope.style.opacity = ease(seg(p, .15, .19)).toFixed(3); dust.style.opacity = (.4 + .6 * clamp(Math.sin(q * Math.PI) * 2)).toFixed(3);
+        const spin = (dist + pull / U) / 5.4 * 57.3; rims.forEach(r => { r.style.transform = `rotate(${(spin % 360).toFixed(1)}deg)`; });
+        pano.style.opacity = (1 - gone).toFixed(3);
+        const rise = ease(seg(p, .785, .88)), t = ease(seg(p, .385, .44)), tx = ease(seg(p, .63, .675)), zoom = ease(seg(p, .635, .75));
+        vista.style.transform = `translate3d(${((1 - q) * vw * .1 - mx * 8).toFixed(1)}px,${(-rise * 1296 * S * .05 - my * 4).toFixed(1)}px,0) scale(${(1.03 + .02 * seg(p, .4, .635) + zoom * .13 + rise * .08).toFixed(4)})`;
+        look.style.transform = `translate3d(${(-mx * 16).toFixed(1)}px,${(rise * 1296 * S * .95 - my * 8).toFixed(1)}px,0) scale(${(1.02 + .03 * seg(p, .4, .635) + zoom * .42 + rise * .3).toFixed(4)})`;
+        look.style.visibility = rise > .999 ? 'hidden' : '';
+        title.style.opacity = (t * (1 - tx)).toFixed(3); title.style.transform = `translate(-50%,-50%) translate3d(${(-mx * 11).toFixed(1)}px,${((1 - t) * 60 - tx * 60).toFixed(1)}px,0) scale(${(.86 + .14 * t).toFixed(3)})`;
+        // the walk: constant speed on the ground, so depth is linear and the picture size follows 1/depth
+        const w = seg(p, .43, .63), HOR = 322, FAR = 900, NEAR = 2500, z0 = 1 / (NEAR - HOR), z1 = 1 / (FAR - HOR), foot = HOR + 1 / mix(z0, z1, w), k = .85 * (foot - HOR) * 980 / 955 / 720 * S;
+        const fx = (1085 + .19 * (foot - FAR)) * S, fy = foot * S + (1 - ease(seg(p, .425, .465))) * vh * .9, on = p > .42;
+        walk.style.visibility = shade.style.visibility = on ? '' : 'hidden';
+        if (!on) return;
+        walk.style.transform = `translate3d(${(fx - 185 * k).toFixed(1)}px,${(fy - 708 * k).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
+        shade.style.transform = `translate3d(${(fx - 190 * k).toFixed(1)}px,${(fy - 58 * k).toFixed(1)}px,0) scale(${(k * .98).toFixed(4)})`;
+        let f = w * (LOOP * 2 + 45) | 0; f = f < LOOP * 2 ? f % LOOP : f - LOOP * 2;
+        if (p > .64) f = 46 + Math.round(21 * seg(p, .64, .705)); if (p > .71) f = 68 + Math.round(11 * seg(p, .71, .75));
+        show(Math.min(N - 1, f)); sharp.style.opacity = seg(p, .748, .756).toFixed(3);
+      }
+    };
+  })();
+
   /* ---------- frame loop ---------- */
-  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
-  let mx = 0, my = 0, tmx = 0, tmy = 0, run = false, last = 0, ly = y, now = null;
+  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
+  let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0;
   const prog = s => clamp((y - s.top) / s.len);
   const frame = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
@@ -142,15 +231,19 @@
     ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`));
     // particles
     if (cur.fx.length) { const p = prog(cur); cur.fx.forEach((k, j) => { const lo = cur.fr[j * 2] ?? 0, hi = cur.fr[j * 2 + 1] ?? 1; if (p >= lo && p <= hi) { fxKind = k; fxAmt = .55 + .45 * ease(clamp((p - lo) / Math.max(.01, hi - lo) * 2)); } }); }
-    fx.draw(fxKind, fxAmt, y - ly, dt); ly = y;
+    fx.draw(fxKind, fxAmt, y - ly, dt); const ly0 = ly; ly = y;
     // set pieces
+    let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
+    if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
+    if (y > by.jan.top - vh) march.load();
+    if (by.mar.live) { const p = prog(by.mar); if (march.driving(p)) { roadD += dt * 24 + step; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; scenes.forEach((s, j) => { s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', s === cur); if (s === cur) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
-    run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || fx.busy();
+    run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || fx.busy() || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
   const kick = () => { if (!run && !still) { run = true; last = performance.now(); requestAnimationFrame(frame); } };

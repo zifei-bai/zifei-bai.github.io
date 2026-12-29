@@ -78,33 +78,122 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
   </div>
 </section>
 
+<!-- ============ FEBRUARY ============ -->
+<section class="scene" id="feb" data-len="4" data-fx="spring" data-name-zh="2 月" data-name-en="Feb" data-bg="0:#8c0f17,#d5332b,#a8161c,#ffeccb; .24:#8c0f17,#d5332b,#a8161c,#ffeccb; .34:#a3131a,#f0603a,#b81a1e,#fff0d2; 1:#8c0f17,#d5332b,#a8161c,#ffeccb">
+  <div class="stage">
+    <h2 class="sr"><span class="zh">2 月：马年</span><span class="en">February: Year of the Horse</span></h2>
+    <!-- lanterns -->
+    <div class="sp hang" style="--x:49;--y:33;--w:14;--mx:13;--my:20;--mw:12" data-d=".3" data-t="0:y=0; .86:y=0; 1:y=-50"><img class="sway" src="img/lantern_a.webp" alt=""></div>
+    <div class="sp hang" style="--x:89;--y:38;--w:10;--mx:84;--my:21;--mw:9" data-d=".2" data-t="0:y=0; .86:y=0; 1:y=-60"><img class="sway b2" src="img/crackers.webp" alt=""></div>
+    <div class="sp hang extra" style="--x:5;--y:28;--w:9;--mx:47;--my:18;--mw:7" data-d=".45" data-t="0:y=0; .86:y=0; 1:y=-50"><img class="sway b3" src="img/lantern_b.webp" alt=""></div>
+    <!-- clouds drifting past, far ones -->
+    <div class="belt extra" data-belt="-.35,330">
+      <div class="sp wide" style="--y:48;--w:19" data-px="20"><img src="img/cloud_b.webp" alt=""></div>
+      <div class="sp" style="--y:99;--w:44" data-px="70"><img src="img/cloud_c.webp" alt=""></div>
+      <div class="sp" style="--y:98;--w:50" data-px="165"><img src="img/cloud_b.webp" alt=""></div>
+      <div class="sp wide" style="--y:48;--w:16" data-px="215"><img src="img/cloud_a.webp" alt=""></div>
+      <div class="sp" style="--y:100;--w:40" data-px="265"><img src="img/cloud_c.webp" alt=""></div>
+    </div>
+    <div class="sp mid word" style="--x:25;--y:29;--w:46;--mx:48;--my:47;--mw:60" data-d=".45" data-t="0:s=1; .24:s=1.03; .3:s=1.1; .88:s=1.14; 1:o=0,y=-20,s=1.2"><img class="zh" src="img/w_feb_zh.webp" alt=""><img class="en" src="img/w_feb_en.webp" alt=""></div>
+    <div class="sp mid glow" style="--x:66;--y:58;--w:150;--mx:50;--my:70;--mw:150" data-t="0:o=0,s=.3; .23:o=0,s=.3; .3:o=1,s=1; .42:o=.55,s=1.15; .86:o=.55; 1:o=0"></div>
+    <!-- the box, in three layers so the horse can come out of it -->
+    <div class="sp" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:2" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_open.webp" alt=""></div>
+    <div class="sp" style="--x:65;--y:100;--w:82;--mx:50;--my:98;--mw:94;z-index:3" data-t="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.72,x=-5,y=-27,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:x=-1,y=-4,r=0; 1:x=-190,y=-34,r=8" data-t-m="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.74,x=-3,y=-34,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:y=-4; 1:x=-170,y=-34,r=8"><div class="gallop" id="horse"><img src="img/horse.webp" alt=""></div></div>
+    <div class="sp extra" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:4" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_front.webp" alt=""></div>
+    <div class="sp lid extra" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:5" data-t="0:y=0; .23:y=0; .27:x=9,y=-30,r=24; .4:x=62,y=-110,r=150; 1:x=62,y=-110" data-t-m="0:y=0; .23:y=0; .27:x=7,y=-34,r=24; .4:x=80,y=-150,r=150; 1:x=80,y=-150"><img class="shake" src="img/fbox_lid.webp" alt=""></div>
+    <!-- clouds in front -->
+    <div class="belt extra" data-belt="-1.15,340" style="z-index:6">
+      <div class="sp" style="--y:119;--w:60" data-px="10"><img src="img/cloud_a.webp" alt=""></div>
+      <div class="sp" style="--y:109;--w:52" data-px="98"><img src="img/cloud_b.webp" alt=""></div>
+      <div class="sp" style="--y:122;--w:54" data-px="180"><img src="img/cloud_c.webp" alt=""></div>
+      <div class="sp" style="--y:120;--w:64" data-px="262"><img src="img/cloud_a.webp" alt=""></div>
+    </div>
+    <div class="copy" style="--x:7;--y:53;--cw:30;--my:22" data-t="0:o=1; .2:o=1; .27:o=0,y=-6">
+      <p class="mo"><span class="zh">2 月</span><span class="en">February</span></p>
+      <p><span class="zh">等到一半，先过年了。</span><span class="en">Halfway through the waiting, Lunar New Year came around.</span></p>
+    </div>
+    <div class="copy" style="--x:7;--y:53;--cw:30;--my:22" data-t="0:o=0,y=8; .38:o=0,y=8; .46:o=1,y=0; .88:o=1; .95:o=0,y=-6">
+      <p class="big"><span class="zh">2026 是马年，<br>我也属马。</span><span class="en">2026 is the Year of the Horse, and so was the year I was born.</span></p>
+      <p><span class="zh">十二年才轮到一次的本命年。</span><span class="en">That only comes around once every twelve years.</span></p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ MARCH ============ -->
-<section class="scene" id="mar" data-len="5" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9f4f,#ffe0ae,#f8c081,#5a1c08; .74:#ff9f4f,#ffe0ae,#f8c081,#5a1c08; .84:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
+<!--
+  0 – .27     the road: everything inside .drive streams past on its own (data-belt = "speed,loop length", data-px = place on the loop)
+  .27 – .40   the car pulls the full-page canyon in behind it (.train holds canyon, rope and car)
+  .43 – .785  the figure walks to the tip of the lookout, turns round and smiles, the camera moves in (canvas, frames in walk_1..4.webp)
+  .785 – .87  the lookout drops away, the helicopter flies through
+  .88 – 1     the canyon fades, the empty mailbox
+-->
+<section class="scene" id="mar" data-len="9" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; .8:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; .88:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
   <div class="stage">
     <h2 class="sr"><span class="zh">3 月：大峡谷和 Sedona</span><span class="en">March: Grand Canyon and Sedona</span></h2>
-    <div class="sp mid word" style="--x:60;--y:24;--w:90;--mx:50;--my:40;--mw:88" data-d=".5" data-t="0:s=1; .2:s=1.04; .3:o=0,s=1.12,y=-14; 1:o=0"><img class="zh" src="img/w_mar_zh.webp" alt=""><img class="en" src="img/w_mar_en.webp" alt=""></div>
-    <!-- beat 1: arriving -->
-    <div class="sp" style="--x:88;--y:90;--w:62;--mx:82;--my:84;--mw:62" data-d=".3" data-t="0:x=0; .28:x=6; .4:x=90; 1:x=90"><img src="img/sedona.webp" alt=""></div>
-    <div class="sp" style="--x:8;--y:92;--w:26;--mx:9;--my:84;--mw:26" data-d=".45" data-t="0:x=0; .28:x=-5; .4:x=-60; 1:x=-60"><img src="img/cactus.webp" alt=""></div>
-    <div class="sp" style="--x:56;--y:97;--w:49;--mx:48;--my:96;--mw:62;z-index:3" data-d=".2" data-t="0:s=1; .28:s=1.04; .4:y=80; 1:y=80"><img src="img/fig_travel.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:15;--cw:26" data-t="0:o=1; .22:o=1; .3:o=0,y=-6">
+    <!-- beat 1: the road -->
+    <div class="drive" id="drive">
+      <i class="sun"></i>
+      <div class="belt strip" data-belt=".05" style="--y:80;--tw:156"><img src="img/redrange.webp" alt=""><img class="extra" src="img/redrange.webp" alt=""><img class="extra" src="img/redrange.webp" alt=""></div>
+      <div class="belt strip extra" data-belt=".16" style="--y:84;--tw:128"><img src="img/cactus_hills.webp" alt=""><img src="img/cactus_hills.webp" alt=""><img src="img/cactus_hills.webp" alt=""></div>
+      <div class="ground desert"><i class="road"></i></div>
+      <div class="belt extra" data-belt=".5,520">
+        <div class="sp" style="--y:85;--w:27" data-px="30"><img src="img/rk_spire.webp" alt=""></div>
+        <div class="sp" style="--y:85.5;--w:9" data-px="62"><img src="img/pl_flower.webp" alt=""></div>
+        <div class="sp" style="--y:85;--w:30" data-px="112"><img src="img/rk_arch.webp" alt=""></div>
+        <div class="sp" style="--y:86;--w:15" data-px="142"><img src="img/pl_tall.webp" alt=""></div>
+        <div class="sp" style="--y:85.5;--w:17" data-px="176"><img src="img/pl_bush.webp" alt=""></div>
+        <div class="sp" style="--y:85;--w:34" data-px="222"><img src="img/rk_butte.webp" alt=""></div>
+        <div class="sp" style="--y:86;--w:8" data-px="252"><img src="img/pl_slim.webp" alt=""></div>
+        <div class="sp" style="--y:86;--w:14" data-px="286"><img src="img/pl_tall.webp" alt=""></div>
+        <div class="sp" style="--y:85.5;--w:20" data-px="318"><img src="img/rk_pile.webp" alt=""></div>
+        <div class="sp" style="--y:85;--w:31" data-px="366"><img src="img/rk_spire.webp" alt=""></div>
+        <div class="sp" style="--y:86;--w:10" data-px="402"><img src="img/pl_flower.webp" alt=""></div>
+        <div class="sp" style="--y:85.5;--w:15" data-px="436"><img src="img/pl_pear.webp" alt=""></div>
+        <div class="sp" style="--y:86;--w:16" data-px="474"><img src="img/pl_tall.webp" alt=""></div>
+      </div>
+    </div>
+    <div class="sp mid word" style="--x:67;--y:21;--w:60;--mx:50;--my:38;--mw:84" data-d=".4" data-t="0:s=1; .13:s=1.03; .19:o=0,y=-14,s=1.08; 1:o=0"><img class="zh" src="img/w_road_zh.webp" alt=""><img class="en" src="img/w_road_en.webp" alt=""></div>
+
+    <!-- beat 2: the car, and the picture it pulls -->
+    <div class="train" id="train">
+      <div class="pano" id="pano">
+        <div class="view" id="view">
+          <img class="vista" src="img/vista.webp" alt="">
+          <div class="title"><img class="zh" src="img/w_mar_zh.webp" alt=""><img class="en" src="img/w_mar_en.webp" alt=""></div>
+          <div class="lookout"><img src="img/lookout.webp" alt=""><i class="shade"></i><div class="walker" id="walk" aria-hidden="true"><canvas width="371" height="720"></canvas><img src="img/fig_canyon.webp" alt=""></div><img class="look" src="img/fig_canyon.webp" alt=""></div>
+        </div>
+        <i class="pole"></i>
+      </div>
+      <svg class="rope" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q60 88 100 74"/><path d="M0 98Q60 100 100 82"/></svg>
+      <div class="sp car" style="--x:50;--y:97;--w:62;--mx:52;--my:95;--mw:82"><i class="dust extra"><b></b><b></b><b></b><b></b></i><div class="purr"><img src="img/car_side.webp" alt=""><i class="rim" style="left:12.669%;top:50.634%;width:13.096%;--sx:.9336"><img src="img/rim_r.webp" alt=""></i><i class="rim" style="left:67.607%;top:53.604%;width:12.618%;--sx:.9517"><img src="img/rim_f.webp" alt=""></i></div></div>
+    </div>
+    <div class="belt extra" id="near" data-belt="1.7,560" style="z-index:4">
+      <div class="sp" style="--y:113;--w:34" data-px="60"><img src="img/pl_agave.webp" alt=""></div>
+      <div class="sp" style="--y:117;--w:40" data-px="205"><img src="img/rk_pile.webp" alt=""></div>
+      <div class="sp" style="--y:138;--w:27" data-px="330"><img src="img/pl_tall.webp" alt=""></div>
+      <div class="sp" style="--y:118;--w:30" data-px="455"><img src="img/pl_pear.webp" alt=""></div>
+    </div>
+    <div class="copy" style="--x:7;--y:12;--cw:37" data-t="0:o=1; .11:o=1; .15:o=0,y=-6">
       <p class="mo"><span class="zh">3 月</span><span class="en">March</span></p>
       <p><span class="zh">春假，我们去了凤凰城、Sedona 和大峡谷。</span><span class="en">Over spring break we went to Phoenix, Sedona and the Grand Canyon.</span></p>
     </div>
-    <!-- beat 2: the car -->
-    <div class="sp" style="--x:50;--y:90;--w:96;--mx:50;--my:84;--mw:98;z-index:3" data-t="0:x=170,o=1; .28:x=170; .4:x=12; .5:x=-6; .58:x=-190; 1:x=-190"><img class="purr" src="img/camaro.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:18;--cw:36" data-t="0:o=0,y=8; .34:o=0,y=8; .4:o=1,y=0; .5:o=1; .56:o=0,y=-6">
-      <p><span class="zh">开的是一辆科迈罗。可惜不是大黄蜂的黄色，是银色。</span><span class="en">We drove a Camaro. Not Bumblebee yellow, sadly. Silver.</span></p>
+    <div class="copy" style="--x:7;--y:12;--cw:36" data-t="0:o=0,y=8; .16:o=0,y=8; .2:o=1,y=0; .25:o=1; .285:o=0,y=-6">
+      <p class="big"><span class="zh">开的是一辆科迈罗。</span><span class="en">We drove a Camaro.</span></p>
+      <p><span class="zh">可惜不是大黄蜂的黄色，是银色。</span><span class="en">Not Bumblebee yellow, sadly. Silver.</span></p>
     </div>
-    <!-- beat 3: the helicopter -->
-    <div class="sp" style="--x:58;--y:102;--w:150;--mx:50;--my:92;--mw:124" data-t="0:y=90; .5:y=90; .62:y=0; .74:y=0,s=1.03; .84:y=95; 1:y=95"><img src="img/canyon.webp" alt=""></div>
-    <div class="sp" style="--x:62;--y:48;--w:58;--mx:55;--my:54;--mw:66;z-index:4" data-t="0:x=130,y=-10,r=-4; .54:x=130,y=-10,r=-4; .64:x=0,y=0,r=-8; .73:x=-12,y=-3,r=-2; .84:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:15;--cw:30" data-t="0:o=0,y=8; .58:o=0,y=8; .64:o=1,y=0; .72:o=1; .78:o=0,y=-6">
+
+    <!-- beat 3: the lookout -->
+    <div class="copy card" style="--x:7;--y:42;--cw:27;--my:80" data-t="0:o=0,y=8; .72:o=0,y=8; .75:o=1,y=0; .785:o=1; .81:o=0,y=-6">
+      <p><span class="zh">走到观景台最前面的那个角，回头一笑。</span><span class="en">I walked out to the very corner of the lookout, then looked back and smiled.</span></p>
+    </div>
+    <!-- beat 4: the helicopter -->
+    <div class="sp" style="--x:60;--y:60;--w:60;--mx:52;--my:60;--mw:76;z-index:4" data-t="0:x=130,y=-6,r=-4; .79:x=130,y=-6,r=-4; .845:x=0,y=0,r=-8; .885:x=-10,y=-3,r=-2; .94:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
+    <div class="copy card" style="--x:7;--y:66;--cw:34;--my:74" data-t="0:o=0,y=8; .82:o=0,y=8; .85:o=1,y=0; .885:o=1; .91:o=0,y=-6">
       <p><span class="zh">还坐直升机，从天上看了一遍大峡谷。</span><span class="en">Then a helicopter took us up to see the canyon from above.</span></p>
     </div>
-    <!-- beat 4: the hook -->
-    <div class="sp" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .8:y=95; .92:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .84:o=0,y=8; .92:o=1,y=0; 1:o=1">
+    <!-- beat 5: the hook -->
+    <div class="sp" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .9:y=95; .96:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
+    <div class="copy" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .92:o=0,y=8; .96:o=1,y=0; 1:o=1">
       <p><span class="zh">旅行结束，信箱还是空的。</span><span class="en">The trip ended. The mailbox was still empty.</span></p>
       <p><span class="zh">别人已经拿到了 PhD offer，我这边一个好消息都没有。</span><span class="en">Other people already had PhD offers. I had no good news at all.</span></p>
     </div>
@@ -338,7 +427,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       </div>
       <ol class="shelf" id="shelf">
         <li><a href="#jan"><img src="img/fig_wait.webp" alt=""><span><span class="zh">等待</span><span class="en">Waiting</span></span></a></li>
-        <li><a href="#mar"><img src="img/fig_travel.webp" alt=""><span><span class="zh">大峡谷</span><span class="en">Canyons</span></span></a></li>
+        <li><a href="#feb"><img src="img/horse.webp" alt=""><span><span class="zh">马年</span><span class="en">Horse year</span></span></a></li>
+        <li><a href="#mar"><img src="img/fig_canyon.webp" alt=""><span><span class="zh">大峡谷</span><span class="en">Canyons</span></span></a></li>
         <li><a href="#apr"><img src="img/bathroom.webp" alt=""><span><span class="zh">失望</span><span class="en">Let down</span></span></a></li>
         <li><a href="#may"><img src="img/fig_grad.webp" alt=""><span><span class="zh">毕业</span><span class="en">Graduated</span></span></a></li>
         <li><a href="#jun"><img src="img/fig_yak.webp" alt=""><span><span class="zh">西藏</span><span class="en">Tibet</span></span></a></li>
