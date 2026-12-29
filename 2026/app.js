@@ -241,14 +241,23 @@
     const metal = [['#ffd23f', '#e0a100', '#fff3b8'], ['#eef3fa', '#b4c3d8', '#ffffff']];
     const glow = document.createElement('canvas'); glow.width = glow.height = 64; { const q = glow.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,252,232,.85)'); r.addColorStop(.35, 'rgba(255,240,180,.3)'); r.addColorStop(1, 'rgba(255,240,180,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
     let K = 1, D = 1, W = 0, H = 0, T = 0, T0 = 0, on = false, R = [], F = [];
-    const drop = (r, first) => { r.y = first ? -r.L * .8 - Math.random() * H * 1.3 : -r.L - rnd(0, H * .35); r.x = r.lane * W + rnd(-.05, .05) * W; r.ph = rnd(0, TAU); };
+    const drop = (r, first) => { r.y = first ? -r.L * .8 - Math.random() * H * 1.3 : -r.L - rnd(0, H * .35); r.x = (r.lane + rnd(-.02, .02)) * W; r.ph = rnd(0, TAU); };
+    // the lines of text as one soft patch: streamers fade while they pass the words
+    const words = $('#may .gcopy'); let veil = null, vx = 0, vy = 0, vl = '';
+    const patch = () => {
+      const w = document.createTreeWalker(words, NodeFilter.SHOW_TEXT), q = document.createRange(), B = [], pad = 12 * K, m = 40 * K;
+      while (w.nextNode()) { const p = w.currentNode.parentElement.closest('p'); if (!p) continue; const o = p.getBoundingClientRect(); q.selectNodeContents(w.currentNode); for (const r of q.getClientRects()) if (r.width > 4) B.push([words.offsetLeft + p.offsetLeft + r.left - o.left, words.offsetTop + p.offsetTop + r.top - o.top, r.width, r.height]); }
+      veil = null; vl = root.dataset.lang; if (!B.length) return;
+      vx = Math.min(...B.map(b => b[0])) - m; vy = Math.min(...B.map(b => b[1])) - m;
+      veil = document.createElement('canvas'); veil.width = Math.max(...B.map(b => b[0] + b[2])) + m - vx; veil.height = Math.max(...B.map(b => b[1] + b[3])) + m - vy;
+      const g = veil.getContext('2d'), far = 9999; g.shadowColor = 'rgba(0,0,0,.74)'; g.shadowBlur = 26 * K; g.shadowOffsetX = far; g.beginPath(); for (const b of B) g.rect(b[0] - vx - pad - far, b[1] - vy - pad * .5, b[2] + pad * 2, b[3] + pad); g.fill();
+    };
     const fill = () => {
-      const n = portrait ? 11 : 20; R = []; F = [];
-      for (let i = 0; i < n; i++) {
-        const front = i % 5 === 4, z = front ? rnd(1.15, 1.35) : rnd(.62, 1.02), curl = i % 3 !== 1;
-        // in front they keep to the edges, away from the words and the face
-        const r = { front, z, curl, c: hue[i % 2], lane: front ? [.012, .968, .99, .955][(i / 5 | 0) % 4] : ((i * .618 + .07) % 1), L: rnd(270, 520) * K * z, w: rnd(10, 14) * K * z, v: rnd(105, 165) * z * K, turn: rnd(.7, 1.5) * (i % 4 < 2 ? 1 : -1) };
-        if (!front && r.lane > .03 && r.lane < (portrait ? .8 : .37)) r.c = hue[0]; // dark words there: no blue behind them
+      patch(); const edge = portrait ? [[.012, 1], [.985, 0]] : [[.008, 1], [.968, 0], [.034, 0], [.992, 1]], back = portrait ? 9 : 17; R = []; F = [];
+      for (let i = 0; i < back + edge.length; i++) {
+        // behind, the two colours take turns from left to right; in front they keep to the edges, away from the words and the face
+        const e = edge[i - back], front = !!e, z = front ? rnd(1.15, 1.35) : rnd(.62, 1.02), curl = i % 3 !== 1;
+        const r = { front, z, curl, c: hue[front ? e[1] : i % 2], lane: front ? e[0] : (i + .5) / back, L: rnd(270, 520) * K * z, w: rnd(10, 14) * K * z, v: rnd(105, 165) * z * K, turn: rnd(.7, 1.5) * (i % 4 < 2 ? 1 : -1) };
         drop(r, true); R.push(r);
       }
       for (let i = 0, m = portrait ? 100 : 220; i < m; i++) { const f = { front: i % 3 === 0, z: rnd(.5, 1.25), c: metal[i % 2], a: rnd(0, TAU), b: rnd(0, TAU), va: rnd(-2.4, 2.4), vb: rnd(2.2, 6), v: rnd(70, 150) }; f.s = rnd(4.5, 9.5) * K * f.z; f.x = Math.random() * W; f.y = -Math.random() * H * 1.4; F.push(f); }
@@ -285,6 +294,7 @@
           r.y += r.v * rush * dt + dy * r.z * .35; if (r.y > H + 30) drop(r); if (r.y < -r.L * 1.2 - H * 1.6) r.y = -r.L; if (r.y < -r.L - 10) continue;
           const g = gs[+r.front]; g.save(); g.globalAlpha = a; g.translate(r.x + Math.sin(T * .55 + r.ph) * 22 * K, r.y); g.rotate(Math.sin(T * .7 + r.ph * 2) * .13); r.curl ? coil(g, r) : wave(g, r); g.restore();
         }
+        if (vl !== root.dataset.lang) patch(); if (veil) gs.forEach((g, i) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = clamp(+words.style.opacity || 0); for (let k = 0; k <= i; k++) g.drawImage(veil, vx, vy); g.restore(); }); // twice in front
         for (const f of F) {
           f.y += f.v * f.z * rush * dt + dy * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; } if (f.y < -14) continue;
           const g = gs[+f.front], c = Math.cos(f.b), k = Math.abs(c), s = f.s; g.save(); g.translate(f.x, f.y);
