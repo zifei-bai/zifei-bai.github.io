@@ -15,7 +15,8 @@ const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str
 // April: wording of PhD rejection letters (most of it from letters applicants have posted), drifting out of the phone
 ['Unfortunately','We regret to\ninform you','unable to offer\nyou admission','other\ncandidates','highly\ncompetitive','many qualified\napplicants','limited space','a record number\nof applicants','difficult\ndecisions','after careful\nreview','we wish you\nevery success','not selected'].forEach((t,i)=>T('no_'+(i+1),t,'#fff1d2',{fat:.024,ls:7,h:t.includes('\n')?300:170,az:i%2?9:-9,el:4,lh:.98}));
 
-T('w_apr_zh','失望','#7f90ba',{h:900}); T('w_apr_en','LET\nDOWN','#7f90ba',{fat:.03,h:1000,lh:.86}); // shown large, so the English is stacked
+// April breaks in two: the whole word, the piece above the break (_a) and the one below it (_b)
+[['',0],['_a',1],['_b',-1]].forEach(([x,part])=>{ T('w_apr_zh'+x,'失望','#7f90ba',{h:900,crack:{part,w:1.95,top:.5,bot:-.33,n:11,amp:.07,seed:64007,hairs:7}}); T('w_apr_en'+x,'LET DOWN','#7f90ba',{fat:.03,h:640,crack:{part,w:4.75,top:.33,bot:-.2,n:22,amp:.075,seed:23007,hairs:10}}); });
 for (const k of ['w_dec_zh','w_dec_en']) S[k].text.cols=['#4285f4','#ea4335','#ffffff','#34a853'];
 /* ---------- Jan–Feb: snow ---------- */
 S.pine={w:660,h:900,H:3.1,tgt:[0,1.27,0],mats:{leaf:{c:'#3f8f7c',r:.65},trunk:{c:'#8a5a3c'},snow},code:`vec2 map(vec3 p){ float a=atan(p.z,p.x); vec2 r=vec2(cyl(p-vec3(0,.2,0),.13,.25,.03),float(M_trunk)); 

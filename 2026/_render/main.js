@@ -22,10 +22,22 @@ async function textTex(t){ // returns {tex,w,h} in world units (glyph height = 1
   return {tex:tx,w:w/px,h:h/px,cuts};
 }
 const TEXTSCENE=t=>`float txd(vec2 p){ vec2 u=p/uTxS+.5; vec2 c=clamp(u,.004,.996); return texture(uTx,c).r-${(t.fat||.02).toFixed(4)}+length((u-c)*uTxS); }
-vec2 map(vec3 p){ float d=txd(p.xy); if(d>.25) return vec2(max(d*.8,abs(p.z)-.2),1.); return vec2(ext(d,p.z,${(t.dep||.15).toFixed(3)},${(t.rnd||.075).toFixed(3)}),1.); }`;
+${t.crack?CRACK(t.crack):''}vec2 map(vec3 p){ float d=txd(p.xy); if(d>.25) return vec2(max(d*.8,abs(p.z)-.2),1.); d=ext(d,p.z,${(t.dep||.15).toFixed(3)},${(t.rnd||.075).toFixed(3)}); ${t.crack?'d=cracked(d,p);':''} return vec2(d,1.); }`;
+// A break running from the top left to the bottom right of the lettering, with hairline cracks branching off.
+// part 0: the whole word, untouched; 1: the piece above the break; -1: the piece below it. All parts share one camera, so they line up.
+function CRACK({part,w,top,bot,n,amp,seed,hairs}){
+  let q=seed; const R=()=>{q=(q*16807)%2147483647; return q/2147483647;}; const v=[];
+  for(let i=0;i<=n;i++){ const k=i/n; v.push([(-.5+k+(i&&i<n?(R()-.5)*.55/n:0))*w, top+(bot-top)*k+(i%2?1:-1)*amp*(.45+.55*R())]); }
+  v[0][0]-=.4; v[n][0]+=.4; const g=[];
+  for(let h=0;h<hairs;h++){ const b=v[1+Math.floor((h+.5)/hairs*(n-1))]; const up=h%2?1:-1; let a=(up>0?1.57:-1.57)+(R()-.5)*1.5,x=b[0],y=b[1],r=.011; const m=2+Math.floor(R()*2); for(let k=0;k<m;k++){ const l=.09+.11*R(),X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l; g.push([x,y,X,Y,r,r*.55]); x=X;y=Y;r*=.55;a+=(k%2?1:-1)*(.5+.6*R()); } }
+  const f=x=>x.toFixed(4);
+  return `float brk(vec3 p){ p.x+=.05*(noise(vec3(p.z*9.,p.x*5.,1.))-.5); p.y+=.05*(noise(vec3(p.x*7.,p.z*8.,4.))-.5); vec2 v[${n+1}]=vec2[${n+1}](${v.map(a=>`vec2(${f(a[0])},${f(a[1])})`).join(',')}); float y=v[0].y,b=1e3; for(int i=0;i<${n};i++){ vec2 a=v[i],e=v[i+1]-a,q=p.xy-a; b=min(b,length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))); if(p.x>=a.x) y=mix(a.y,v[i+1].y,clamp((p.x-a.x)/e.x,0.,1.)); } return p.y>y?b:-b; }
+float hair(vec2 p){ float d=1e3; vec4 s[${g.length}]=vec4[${g.length}](${g.map(a=>`vec4(${a.slice(0,4).map(f).join(',')})`).join(',')}); vec2 r[${g.length}]=vec2[${g.length}](${g.map(a=>`vec2(${f(a[4])},${f(a[5])})`).join(',')}); for(int i=0;i<${g.length};i++){ vec2 e=s[i].zw-s[i].xy,q=p-s[i].xy; float h=clamp(dot(q,e)/dot(e,e),0.,1.); d=min(d,length(q-e*h)-mix(r[i].x,r[i].y,h)); } return d; }
+float cracked(float d,vec3 p){ ${part?`if(d>.12) return d; d=max(d,-max(hair(p.xy),.05-abs(p.z))); d=smax(d,${part>0?'-':''}brk(p)+.002,.018);`:''} return d; }
+`; }
 async function render(name){
   let s=S[name]; if(!s) return log('no scene '+name); s={...DEF,...s}; let tt=null; let W=Math.round(s.w*SC),H=Math.round(s.h*SC);
-  if(s.text){ tt=await textTex(s.text); if(s.text.fit!==0&&!s.code){ s.H=tt.h*1.0; const asp=(tt.w)/(tt.h); W=Math.round(H*asp); s.tgt=[0,0,0]; s.bound=Math.hypot(tt.w,tt.h)/2; s.code=TEXTSCENE(s.text); if(s.text.cols) s.paint=tt.cuts.map((q,i)=>`${i?'else ':''}if(p.x<${(i===tt.cuts.length-1?99:q).toFixed(4)}) m.c=${f3(hex(s.text.cols[i%s.text.cols.length]))};`).join(' ');} if(!s.mats) s.mats={t:s.text.mat}; }
+  if(s.text){ tt=await textTex(s.text); if(s.text.fit!==0&&!s.code){ s.H=tt.h*1.0; const asp=(tt.w)/(tt.h); W=Math.round(H*asp); s.tgt=[0,0,0]; s.bound=Math.hypot(tt.w,tt.h)/2; s.code=TEXTSCENE(s.text); if(s.text.cols) s.paint=tt.cuts.map((q,i)=>`${i?'else ':''}if(p.x<${(i===tt.cuts.length-1?99:q).toFixed(4)}) m.c=${f3(hex(s.text.cols[i%s.text.cols.length]))};`).join(' ');} if(s.text.crack?.part){ s.step=.6; s.paint=`if(abs(brk(p))<.012) m=Mat(vec3(.37,.44,.65),.8,0.,0.,1.); if(hair(p.xy)<.003) m.c*=.6;`; } if(!s.mats) s.mats={t:s.text.mat}; }
   const names=Object.keys(s.mats); const defs=names.map((k,i)=>`#define M_${k} ${i+1}`).join('\n')+'\n'+Object.entries(s.def||{}).map(([k,v])=>`#define ${k} ${v}`).join('\n')+`\n#define STEP ${(s.step||.9).toFixed(3)}`;
   const mats=names.map((k,i)=>{const m=s.mats[k];return `if(id==${i+1}) return Mat(${f3(hex(m.c))},${(m.r??.5).toFixed(3)},${(m.m||0).toFixed(3)},${(m.e||0).toFixed(3)},${(m.s??1).toFixed(3)});`;}).join('\n');
   const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,TRACE(s.code,mats,s.paint,defs))); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);

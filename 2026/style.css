@@ -126,7 +126,15 @@ html.js:not(.still) .look{display:none}
 .buzz{position:absolute;left:20.9%;top:77.4%;width:25%;aspect-ratio:1.5;margin:-8.3% 0 0 -12.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,214,.95),rgba(255,232,178,.42) 45%,rgba(255,226,160,0));mix-blend-mode:screen;opacity:0}
 #notes{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 #notes img{position:absolute;left:0;top:0;width:calc(var(--n)*var(--f,24px));opacity:0;will-change:transform,opacity}
-@media (min-aspect-ratio:1/1) and (max-aspect-ratio:155/100){#apr .word{--w:50!important}}
+/* the broken word: two pieces under the whole one. These resting places only show without motion */
+.brk{position:relative}
+.brk img{will-change:transform,opacity}
+.brk .above,.brk .whole{position:absolute;inset:0}
+.brk .whole{opacity:0}
+.brk .below{transform:translate(-.5%,1.5%) rotate(-.4deg)}
+.brk .above{transform:translate(.7%,-1.5%) rotate(.4deg)}
+html[data-lang=en] #apr .word{--w:52!important;--mw:80!important}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:155/100){html[data-lang=en] #apr .word{--w:49!important}}
 html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .car .purr{position:relative}
 .rim{position:absolute;aspect-ratio:1;transform:scaleX(var(--sx))}
@@ -212,7 +220,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .shelf img{height:29vw;max-height:180px}
   .shelf li:last-child img{height:40vw;max-height:240px}
 }
-@media (max-height:500px) and (orientation:landscape){#apr .copy{top:54px}#apr .word{top:83%;--w:48!important}}
+@media (max-height:500px) and (orientation:landscape){#apr .copy{top:54px}#apr .word{top:83%}#apr .brk.zh{width:88%;margin:auto}}
 @media (max-height:500px){.rail{top:calc(50% + 24px);gap:0}.rail a{height:26px}.copy{text-shadow:var(--glow)}}
 @media (max-width:420px){.bar{gap:6px}.chip{padding:10px 12px;font-size:13px}}
 
