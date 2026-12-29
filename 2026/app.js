@@ -6,6 +6,9 @@
   const ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 
   /* ---------- language ---------- */
+  // light glow behind dark text, dark glow behind light text
+  const halo = ([r, g, b]) => { const t = clamp((r * .3 + g * .59 + b * .11 - 90) / 80); return `rgba(${[mix(255, 24, t), mix(248, 12, t), mix(240, 48, t)].map(Math.round)},${mix(.75, .6, t).toFixed(2)})`; };
+
   const setLang = l => {
     root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en';
     try { localStorage.setItem('zb2026-lang', l); } catch (e) {}
@@ -34,10 +37,11 @@
   };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const parseBg = str => str.split(';').map(k => { const i = k.indexOf(':'); return { at: +k.slice(0, i), c: k.slice(i + 1).split(',').map(s => rgb(s.trim())) }; });
+  const snap = t => clamp((t - .42) / .16); // text colour changes quickly, so it is never mid-grey for long
   const bgAt = (ks, p) => {
     let i = 0; while (i < ks.length - 1 && p >= ks[i + 1].at) i++;
     const a = ks[i], b = ks[Math.min(i + 1, ks.length - 1)], t = b.at > a.at ? clamp((p - a.at) / (b.at - a.at)) : 0;
-    return a.c.map((c, j) => c.map((v, k) => mix(v, b.c[j][k], t)));
+    return a.c.map((c, j) => c.map((v, k) => mix(v, b.c[j][k], j === 3 ? snap(t) : t)));
   };
 
   const scenes = $$('.scene').map(el => {
@@ -158,46 +162,49 @@
     };
   })();
 
-  /* ---------- March: drive, pull the canyon in, walk to the tip, look back ---------- */
+  /* ---------- March: the car leaves, the desert sinks, the canyon slides together, the lookout rises ---------- */
   const march = (() => {
-    const train = $('#train'), pano = $('#pano'), view = $('#view'), drive = $('#drive'), near = $('#near'), rope = $('.rope', train), dust = $('.dust', train), rims = $$('.rim img', train);
-    const vista = $('.vista', view), look = $('.lookout', view), title = $('.title', view), shade = $('.shade', view), walk = $('#walk'), sharp = $('img', walk), g = $('canvas', walk).getContext('2d');
-    // frames: 0-23 one walking cycle, 24-45 slowing down and standing, 46-67 turning, 68-79 the smile
-    const N = 80, LOOP = 24, sheets = []; let asked = false, drawn = -1, ready = 0, S = 1;
+    const drive = $('#drive'), car = $('#car'), near = $('#near'), dust = $('.dust', car), rims = $$('.rim img', car), canyon = $('#canyon'), stand = $('#stand'), walker = $('#walker'), hop = $('.hop', walker), sharp = $('img', hop), g = $('canvas', hop).getContext('2d');
+    const nums = (e, k) => e.dataset[k].split(',').map(Number), sinks = $$('.sink', drive).map(e => ({ e, s: nums(e, 's') })), flats = $$('.flat', canyon).map(e => ({ e, k: nums(e, 'k'), f: e.matches('.f') }));
+    const seg = (p, a, b) => clamp((p - a) / (b - a)), land = t => 1 + 1.75 * (t - 1) ** 3 + .75 * (t - 1) ** 2; // lands a touch too far, then settles
+    const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
+    // 30 frames in two sheets: arms at the sides -> arms up, laughing
+    const N = 30, sheets = []; let asked = false, drawn = -1, S = 1, own = 0;
     const load = () => {
       if (asked) return; asked = true;
-      for (let i = 0; i < 4; i++) { const im = new Image(); im.src = `img/walk_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; ready++; drawn = -1; kick(); }).catch(() => {}); }
+      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = `img/arms_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => {}); }
     };
     const show = f => {
-      const s = sheets[f / 20 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 20;
-      g.clearRect(0, 0, 371, 720); g.drawImage(s, 371 * (j % 5), 720 * (j / 5 | 0), 371, 720, 0, 0, 371, 720);
+      const s = sheets[f / 15 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 15;
+      g.clearRect(0, 0, 594, 640); g.drawImage(s, 594 * (j % 5), 640 * (j / 5 | 0), 594, 640, 0, 0, 594, 640);
     };
-    const seg = (p, a, b) => clamp((p - a) / (b - a));
     return {
-      load, size() { S = view.offsetWidth / 2304; },
-      driving: p => p < .42,
+      load,
+      size() { S = stand.offsetWidth / 2304; const k = 640 * S / 626; walker.style.transform = `translate(${(1090 * S - 298 * k).toFixed(1)}px,${(1068 * S - 633 * k).toFixed(1)}px) scale(${k.toFixed(4)})`; },
+      // how fast the roadside streams past: the camera stops when the car pulls away
+      pace: p => p < .41 ? 1 - ease(seg(p, .25, .33)) : 0,
       draw(p, dist) {
-        const q = ease(seg(p, .27, .4)), pull = q * vw * 1.06, full = q > .999, gone = ease(seg(p, .88, .945));
-        drive.style.visibility = full ? 'hidden' : ''; near.style.opacity = clamp(1 - q * 4).toFixed(3); near.style.visibility = q > .25 ? 'hidden' : '';
-        train.style.transform = `translate3d(${pull.toFixed(1)}px,0,0)`; train.style.visibility = gone > .999 ? 'hidden' : '';
-        rope.style.opacity = ease(seg(p, .15, .19)).toFixed(3); dust.style.opacity = (.4 + .6 * clamp(Math.sin(q * Math.PI) * 2)).toFixed(3);
-        const spin = (dist + pull / U) / 5.4 * 57.3; rims.forEach(r => { r.style.transform = `rotate(${(spin % 360).toFixed(1)}deg)`; });
-        pano.style.opacity = (1 - gone).toFixed(3);
-        const rise = ease(seg(p, .785, .88)), t = ease(seg(p, .385, .44)), tx = ease(seg(p, .63, .675)), zoom = ease(seg(p, .635, .75));
-        vista.style.transform = `translate3d(${((1 - q) * vw * .1 - mx * 8).toFixed(1)}px,${(-rise * 1296 * S * .05 - my * 4).toFixed(1)}px,0) scale(${(1.03 + .02 * seg(p, .4, .635) + zoom * .13 + rise * .08).toFixed(4)})`;
-        look.style.transform = `translate3d(${(-mx * 16).toFixed(1)}px,${(rise * 1296 * S * .95 - my * 8).toFixed(1)}px,0) scale(${(1.02 + .03 * seg(p, .4, .635) + zoom * .42 + rise * .3).toFixed(4)})`;
-        look.style.visibility = rise > .999 ? 'hidden' : '';
-        title.style.opacity = (t * (1 - tx)).toFixed(3); title.style.transform = `translate(-50%,-50%) translate3d(${(-mx * 11).toFixed(1)}px,${((1 - t) * 60 - tx * 60).toFixed(1)}px,0) scale(${(.86 + .14 * t).toFixed(3)})`;
-        // the walk: constant speed on the ground, so depth is linear and the picture size follows 1/depth
-        const w = seg(p, .43, .63), HOR = 322, FAR = 900, NEAR = 2500, z0 = 1 / (NEAR - HOR), z1 = 1 / (FAR - HOR), foot = HOR + 1 / mix(z0, z1, w), k = .85 * (foot - HOR) * 980 / 955 / 720 * S;
-        const fx = (1085 + .19 * (foot - FAR)) * S, fy = foot * S + (1 - ease(seg(p, .425, .465))) * vh * .9, on = p > .42;
-        walk.style.visibility = shade.style.visibility = on ? '' : 'hidden';
-        if (!on) return;
-        walk.style.transform = `translate3d(${(fx - 185 * k).toFixed(1)}px,${(fy - 708 * k).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
-        shade.style.transform = `translate3d(${(fx - 190 * k).toFixed(1)}px,${(fy - 58 * k).toFixed(1)}px,0) scale(${(k * .98).toFixed(4)})`;
-        let f = w * (LOOP * 2 + 45) | 0; f = f < LOOP * 2 ? f % LOOP : f - LOOP * 2;
-        if (p > .64) f = 46 + Math.round(21 * seg(p, .64, .705)); if (p > .71) f = 68 + Math.round(11 * seg(p, .71, .75));
-        show(Math.min(N - 1, f)); sharp.style.opacity = seg(p, .748, .756).toFixed(3);
+        const road = p < .41; vis(drive, road); vis(car, p < .335); vis(near, p < .31);
+        if (road) {
+          const t = seg(p, .245, .33), go = t * t * (1.6 - .6 * t) * (vw * .5 + 46 * U); own = go / U;
+          car.style.transform = `translate(-50%,-100%) translate3d(${go.toFixed(1)}px,0,0) rotate(${(-1.6 * Math.sin(Math.PI * Math.min(1, t * 1.5))).toFixed(2)}deg)`;
+          near.style.opacity = (1 - seg(p, .255, .3)).toFixed(3); dust.style.opacity = (.4 + .6 * clamp(t * 4)).toFixed(3);
+          const spin = (dist + own) / 5.4 * 57.3; rims.forEach(r => { r.style.transform = `rotate(${(spin % 360).toFixed(1)}deg)`; });
+          for (const { e, s } of sinks) { const q = seg(p, s[0], s[1]), d = q * q * (1.5 - .5 * q); e.style.transform = `translate3d(0,${(d * vh * 1.04).toFixed(1)}px,0)`; vis(e, q < 1); }
+        }
+        const on = p > .33 && p < .965; vis(canyon, on); if (!on) return;
+        const up = ease(seg(p, .53, .67)), down = ease(seg(p, .78, .87)), fly = ease(seg(p, .78, .9)), lift = up * .5 + down * .5;
+        for (const { e, k: [side, a, b, out, par, spread], f } of flats) {
+          const t = seg(p, a, b), q = ease(seg(p, out, out + .05)), away = 1 - land(t) + q, D = vw * .5 + 27 * U, shown = t > 0 && q < 1; vis(e, shown); if (!shown) continue;
+          const x = side * (away * D + fly * spread * U) - mx * par, yy = (lift * par * .16 - Math.sin(Math.PI * Math.min(1, t * 1.15)) * 1.6 * (t < .87 ? 1 : 0)) * U - my * par * .4;
+          e.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0) rotate(${(side * away * (f ? 1.2 : 3)).toFixed(3)}deg) scale(${(1 + fly * (f ? .03 : .05)).toFixed(4)})`;
+        }
+        const here = up > 0 && down < 1; vis(stand, here); if (!here) return;
+        const H = 1296 * S; stand.style.transform = `translate3d(${(-mx * 20).toFixed(1)}px,${(H * .055 + ((1 - up) + down) * H * 1.0 - my * 8).toFixed(1)}px,0)`;
+        const f = seg(p, .632, .708); show(Math.round(f * (N - 1)));
+        const jump = Math.sin(Math.PI * seg(p, .672, .712)), dip = Math.sin(Math.PI * seg(p, .648, .672)) - .8 * Math.sin(Math.PI * seg(p, .712, .734));
+        hop.style.transform = `translate3d(0,${(-26 * jump).toFixed(1)}px,0) scale(${(1 + .018 * Math.abs(dip)).toFixed(4)},${(1 - .03 * Math.abs(dip)).toFixed(4)})`;
+        sharp.style.opacity = seg(p, .71, .72).toFixed(3);
       }
     };
   })();
@@ -227,8 +234,8 @@
     // backdrop: blend across the seam between two chapters
     const i = scenes.indexOf(cur), a = scenes.findLastIndex(s => y >= s.top), A = scenes[Math.max(0, a)], B = scenes[a + 1];
     let c = bgAt(A.bg, prog(A)); const over = B ? clamp((y - (B.top - vh)) / vh) : 0;
-    if (over > 0) { const d = bgAt(B.bg, 0), k = ease(over); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], k))); }
-    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`));
+    if (over > 0) { const d = bgAt(B.bg, 0), k = ease(over); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], j === 3 ? snap(k) : k))); }
+    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3]));
     // particles
     if (cur.fx.length) { const p = prog(cur); cur.fx.forEach((k, j) => { const lo = cur.fr[j * 2] ?? 0, hi = cur.fr[j * 2 + 1] ?? 1; if (p >= lo && p <= hi) { fxKind = k; fxAmt = .55 + .45 * ease(clamp((p - lo) / Math.max(.01, hi - lo) * 2)); } }); }
     fx.draw(fxKind, fxAmt, y - ly, dt); const ly0 = ly; ly = y;
@@ -236,13 +243,13 @@
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
     if (y > by.jan.top - vh) march.load();
-    if (by.mar.live) { const p = prog(by.mar); if (march.driving(p)) { roadD += dt * 24 + step; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
+    if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
-    if (now !== cur) { now = cur; scenes.forEach((s, j) => { s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', s === cur); if (s === cur) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
+    if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', s === cur); if (s === cur) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || fx.busy() || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
@@ -257,7 +264,7 @@
 
   if (still) { // no motion: show every scene at rest
     const c = bgAt(scenes[0].bg, 0); ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j]})`));
-    scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.dot.classList.add('seen'); }); neet(1); inbox.classList.add('hit'); count.textContent = 1; return;
+    scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.el.style.setProperty('--halo', halo(k[3])); s.dot.classList.add('seen'); }); neet(1); inbox.classList.add('hit'); count.textContent = 1; return;
   }
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', measure); addEventListener('load', measure);
