@@ -224,22 +224,63 @@ S.ys_far={...LAND,w:2800,h:700,H:3.5,tgt:[0,1.42,0],el:5,step:.55,def:{PP:'14.'}
  paint:`if(id==M_rock){ float k=smoothstep(.2,1.6,p.y); m.c=mix(vec3(.36,.52,.62),m.c,k); if(p.z<-2.) m.c=mix(m.c,vec3(.52,.68,.93),.38); } if(id==M_snow&&p.z<-2.) m.c=mix(m.c,vec3(.80,.90,1.),.35); if(id==M_turf) m.c=mix(m.c,vec3(.45,.72,.55),.25);`};
 const HILL=(f)=>`float hh(vec2 q){ float w=6.2831853/PP; return ${f}; }
 `;
-const WOOD=(rows)=>`vec2 trees(vec3 p){ vec2 r=vec2(1e3,float(M_leaf)); float N=PP/CW; for(int j=0;j<${rows.length};j++){ vec4 q=vec4[${rows.length}](${rows.map(a=>`vec4(${a.map(x=>x.toFixed(3)).join(',')})`).join(',')})[j]; if(abs(p.z-q.x)>1.1) { r.x=min(r.x,abs(p.z-q.x)-.7); continue; } float c=floor(p.x/CW); for(int k=-1;k<=1;k++){ float i=c+float(k),n=mod(i,N)+float(j)*71.; if(hs(n)>q.y+q.y*.8*sin(6.2831853*(mod(i,N)/N*2.+q.w))) { continue; } float x=(i+.5+.5*(hs(n+9.)-.5))*CW,z=q.x+.32*(hs(n+5.)-.5),s=q.z*(.72+.5*hs(n+3.)); vec2 t=pine((p-vec3(x,hh(vec2(x,z)),z))/s,n); t.x*=s; r=U(r,t); } r.x=min(r.x,CW*1.02+max(0.,p.y-3.)); } return r; }
+const WOOD=(rows)=>`float TN=0.; // number of the nearest tree, so that every tree has one colour
+ vec2 trees(vec3 p){ vec2 r=vec2(1e3,float(M_leaf)); float N=PP/CW; for(int j=0;j<${rows.length};j++){ vec4 q=vec4[${rows.length}](${rows.map(a=>`vec4(${a.map(x=>x.toFixed(3)).join(',')})`).join(',')})[j]; if(abs(p.z-q.x)>1.1) { r.x=min(r.x,abs(p.z-q.x)-.7); continue; } float c=floor(p.x/CW); for(int k=-1;k<=1;k++){ float i=c+float(k),n=mod(i,N)+float(j)*71.; if(hs(n)>q.y+q.y*.8*sin(6.2831853*(mod(i,N)/N*2.+q.w))) { continue; } float x=(i+.5+.5*(hs(n+9.)-.5))*CW,z=q.x+.32*(hs(n+5.)-.5),s=q.z*(.72+.5*hs(n+3.)); vec2 t=pine((p-vec3(x,hh(vec2(x,z)),z))/s,n); t.x*=s; if(t.x<r.x) TN=n; r=U(r,t); } r.x=min(r.x,CW*1.02+max(0.,p.y-3.)); } return r; }
 `;
 S.ys_mid={...LAND,w:2800,h:760,H:3.8,tgt:[0,1.02,0],el:9,def:{PP:'14.',CW:'.5'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#7fb94e',r:.9}},
  code:PINE+HILL('.52+.30*sin(q.x*w*2.+.6)+.17*sin(q.x*w*3.+2.4+q.y*.5)+.07*sin(q.x*w*7.+q.y)-.13*(q.y+.4)*(q.y+.4)')+WOOD([[-1.3,.62,.95,0],[-.4,.42,.85,.4],[.6,.24,.78,.75]])+
  `vec2 map(vec3 p){ vec2 r=vec2((p.y-hh(p.xz))*.8,float(M_turf)); if(p.y<2.6) r=U(r,trees(p)); return r; }`,
- paint:`if(id==M_turf){ float w=6.2831853/PP,b=sin(p.x*w*2.+1.9*sin(p.z*1.1+p.x*w)+p.z*.5)+.7*sin(p.z*1.9+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.74,.86,.62),smoothstep(-.2,.2,b)*.7); } if(id==M_leaf){ m.c*=.82+.36*hs(floor(p.x/CW)*3.1); }`};
-S.ys_ground={...LAND,w:2800,h:1100,H:5.5,tgt:[0,-.42,0],el:20,def:{PP:'14.',CW:'.7'},mats:{turf:{c:'#8ac253',r:.9},blade:{c:'#5da53a',r:.7},petal:{c:'#ffffff',r:.6},core:{c:'#ffc62e',r:.6},stone:{c:'#b9b4ad',r:.8}},
- code:PINE.split('// a chunky')[0]+HILL('.10*sin(q.x*w*2.+.4)+.07*sin(q.x*w*3.+q.y*.6)+.05*sin(q.y*1.3+q.x*w*2.)-2.6*smoothstep(-5.6,-9.,q.y+.35*sin(q.x*w*2.+1.)+.25*sin(q.x*w*3.))')+
- `vec2 bits(vec3 p){ vec2 c=floor(p.xz/CW); vec2 r=vec2(CW*.55,float(M_turf)); float N=PP/CW; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 g=c+vec2(a,b); float n=mod(g.x,N)+g.y*37.+400.,h=hs(n); if(h>.5) continue; vec2 o=(g+.5+.6*(vec2(hs(n+1.),hs(n+2.))-.5))*CW; vec3 q=p-vec3(o.x,hh(o),o.y); float L=length(q); if(L>.4){ r.x=min(r.x,L-.25); continue; }
-   if(h<.26){ float d=1e3; for(int i=0;i<5;i++){ float t=float(i)*1.2566+h*40.; d=min(d,cap2(q,vec3(0),vec3(cos(t)*.09,.13+.05*hs(n+float(i)),sin(t)*.06),.022,.008)); } r=U(r,vec2(d,float(M_blade))); }
-   else if(h<.46){ q.y-=.10; r=U(r,vec2(cap(q,vec3(0,-.12,0),vec3(0),.008),float(M_blade))); q.yz*=rot(-.7); float t=atan(q.x,q.z); vec3 e=q; e.xz*=1.-.22*cos(5.*t); r=U(r,vec2(ell(e,vec3(.066,.018,.066))*.7,float(M_petal))); r=U(r,vec2(ell(q-vec3(0,.012,0),vec3(.025,.02,.025)),float(M_core))); }
-   else { q.y+=.02; float d=smin(ell(q,vec3(.15,.10,.11)),ell(q-vec3(.12,-.02,.05),vec3(.09,.07,.08)),.03); r=U(r,vec2(d,float(M_stone))); } } return r; }
- vec2 map(vec3 p){ float g=(p.y-hh(p.xz))*.85; vec2 r=vec2(g,float(M_turf)); if(g<.5) r=U(r,bits(p)); return r; }`,
- paint:`if(id==M_turf){ float w=6.2831853/PP,b=sin(p.x*w*2.+1.9*sin(p.z*.7+p.x*w)+p.z*.35)+.7*sin(p.z*1.1+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.76,.88,.64),smoothstep(-.2,.2,b)*.62); } if(id==M_petal){ float h=hs(floor(p.x/CW)*1.7+floor(p.z/CW)*5.3); m.c=h<.4?vec3(1.):h<.7?vec3(.62,.42,.88):vec3(1.,.62,.16); }`};
-S.ys_slope={...LAND,w:2400,h:1200,H:4.9,tgt:[0,1.34,0],el:14,bound:9,def:{PP:'60.',CW:'.52'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#84bd4f',r:.9}},
- code:PINE+HILL('2.35*exp(-pow(abs(q.x+.2)/3.3,2.4))*(.92+.08*sin(q.x*1.1+q.y))*exp(-pow(abs(q.y+1.7)/2.7,2.))+.05*sin(q.x*1.7+q.y*1.3)-.5*smoothstep(3.6,5.2,abs(q.x))-7.*smoothstep(-3.6,-7.,q.y)')+WOOD([[-2.3,.85,.86,0],[-1.7,.6,.8,.3],[-1.1,.3,.76,.6]])+
- `vec2 map(vec3 p){ vec2 r=vec2((p.y-hh(p.xz))*.62,float(M_turf)); if(p.y<4.) r=U(r,trees(p)); return r; }`,
- paint:`if(id==M_turf){ float b=sin(p.x*1.1+1.9*sin(p.z*1.1+p.x*.4)+p.z*.5)+.7*sin(p.z*1.7+1.6*sin(p.x*1.3+1.)); m.c=mix(m.c,m.c*vec3(.75,.87,.63),smoothstep(-.2,.2,b)*.65); } if(id==M_leaf){ m.c*=.82+.36*hs(floor(p.x/CW)*3.1); }`};
+ paint:`if(id==M_turf){ float w=6.2831853/PP,b=sin(p.x*w*2.+1.9*sin(p.z*1.1+p.x*w)+p.z*.5)+.7*sin(p.z*1.9+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.74,.86,.62),smoothstep(-.2,.2,b)*.7); } if(id==M_leaf){ trees(p); m.c*=.82+.36*hs(TN*3.1); }`};
+// The ground comes in three tiles that join without a seam: mineral crust, the shore between crust and grass, and grass. SN(q) is 1 on crust, 0 on grass.
+const BITS=`vec2 tuft(vec3 q,float n,float h,float mt){ float d=1e3; for(int i=0;i<6;i++){ float t=float(i)*1.047+h*40.; d=min(d,cap2(q,vec3(0),vec3(cos(t)*.09,.12+.06*hs(n+float(i)),sin(t)*.06),.020,.006)); } return vec2(d,mt); }
+ vec2 flower(vec3 q){ q.y-=.10; vec2 r=vec2(cap(q,vec3(0,-.12,0),vec3(0),.008),float(M_blade)); q.yz*=rot(-.7); float t=atan(q.x,q.z); vec3 e=q; e.xz*=1.-.22*cos(5.*t); r=U(r,vec2(ell(e,vec3(.066,.018,.066))*.7,float(M_petal))); return U(r,vec2(ell(q-vec3(0,.012,0),vec3(.025,.02,.025)),float(M_core))); }
+ float rock(vec3 q,float a){ q.xz*=rot(a*6.); q.y+=.02; float d=smin(ell(q,vec3(.15,.10,.11)),ell(q-vec3(.12,-.02,.05),vec3(.09,.07,.08)),.03); return smax(d,dot(q,normalize(vec3(.4,1.,.2)))-.075,.03); }
+`;
+const GND=(sn)=>({...LAND,w:2800,h:1100,H:5.5,tgt:[0,-.42,0],el:20,def:{PP:'14.',CW:'.7'},mats:{turf:{c:'#8ac253',r:.9},blade:{c:'#5da53a',r:.7},petal:{c:'#ffffff',r:.6},core:{c:'#ffc62e',r:.6},stone:{c:'#b9b4ad',r:.8},crust:{c:'#e6d3b0',r:.8},dry:{c:'#c9a868',r:.8}},
+ code:PINE.split('// a chunky')[0]+`float SN(vec2 q){ float w=6.2831853/PP; return ${sn}; }
+ // the crust lies in low steps with a rounded lip; LV counts the steps
+ float LV(vec2 q){ float w=6.2831853/PP,x=q.x*w; return 9.-.66*q.y+.60*sin(x+.7*sin(q.y*.5)+.6)+.62*sin(x*2.+q.y*1.15+2.)+.40*sin(x*3.-q.y*.9+1.)+.30*sin(x*5.+q.y*1.7+3.)+.09*abs(sin(x*13.+1.7*sin(q.y*1.3)))+.035*abs(sin(x*31.+3.*sin(q.y*2.)))+.02*sin(x*47.+q.y*5.); }
+ // some steps are sharp, others melt away
+ float LM(vec2 q){ float x=q.x*6.2831853/PP; return smoothstep(.22,.62,.5+.42*sin(x*2.+q.y*.8+1.)*sin(q.y*.9-x+.5)+.22*sin(x*4.+q.y*1.6)); }
+ float crust(vec2 q){ float L=LV(q),f=fract(L),m=LM(q); return .050*(mix(L,floor(L)+smoothstep(0.,.10,f),m)-9.)+.010*m*exp(-pow((f-.13)/.05,2.))-.02; }
+ float hh(vec2 q){ float w=6.2831853/PP; float g=.10*sin(q.x*w*2.+.4)+.07*sin(q.x*w*3.+q.y*.6)+.05*sin(q.y*1.3+q.x*w*2.); float s=SN(q); float h=s<.001?g:mix(g+.04*smoothstep(0.,.25,s),.5*g+crust(q),smoothstep(.25,.55,s)); return h-2.6*smoothstep(-5.6,-9.,q.y+.35*sin(q.x*w*2.+1.)+.25*sin(q.x*w*3.)); }
+`+BITS+`vec2 bits(vec3 p){ vec2 c=floor(p.xz/CW); vec2 r=vec2(CW*.55,float(M_turf)); float N=PP/CW; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 g=c+vec2(a,b); float n=mod(g.x,N)+g.y*37.+400.,h=hs(n); vec2 o=(g+.5+.6*(vec2(hs(n+1.),hs(n+2.))-.5))*CW; float s=SN(o); if(h>(s>.4?.11:.5)) continue; vec3 q=p-vec3(o.x,hh(o),o.y); float L=length(q); if(L>.4){ r.x=min(r.x,L-.25); continue; }
+   if(s>.4){ if(h<.035) r=U(r,tuft(q,n,h,float(M_dry))); else r=U(r,vec2(rock(q/.8,h*9.)*.8,float(M_stone))); }
+   else if(h<.26) r=U(r,tuft(q,n,h,float(M_blade))); else if(h<.46) r=U(r,flower(q)); else r=U(r,vec2(rock(q,h*9.),float(M_stone))); } return r; }
+ vec2 map(vec3 p){ float s=SN(p.xz),g=(p.y-hh(p.xz))*(s>.001?.62:.85); vec2 r=vec2(g,s>.4?float(M_crust):float(M_turf)); if(g<.5) r=U(r,bits(p)); return r; }`,
+ paint:`float w=6.2831853/PP; if(id==M_turf){ float b=sin(p.x*w*2.+1.9*sin(p.z*.7+p.x*w)+p.z*.35)+.7*sin(p.z*1.1+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.76,.88,.64),smoothstep(-.2,.2,b)*.62); m.c=mix(m.c,vec3(.62,.58,.30),smoothstep(.0,.30,SN(p.xz))*.6); }
+  if(id==M_petal){ float h=hs(floor(p.x/CW)*1.7+floor(p.z/CW)*5.3); m.c=h<.4?vec3(1.):h<.7?vec3(.62,.42,.88):vec3(1.,.62,.16); }
+  if(id==M_crust){ float L=LV(p.xz),f=fract(L),x=p.x*w; float t=.5+.5*sin(x*2.+1.7*sin(p.z*.6+x)+p.z*.9),u=.5+.5*sin(x*3.+p.z*1.4+2.+1.3*sin(p.z*1.1)); vec3 a=vec3(.83,.63,.44),b=vec3(.88,.74,.57),g=vec3(.74,.65,.56); m.c=mix(a,b,smoothstep(.05,.9,t)); m.c=mix(m.c,g,.50*smoothstep(.55,.95,u)); m.c=mix(m.c,vec3(.82,.52,.30),.30*smoothstep(.62,.98,1.-u)*smoothstep(.2,.8,f));
+   m.c*=.97+.06*noise(vec3(p.x*7.,p.z*16.,1.)); m.c=mix(m.c,vec3(.95,.86,.74),.8*LM(p.xz)*exp(-pow((f-.12)/.04,2.))); m.c=mix(m.c,m.c*vec3(.86,.76,.64),.55*LM(p.xz)*smoothstep(.09,.0,f)+.30*LM(p.xz)*smoothstep(.86,1.,f)); m.c*=vec3(0.871,0.687,0.621);
+   float pool=smoothstep(.70,.80,sin(x*2.+p.z*1.0+4.)*sin(p.z*.9+x*3.))*smoothstep(.30,.36,f)*smoothstep(.80,.74,f); m.c=mix(m.c,vec3(.50,.47,.40),pool*.7); m.r=mix(m.r,.34,pool); m.c=mix(m.c,vec3(.74,.62,.36),.5*smoothstep(.80,.45,SN(p.xz))); }`});
+S.ys_ground=GND('0.'); S.ys_crust=GND('1.');
+S.ys_shore=GND('1.-smoothstep(-1.1,1.1,q.x+.9*sin(q.y*.8+.6)+.5*sin(q.y*1.9+2.)+.22*sin(q.y*4.3)+.12*sin(q.x*5.))');
+// the hillside of the animals: thick wood on top, a creek, sage, boulders, fallen trees
+S.ys_slope={...LAND,w:3000,h:1500,H:4.9,tgt:[0,1.34,0],el:14,bound:9,def:{PP:'60.',CW:'.46',CB:'.34'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#84bd4f',r:.9},blade:{c:'#5fa23c',r:.7},petal:{c:'#ffffff',r:.6},core:{c:'#ffc62e',r:.6},stone:{c:'#b3ada6',r:.8},sage:{c:'#7f9f78',r:.8},log:{c:'#a98660',r:.8},creek:{c:'#4aa7dc',r:.10}},
+ code:PINE+`float CX(float z){ return 1.75+.62*sin(z*1.05+.4)+.24*sin(z*2.3+1.)-.30*(z+.5); }
+ float CD(vec2 q){ return abs(q.x-CX(q.y))*.86-(.085+.025*sin(q.y*2.7)+.028*(q.y+2.)); }
+ float h0(vec2 q){ return 2.35*exp(-pow(abs(q.x+.2)/3.3,2.4))*(.92+.08*sin(q.x*1.1+q.y))*exp(-pow(abs(q.y+1.7)/2.7,2.))+.05*sin(q.x*1.7+q.y*1.3)+.022*sin(q.x*4.1+1.3*sin(q.y*3.))-.5*smoothstep(3.6,5.2,abs(q.x))-7.*smoothstep(-3.6,-7.,q.y); }
+ float hh(vec2 q){ float c=q.y>-2.?CD(q):1.; return h0(q)-.09*smoothstep(.07,-.03,c)+.014*exp(-pow((c-.09)/.05,2.)); }
+ `+WOOD([[-2.9,.95,.90,.1],[-2.35,.95,.88,0],[-1.8,.72,.84,.3],[-1.25,.36,.78,.6],[-.7,.10,.7,.2]])+BITS+
+ `vec2 bits(vec3 p){ vec2 c=floor(p.xz/CB); vec2 r=vec2(CB*.55,float(M_turf)); for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 g=c+vec2(a,b); float n=g.x+300.+g.y*37.3,h=hs(n); vec2 o=(g+.5+.7*(vec2(hs(n+1.),hs(n+2.))-.5))*CB; if(o.y<-1.5||h>.80) continue; float cd=CD(o); if(cd<.07) continue; vec3 q=p-vec3(o.x,hh(o),o.y); float L=length(q); if(L>.42){ r.x=min(r.x,L-.27); continue; }
+   float k=.5+.5*sin(o.x*1.9+2.*sin(o.y*1.3)); // plants stand in patches
+   if(cd<.17){ r=U(r,vec2(rock(q/.5,h*9.)*.5,float(M_stone))); }
+   else if(h<.40){ r=U(r,tuft(q/.72,n,h,float(M_blade))*vec2(.72,1.)); }
+   else if(h<.56){ if(k>.45) r=U(r,flower(q/.72)*vec2(.72,1.)); }
+   else if(h<.70){ if(k<.62){ float d=1e3; for(int i=0;i<7;i++){ float t=float(i)*2.4+h*30.; d=smin(d,length(q-vec3(cos(t)*.085*step(.5,float(i)),.05+.035*hs(n+float(i)),sin(t)*.06*step(.5,float(i))))-.055-.018*hs(n+float(i)*3.),.018); } r=U(r,vec2(d,float(M_sage))); } }
+   else if(h<.755) r=U(r,vec2(rock(q,h*9.),float(M_stone))); } return r; }
+ float logs(vec3 p){ float d=1e3; vec4 v[4]=vec4[4](vec4(-2.55,1.05,.5,.55),vec4(.15,-.1,-.35,.5),vec4(3.05,.75,.9,.5),vec4(-1.2,1.9,-.2,.45)); for(int i=0;i<4;i++){ vec4 m=v[i]; vec3 q=p-vec3(m.x,hh(m.xy)+.055,m.y); if(length(q)>1.) { d=min(d,length(q)-.75); continue; } q.xz*=rot(m.z); float s=(hh(m.xy+vec2(cos(m.z),sin(m.z))*.3)-hh(m.xy-vec2(cos(m.z),sin(m.z))*.3))/.6; q.y-=s*q.x; float a=atan(q.z,q.y); float c=cap2(q,vec3(-m.w,0,0),vec3(m.w,.02,0),.075,.045)-.005*cos(7.*a); c=smax(c,abs(q.x)-m.w,.01); c=smin(c,cap2(q,vec3(.1,.03,0),vec3(.2,.24,.05),.028,.012),.02); c=smin(c,cap2(q,vec3(-.18,.03,0),vec3(-.12,.18,-.08),.026,.012),.02); d=min(d,c*.8); } return d; }
+ vec2 map(vec3 p){ float c=p.z>-2.?CD(p.xz):1.; float g=(p.y-hh(p.xz))*.62; vec2 r=vec2(g,float(M_turf)); if(c<.12&&p.z>-1.9){ float w=(p.y-h0(p.xz)+.045-.003*sin(p.z*19.+4.*sin(p.x*9.)))*.62; r=U(r,vec2(w,float(M_creek))); } if(p.y<4.) r=U(r,trees(p)); if(g<.4){ r=U(r,bits(p)); r=U(r,vec2(logs(p),float(M_log))); } return r; }`,
+ paint:`if(id==M_turf){ float b=sin(p.x*1.1+1.9*sin(p.z*1.1+p.x*.4)+p.z*.5)+.7*sin(p.z*1.7+1.6*sin(p.x*1.3+1.)); m.c=mix(m.c,m.c*vec3(.75,.87,.63),smoothstep(-.2,.2,b)*.65); float e=sin(p.x*2.3+2.2*sin(p.z*2.1)+1.)*sin(p.z*2.7+p.x); m.c=mix(m.c,vec3(.72,.72,.36),smoothstep(.45,.95,e)*.26); float c=CD(p.xz); if(p.z>-2.) m.c=mix(m.c,vec3(.66,.54,.35),smoothstep(.12,.05,c)*.8); }
+  if(id==M_leaf){ trees(p); float h=hs(TN*3.1); m.c*=.80+.36*h; m.c=mix(m.c,vec3(.42,.58,.12),step(.74,fract(h*7.))*.38); m.c*=.86+.22*smoothstep(-2.6,-1.,p.z); }
+  if(id==M_petal){ float h=hs(floor(p.x/CB)*1.7+floor(p.z/CB)*5.3); m.c=h<.4?vec3(1.):h<.7?vec3(.62,.42,.88):vec3(1.,.70,.18); }
+  if(id==M_sage) m.c*=.9+.25*hs(floor(p.x/CB)*2.3+floor(p.z/CB));
+  if(id==M_creek){ float sd=(p.x-CX(p.z)),l=sin(sd*58.+4.*sin(p.z*4.1)+1.7*sin(p.z*9.)),d=sin(p.z*11.+17.*floor(sd*58./6.2832+.5)); m.c=mix(vec3(.20,.52,.80),vec3(.38,.76,.86),smoothstep(-.10,.05,CD(p.xz))); m.c=mix(m.c,vec3(.86,.96,1.),smoothstep(.70,1.,l)*smoothstep(.35,.95,d)*.45); m.c=mix(m.c,vec3(.93,.98,1.),smoothstep(.015,.045,CD(p.xz))*.55); }`};
+// the railing of the lookout above the Grand Prismatic
+S.ys_rail={...LAND,w:2600,h:420,H:1.05,tgt:[0,.50,0],el:8,bound:4,step:.7,def:{PP:'60.'},mats:{wood:{c:'#97704e',r:.7},cut:{c:'#e2c08d',r:.7},iron:{c:'#5b5f6b',r:.45}},
+ code:PINE.split('// a chunky')[0]+`vec2 map(vec3 p){ float a=atan(p.z,p.y-.80),w=.010*sin(p.x*3.1)+.006*sin(p.x*7.); vec2 r=vec2(1e3,float(M_wood)); float X=3.06;
+  for(int i=0;i<2;i++){ float y=i==0?.80:.36; vec3 q=p-vec3(0,y+w*(i==0?1.:-1.2),.10); float rr=(i==0?.082:.064)+.006*sin(p.x*2.3+float(i)*2.); float d=length(q.yz)-rr-.004*cos(atan(q.z,q.y)*6.+p.x*.6); d=smax(d,abs(p.x)-X,.03); r=U(r,vec2(d*.9,float(M_wood))); }
+  float c=clamp(floor((p.x+3.)/1.2+.5),0.,5.); vec3 q=p-vec3(c*1.2-3.,0,0); float n=c*7.3; q.x-=.012*sin(q.y*6.+n); float a2=atan(q.z,q.x); float d=length(q.xz)-.098-.005*cos(5.*a2+n); d=smax(d,q.y-1.0-.02*hs(n),.045); r=U(r,vec2(d*.9,float(M_wood)));
+  for(int i=0;i<2;i++){ float y=i==0?.80:.36; r=U(r,vec2(length(q-vec3(0,y,i==0?.185:.165))-.026,float(M_iron))); } return r; }`,
+ paint:`if(id==M_wood){ float g=sin(p.x*2.+18.*noise(vec3(p.x*.9,p.y*14.,p.z*14.))); m.c*=.93+.09*g; if(p.y>.992) m.c=vec3(.80,.62,.40); }`};
 S.ys_pine={...LAND,w:820,h:1060,H:1.36,tgt:[0,.55,0],el:7,az:12,bound:1.2,step:.8,def:{PP:'60.'},mats:{leaf:{c:'#4b8536',r:.6},wood:{c:'#8a5a37',r:.8}},code:PINE+'vec2 map(vec3 p){ return pine(p,.4); }'};
