@@ -38,7 +38,7 @@
     return out;
   };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const parseBg = str => str.split(';').map(k => { const i = k.indexOf(':'); return { at: +k.slice(0, i), c: k.slice(i + 1).split(',').map(s => rgb(s.trim())) }; });
+  const parseBg = (str, of = 1) => str.split(';').map(k => { const i = k.indexOf(':'); return { at: +k.slice(0, i) / of, c: k.slice(i + 1).split(',').map(s => rgb(s.trim())) }; });
   const snap = t => clamp((t - .42) / .16); // text colour changes quickly, so it is never mid-grey for long
   const bgAt = (ks, p) => {
     let i = 0; while (i < ks.length - 1 && p >= ks[i + 1].at) i++;
@@ -50,7 +50,7 @@
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
     const last = el.classList.contains('last'), stage = $('.stage', el), fix = document.createElement('div'); if (!last && !still) { fix.className = 'fix'; stage.before(fix); fix.append(stage); } // the stage is held by a fixed box
-    return { el, id: el.id, fix, last, screens: +el.dataset.len, span: +(el.dataset.span || el.dataset.len), warp: el.dataset.warp ? el.dataset.warp.split(',').map(k => k.split(':').map(Number)) : null, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
+    return { el, id: el.id, fix, last, screens: +el.dataset.len, span: +(el.dataset.span || el.dataset.len), warp: el.dataset.warp ? el.dataset.warp.split(',').map(k => k.split(':').map(Number)) : null, items, bg: parseBg(el.dataset.bg, 'bgScreens' in el.dataset ? +el.dataset.len : 1), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -76,7 +76,7 @@
     over = portrait && touch.matches ? clamp(Math.max(screen.height, screen.width) - vh - 56, 64, 112) : 0; root.style.setProperty('--over', over + 'px');
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); pageH = root.scrollHeight;
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); tibet.size(); pageH = root.scrollHeight;
     scenes.forEach(plan); fx.size(); party.size(); kick();
   };
 
@@ -440,8 +440,17 @@
     };
   })();
 
+  /* ---------- June and July: in a file of its own, fetched when the year gets near it ---------- */
+  const tibet = (() => {
+    let it = null, asked = false; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
+    return {
+      size: fit, load() { if (asked) return; asked = true; import('./tibet.js').then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { asked = false; console.warn('tibet', e); }); },
+      draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
+    };
+  })();
+
   /* ---------- frame loop ---------- */
-  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), lane = $('#jun .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
+  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
   const theme = $('meta[name=theme-color]'), under = $('#under'); let tint = '';
   const hex = q => '#' + q.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   // the page behind everything: phone browsers show it behind the clock where no picture runs on, when the page is pulled past its top, and behind the address bar once it has ended
@@ -449,6 +458,8 @@
   let hue = '', run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0;
   // data-warp="screens:time, ..." gives some parts of a chapter more scrolling than others; the timelines themselves keep their times
   const prog = s => warped(s, clamp((y - s.top) / s.len)), warped = (s, q) => { const w = s.warp; if (!w) return q; const k = q * s.screens; let i = 1; while (i < w.length - 1 && k > w[i][0]) i++; const [a, b] = [w[i - 1], w[i]]; return clamp(mix(a[1], b[1], (k - a[0]) / (b[0] - a[0]))); };
+  // where the scroll stands in a chapter, in its own screens. Not simply divided by the height of the window: on an iPhone a chapter is measured in 100vh, a fifth more than what can be seen, and a long one would run ahead of its pictures
+  const pos = s => { const d = y - s.top; return d < 0 ? d / vh : d > s.len ? s.screens + (d - s.len) / vh : d / s.len * s.screens; };
   // when each sprite can be seen, in screens from the top of its chapter
   const plan = s => {
     const N = Math.ceil(s.screens * 8), P = [...Array(N + 1)].map((_, i) => warped(s, i / N)), v = {};
@@ -469,7 +480,7 @@
     // the browser would fetch a whole chapter at once when it opens; without an address it has to wait for its turn here
     Q.forEach(q => { q.e.removeAttribute('src'); q.e.loading = 'eager'; });
     const cost = q => { // how many screens away
-      const v = (y - q.s.top) / vh; let a = 0, b = q.s.screens + 1; for (const i of q.it) if (i.when) { if (!i.when.length) return 1e3; const w = i.when.find(w => w[1] > v) || i.when[i.when.length - 1]; a = Math.max(a, w[0]); b = Math.min(b, i.when[i.when.length - 1][1]); }
+      const v = pos(q.s); let a = 0, b = q.s.screens + 1; for (const i of q.it) if (i.when) { if (!i.when.length) return 1e3; const w = i.when.find(w => w[1] > v) || i.when[i.when.length - 1]; a = Math.max(a, w[0]); b = Math.min(b, i.when[i.when.length - 1][1]); }
       return v < a ? a - v : v > b ? (v - b) * 2 + 1 : 0;
     };
     const pump = () => {
@@ -497,7 +508,7 @@
       // a stage is still while its chapter runs, and is pushed up by the next one
       const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.fix.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; const o = over ? (1 - ease(clamp((x - .86) / .13))).toFixed(3) : ''; if (s.o !== o) { s.o = o; s.fix.style.opacity = o; } } // on phones the foot of a chapter would stay in view behind the clock: gone by the time the next one has arrived
       if (!live) continue;
-      const p = prog(s), shift = e > 0 ? e : x > 0 ? -x : 0, at0 = (y - s.top) / vh; s.p = p;
+      const p = prog(s), shift = e > 0 ? e : x > 0 ? -x : 0, at0 = pos(s); s.p = p;
       for (const it of s.items) {
         const far = !!it.when && !it.when.some(w => at0 > w[0] - 1.2 && at0 < w[1] + 1.2); if (it.far !== far) { it.far = far; it.e.style.display = far ? 'none' : ''; if (!far) warm(it); } if (far) continue;
         const v = sample(portrait && it.m ? it.m : it.k, p, it.v), dep = it.d;
@@ -526,10 +537,10 @@
     if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
     if (y > by.mar.top && y < by.may.top + vh) notes.load();
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    const mv = (y - by.may.top) / vh - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || mv > 26.5 || ys.ready())) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
+    const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || mv > 26.5 || ys.ready())) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
     if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
-    if (by.jun.live) lane.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
+    const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && tibet.draw(jv, dt, c)) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
