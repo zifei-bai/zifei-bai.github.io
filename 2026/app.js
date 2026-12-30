@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=d14bf8da', previews: 'previews.json?v=02f80c6a' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=30efbb99', previews: 'previews.json?v=f9e6c0fb' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0 && !e.dataset.lo; // the picture itself is there, not its blurred preview
   // one part that fails must never stop the rest of the page

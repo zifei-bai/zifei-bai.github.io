@@ -15,3 +15,7 @@ Safari on the iPhone shows a strip above and below the page, about 60 pixels eac
 ## The map of the way back
 
 `car_front` is the car of the avenue seen from the front, for the drive from Yellowstone to Salt Lake City. The small Golden Gate on the coast of `map_us` is `bridge.webp`, scaled down and pasted in with a soft shadow. Both car trips use the same road, listed as points in `PLAN` in `app.js`; the length of May and the places in `PLAN` are in screens.
+
+## The flight home to Beijing
+
+First stop of June (`t-home` in `../tibet.js`). `bj_map` was painted in ChatCut over an outline drawn from coordinates (no borders between countries). `bj_hall` is the Hall of Supreme Harmony from ChatCut, cut free of its surroundings: the same picture is the tiny mark on the map and the big palace, so it can grow without a cut. `bj_wall` is a piece of the palace wall that repeats sideways without a seam, `bj_floor` a stone court drawn in perspective, long enough for a phone held upright; both are measured in the same units as the palace (1279 wide). `me_home` is the figure with the suitcase. `bj_still` shows both moments to visitors without motion.
