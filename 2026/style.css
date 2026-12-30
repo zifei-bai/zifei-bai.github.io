@@ -66,6 +66,7 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 .fix .stage{position:absolute;left:0;top:calc(var(--H)*.2);width:100%;pointer-events:auto}
 @media (pointer:coarse){.fix .stage,.sky::before{transition:height .3s,top .3s}} /* the address bar folds away once: grow with it, do not jump */
 .scene.off .stage{visibility:hidden}
+.js:not(.still) .scene>.stage{visibility:hidden} .js .scene.last>.stage{visibility:visible} /* only the sky until app.js has laid out the scenes */
 .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%);transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
 .pan{position:absolute;inset:0;will-change:transform;pointer-events:none}
