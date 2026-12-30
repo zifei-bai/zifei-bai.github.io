@@ -130,7 +130,6 @@ html.wait{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .room>.tile,.room>.sofa,.room>i{translate:0 var(--over)}
 .room .wl{width:100%;background:#f7ccaf}
 .room .flr{width:100%;background:linear-gradient(#eda768,#d98f50)}
-.room .night{inset:0 -2px;translate:none;background:radial-gradient(ellipse var(--ww) var(--wh) at var(--wx) var(--wy),rgba(34,32,72,.1) 40%,rgba(34,32,72,.8) 128%)}
 .room .lamp{border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,150,.5),rgba(255,208,120,.2) 42%,rgba(255,200,110,0))}
 .room .steam{aspect-ratio:1/2.1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));transform-origin:50% 100%}
 .hw{left:50%!important;top:15.5%!important;width:min(48vh,36vw)}html[data-lang=en] .hw{width:min(56vh,40vw)}
@@ -147,8 +146,19 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 #t-kailash .plain,#t-top .plain{width:100%;background:linear-gradient(#c3a26c,#a9854f 40%,#8d6d42)}
 #t-kailash .foot{-webkit-mask:linear-gradient(transparent var(--a),#000 var(--b));mask:linear-gradient(transparent var(--a),#000 var(--b));z-index:2}
 #t-kailash .plain:not(.foot){-webkit-mask:linear-gradient(transparent,#000 9%);mask:linear-gradient(transparent,#000 9%)}
-#t-kailash .land{z-index:2}#t-kailash .back{z-index:1}#t-kailash .fore{z-index:3}
-.dot{position:absolute;left:0;top:0;width:calc(var(--u)*1.3);height:calc(var(--u)*1.3);margin:calc(var(--u)*-.65);border-radius:50%;background:#fff6dc;box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.3) rgba(60,34,10,.4)}
+#t-kailash .fog,#t-kailash .shd{z-index:3}#t-kailash .me{z-index:4}#t-kailash .land{z-index:1}
+.me>*{position:absolute;max-width:none}.me>canvas{left:9.861%;top:0;width:71.667%;height:68.75%}.me>.leg{left:20.635%;top:65.648%;width:50.209%}.me>.stk{left:4.845%;top:45.348%;width:8.939%}
+.halo{border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,205,.95),rgba(255,238,180,.45) 45%,rgba(255,236,170,0))}
+/* the road into Tibet: the landscape, the inside of the car, the small car on the hairpins */
+#t-road.gone .rd,#t-road.gone .rg{visibility:hidden}
+.cl{width:calc(var(--u)*30)}
+.car>img{position:absolute;left:0;top:0;width:100%;max-width:none}.car>.whl{left:24.5%;top:83.4%}.car>.whl.r{left:80%}
+#t-road .puff{border-radius:50%;background:radial-gradient(circle at 40% 35%,#f3e6cf,#d8c3a0 60%,rgba(216,195,160,0) 72%)}
+.cab{width:100%;height:100%}.cab>*{position:absolute;max-width:none;will-change:transform}
+.cab .lid{background:linear-gradient(90deg,rgb(188,150,116),rgb(187,150,115) 8%,rgb(215,179,145) 20%,rgb(216,182,150) 35%,rgb(222,189,157) 50%,rgb(216,182,150) 65%,rgb(215,179,145) 80%,rgb(187,150,115) 92%,rgb(188,150,116))}
+.cab .nav{display:grid;grid-auto-flow:column;align-items:center;justify-content:center;gap:.5em;border-radius:.5em;background:linear-gradient(#2b4f9c,#1b3166);color:#fff;font-style:normal;font-weight:800;line-height:1}.nav svg{width:2.2em;fill:#ffd45e}.nav>span{font-size:1.5em;white-space:nowrap}
+.cab>.sides{transform-origin:0 0}
+.incar{text-align:center;right:auto}.incar p{text-wrap:balance;margin:0}
 .dune{width:100%;background:linear-gradient(#d5a875,#c79a62)}
 .dark{background:radial-gradient(circle,rgba(7,9,26,0) 0 3.6%,rgba(7,9,26,.5) 5.2%,rgba(7,9,26,.93) 7.4%)}
 .beam{width:100px;height:100px;filter:blur(2px)}
@@ -166,10 +176,11 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .wall>.plaster,.wall>.floor{left:-100%;width:300%}
 .plaster{background:#ea9a70;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent)}
 .floor{background:linear-gradient(#b9743f,#e9b67c 9%,#d79f66)}
-.hole{visibility:hidden;background:radial-gradient(90% 80% at 50% 60%,#8a4a22,#3c1a10);box-shadow:inset 0 0 14px #1d0a06}
+.hole{visibility:hidden;overflow:hidden;background:#5a2a14}
+.hole::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 16px 2px rgba(50,16,4,.55),inset 0 10px 14px -4px rgba(40,12,4,.5)}
 .shut{background-image:var(--kwall);background-repeat:no-repeat}
-.all>canvas{z-index:4}.all>.food{z-index:3}.all>.shd{z-index:2}
-.food{background:var(--food) 0 0/500% 200% no-repeat;filter:drop-shadow(0 5px 6px rgba(70,20,4,.4))}
+.all>canvas{z-index:4}.all>.ft{z-index:3}.all>.shd{z-index:2}
+.food{position:absolute;inset:0;background:var(--food) 0 0/400% 300% no-repeat}
 .words .tl p{text-wrap:balance}
 .words .zh{word-break:keep-all;overflow-wrap:anywhere}
 .words .tl{position:absolute;left:0;top:0;width:100%}

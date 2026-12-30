@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=967fae88', tibet: './tibet.js?v=cc1c2fcb' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=58e62af3' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
