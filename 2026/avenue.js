@@ -15,7 +15,7 @@ const FACE = [
 const SHEET = [2048, 2244], CELL = { car: [10, 10, 1029, 1033], tower: [1059, 10, 330, 979], light: [1409, 10, 414, 537], lamp: [1409, 567, 272, 506], cart: [10, 1063, 411, 491], tree: [441, 1063, 365, 486], flag: [826, 1063, 344, 410], bus: [1190, 1093, 345, 393], c2: [826, 1506, 549, 380], suv: [1555, 1093, 365, 342], taxi: [1555, 1455, 338, 316], c1: [10, 1906, 803, 240], c3: [1395, 1791, 375, 218], mail: [1790, 1791, 157, 206], hydrant: [833, 1906, 126, 191], c4: [979, 1906, 296, 173], c5: [1790, 2017, 215, 128], blob: [1295, 2029, 128, 128], sign: [833, 2117, 336, 114] };
 
 // what stands beside the mountain road (img/valley_b.webp); the mountains themselves are modelled further down
-const SIDE = [2048, 1536], THING = { gate: [10, 10, 1093, 905], body: [1123, 10, 887, 830], spruce: [1123, 860, 249, 457], aspen: [1392, 860, 267, 423], pine: [1679, 860, 329, 413], sign: [10, 935, 246, 367], van: [276, 935, 255, 306], arm: [551, 935, 207, 302], bison: [551, 1257, 335, 254], graze: [276, 1261, 236, 222], rocks: [1679, 1293, 352, 222], bloom: [906, 1337, 405, 187], calf: [1392, 1303, 210, 163], blob: [10, 1322, 128, 128] };
+const SIDE = [2048, 1536], THING = { gate: [10, 10, 1093, 905], spruce: [1123, 860, 249, 457], aspen: [1392, 860, 267, 423], pine: [1679, 860, 329, 413], sign: [10, 935, 246, 367], van: [276, 935, 255, 306], bison: [551, 1257, 335, 254], graze: [276, 1261, 236, 222], rocks: [1679, 1293, 352, 222], bloom: [906, 1337, 405, 187], calf: [1392, 1303, 210, 163], blob: [10, 1322, 128, 128] };
 const TRIP = 320, LANE = -1.85; // length of the road before it repeats; the middle of the road, so that the car keeps to its lane
 
 const WALL = 12.6, ROAD = 8.4, BLOCK = 52, GAP = 10, STEP = BLOCK + GAP, LOOP = STEP * 3, EYE = 3.2, FOCAL = 95;
@@ -283,28 +283,23 @@ export default async function avenue(canvas) {
     if (gate != null && gate > .8) for (let i = 3; i >= 0; i--) Q.push([gate + i * .34, { k: 'gate', x: LANE, h: 19.9, flip: 0, a: s.gateA * sm(176, 140, gate), sh: 0 }]);
     const vz = 50 + 9 * Math.sin(T * .19); Q.push([vz, { k: 'van', x: .15 * Math.sin(T * .7), h: 3.05, flip: 0, y: .03 * Math.abs(Math.sin(T * 7)) }]); Q.push([near, null]); Q.sort((a, b) => b[0] - a[0]); n = 0;
     const flat = (x, z, a, b, o = .9) => put([[x - a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z + b], [x - a - cx, .03 - eye, z + b]], uvt.blob[0], o, 0);
+    const paste = sheet => { use(cards, s, cam); gl.uniform1i(cards.u.uT, sheet); gl.uniform1f(cards.u.uFog, 1); send(); n = 0; };
     for (const [z, o] of Q) {
-      if (!o) { // our car; the passenger's arm stretches from the elbow
-        const u = 2.52 / 887, tilt = -Math.cos(T * .33) * .012 - .004 * Math.sin(T * 5.1), y = .025 * Math.abs(Math.sin(T * 6.4)) + .012 * Math.sin(T * 11), x = sway - cx, c = Math.cos(tilt), q = Math.sin(tilt), P = (a, b) => [x + a * c - b * q, y + a * q + b * c - eye, z], I = (a, b) => P((a - 464.5) * u, (1166 - b) * u);
-        flat(sway, z + .5, 1.75, 1.15); const w = s.hand, fold = (1 - w) * 1.2 + w * (.10 + .13 * Math.sin(T * 2.6) + .04 * Math.sin(T * 6.1 + 1)), lean = .035 * Math.sin(T * 1.7), sx = 727, sy = 642, ax = .4317, ay = -.9020, [au, av] = [THING.arm[0] - 701, THING.arm[1] - 371];
-        let px = sx, py = sy, last = null; const M = 22, from = -36, len = 318, ds = len / M; // a strip along the arm, turned a little more at every step
-        for (let i = 0; i <= M; i++) {
-          const t = from + i * ds, an = lean + fold * sm(78, 150, t), ca = Math.cos(an), sa = Math.sin(an), dx = ax * ca - ay * sa, dy = ax * sa + ay * ca; if (!i) { px = sx + dx * from; py = sy + dy * from; } else { px += dx * ds; py += dy * ds; }
-          const e = [-50, 74].map(o => [I(px - dy * o, py + dx * o), sx + ax * t - ay * o, sy + ay * t + ax * o]); if (last) put([last[0][0], last[1][0], e[1][0], e[0][0]], [last[0], last[1], e[1], e[0]].map(q => [clamp(q[1], 702, 910), clamp(q[2], 372, 672)]).map(q => [(q[0] + au) / SIDE[0], (q[1] + av) / SIDE[1]]), 1, 0); last = e;
-        }
-        put([I(21, 1166), I(908, 1166), I(908, 336), I(21, 336)], uvt.body[0], 1, 0); continue;
+      if (!o) { // our car, the same picture as on Fifth Avenue
+        const hh = 2.52, a = 1.26, tilt = -Math.cos(T * .33) * .012 - .004 * Math.sin(T * 5.1), y = .025 * Math.abs(Math.sin(T * 6.4)) + .012 * Math.sin(T * 11), x = sway - cx, c = Math.cos(tilt), q = Math.sin(tilt), P = (u, v) => [x + u * c - v * q, y + u * q + v * c - eye, z];
+        flat(sway, z + .5, 1.75, 1.15); paste(3); put([P(-a, 0), P(a, 0), P(a, hh), P(-a, hh)], uvs.car[0], 1, 0); paste(1); continue;
       }
       const c = THING[o.k], ww = o.h * c[2] / c[3], y = (o.y || 0) * (o.up ? tall : 1) - eye, x = o.x * (o.up && s.portrait ? .84 : 1) + bend(k, z) - cx, a = (o.a == null ? 1 : o.a) * sm(300, 262, z); if (o.sh !== 0) flat(o.x + bend(k, z), z + .15, ww * (o.k === 'van' ? .66 : .5), o.k === 'van' ? 1.3 : .6, .8 * a);
       put([[x - ww / 2, y, z], [x + ww / 2, y, z], [x + ww / 2, y + o.h, z], [x - ww / 2, y + o.h, z]], uvt[o.k][o.flip], a, o.k === 'gate' ? -1 : 0);
     }
-    use(cards, s, cam); gl.uniform1i(cards.u.uT, 3); gl.uniform1f(cards.u.uFog, 1); send();
+    paste(3);
   };
 
   return {
     // the mountain road, asked for once; ready() tells whether it can be drawn
     more() { if (!asked) { asked = 1; load2().catch(e => { console.warn('valley', e); asked = 2; canvas.dispatchEvent(new Event('novalley')); }); } }, ready: () => !!land,
     // s: { vw, vh, U, portrait, bg (9 numbers 0..1), dt, base (speed at rest), push (speed added by the scroll), street (0, 1 the avenue, 2 the mountains), rise (0 on the road .. 1 up in the clouds), cloud (0..1, covers at .5), mx,
-    //      and for the mountains hand (0 elbow bent .. 1 stretched up), gate (how far off the park gate should be by now, or null), gateA }
+    //      and for the mountains gate (how far off the park gate should be by now, or null), gateA }
     draw(s) {
       if (dead) return false; const d = Math.min(devicePixelRatio || 1, s.portrait ? 2 : 1.5), w = Math.round(s.vw * d), h = Math.round(s.vh * d);
       if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } D = d; T += s.dt; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

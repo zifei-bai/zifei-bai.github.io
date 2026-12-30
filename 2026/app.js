@@ -65,7 +65,7 @@
     vw = innerWidth; vh = innerHeight; portrait = vh > vw;
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size();
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size();
     fx.size(); party.size(); kick();
   };
 
@@ -312,30 +312,45 @@
   const trip = (() => {
     const cv = $('#avenue'), flats = $$('.av-still'), seg = (v, a, b) => clamp((v - a) / (b - a)), RATIO = 1296 / 2304;
     // the two flights, in screens of May: when the map rises (or is pulled back from the city), the pins, the plane, and the drop onto the city
-    const PLAN = [{ on: [3, 6.68], up: [3.1, 3.95], pin: [3.85, 4.95], go: 3.98, fly: [4.15, 5.55], drop: 5.5, arc: .045, dir: 1, deep: 8, big: 1 }, { on: [10.58, 14.03], out: [10.5, 11.5], pin: [0, 12.3], go: 11.25, fly: [11.45, 12.9], drop: 12.85, arc: .12, dir: -1, deep: 9, big: .82 }];
+    const PLAN = [{ on: [3, 6.68], up: [3.1, 3.95], pin: [3.85, 4.95], go: 3.98, fly: [4.15, 5.55], drop: 5.5, arc: .045, dir: 1, deep: 8, big: 1 }, { on: [10.58, 15.93], out: [10.5, 11.5], pin: [0, 12.3, 14.42], go: 11.25, fly: [11.45, 12.9], drop: 14.75, arc: .12, dir: -1, deep: 7, big: .82,
+      // after landing the map comes closer, and a small car drives the last part, from Salt Lake City to Yellowstone
+      land: 12.85, near: [12.95, 13.65], zoom: 2.4, look: [.268, .535], drive: [13.6, 14.5], lane: [[.2415, .592], [.2505, .566], [.2495, .541], [.2575, .521], [.271, .509], [.2835, .499]] }];
     const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
     const legs = $$('.trip').map((box, n) => {
-      const L = PLAN[n], map = $('.planet', box), plane = $('.jet', box), dim = $('.sh', box), route = $('.route', box), pins = $$('.pin', box).map(e => ({ e, at: e.dataset.at.split(',').map(Number), tip: e.dataset.tip.split(',').map(Number), i: $('img', e) })), [A, B] = pins.map(q => q.at), N = L.dir > 0 ? 17 : 26;
+      const L = PLAN[n], map = $('.planet', box), plane = $('.jet', box), dim = $('.sh', box), route = $('.route', box), lane = $('.mlane', box), mcar = $('.mcar', box), pins = $$('.pin', box).map(e => ({ e, at: e.dataset.at.split(',').map(Number), tip: e.dataset.tip.split(',').map(Number), i: $('img', e) })), [A, B] = pins.map(q => q.at), N = L.dir > 0 ? 17 : 26;
       const way = t => [mix(A[0], B[0], t), mix(A[1], B[1], t) - L.arc * Math.sin(Math.PI * t)], dots = [...Array(N)].map((_, i) => { const e = document.createElement('i'); route.append(e); return { e, t: (i + 1.2) / (N + 1.4) }; });
-      let W = 0, H = 0, Y = 0; if (!still) [box, plane, dim].forEach(e => vis(e, false));
+      // the road over the map: a smooth line through the points
+      const path = L.lane && (() => { const q = L.lane, out = [], at = i => q[clamp(i, 0, q.length - 1)]; for (let i = 0; i < q.length - 1; i++) for (let k = 0; k < 12; k++) { const t = k / 12, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; out.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } out.push(q[q.length - 1]); return out; })();
+      if (path && lane) { const d = 'M' + path.map(q => (q[0] * 1600).toFixed(1) + ' ' + (q[1] * 900).toFixed(1)).join('L'); $$('path', lane).forEach(e => { e.setAttribute('d', d); if (!e.hasAttribute('mask')) { e.setAttribute('pathLength', 1); e.style.strokeDasharray = '1 2'; } }); }
+      let W = 0, H = 0, Y = 0; if (!still) [box, plane, dim, lane, mcar].forEach(e => e && vis(e, false));
       return {
         load() { map.src = map.dataset.src; map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {})); },
-        size() { W = portrait ? Math.max(vh * 1.34, vw * 1.2) : Math.max(vw * 1.1, vh * 1.6); H = W * RATIO; const low = Math.max(vh, box.offsetHeight) - H; Y = Math.max(low, Math.min(vh * .2 - H * .12, vh * .79 - H * B[1])); map.style.width = W + 'px'; pins.forEach(q => { q.i.style.transform = `translate(${(q.tip[0] * W).toFixed(1)}px,${(-q.tip[1] * H).toFixed(1)}px)`; }); },
+        size() { W = portrait ? Math.max(vh * 1.34, vw * 1.2) : Math.max(vw * 1.1, vh * 1.6); H = W * RATIO; const low = Math.max(vh, box.offsetHeight) - H; Y = Math.max(low, Math.min(vh * .2 - H * .12, vh * .79 - H * B[1])); map.style.width = W + 'px'; if (lane) { lane.style.width = W + 'px'; lane.style.height = H + 'px'; } pins.forEach(q => { q.i.style.transform = `translate(${(q.tip[0] * W).toFixed(1)}px,${(-q.tip[1] * H).toFixed(1)}px)`; if ('side' in q.e.dataset) $('b', q.e).style.top = portrait ? (-q.tip[1] * H - U * 15).toFixed(1) + 'px' : ''; }); },
         draw(v, T) {
-          const on = v > L.on[0] && v < L.on[1]; vis(box, on); if (!on) { vis(plane, false); vis(dim, false); return false; }
-          const up = L.up ? ease(seg(v, ...L.up)) : 1, t = ease(seg(v, ...L.fly)) * .985, z = seg(v, L.drop, L.drop + 1.25), out = L.out ? 1 - ease(seg(v, ...L.out)) : 0, s = Math.exp(Math.log(L.deep) * z * z + Math.log(3.4) * out), C = out > 0 ? A : B, k = out > 0 ? out : ease(seg(v, L.drop, L.drop + .8));
+          const on = v > L.on[0] && v < L.on[1]; vis(box, on); if (!on) { [plane, dim, lane, mcar].forEach(e => e && vis(e, false)); return false; }
+          const up = L.up ? ease(seg(v, ...L.up)) : 1, t = ease(seg(v, ...L.fly)) * .985, z = seg(v, L.drop, L.drop + 1.25), out = L.out ? 1 - ease(seg(v, ...L.out)) : 0, za = L.near ? ease(seg(v, ...L.near)) : 0, s0 = Math.exp(Math.log(L.zoom ? portrait ? 2.05 : L.zoom : 1) * za), s = s0 * Math.exp(Math.log(L.deep) * z * z + Math.log(3.4) * out), C = out > 0 ? A : B, k = out > 0 ? out : ease(seg(v, L.drop, L.drop + .8));
           // the camera follows the plane, then drops onto the city
           const g = way(t), fx = mix(g[0], B[0], out > 0 ? 0 : k), X0 = clamp(vw * .5 - fx * W, vw - W, 0) + fx * W, bx = clamp(vw * .5 - C[0] * W, vw - W, 0) + C[0] * W, by0 = Y + C[1] * H, near = z > 0 || out > 0;
           let tx = near ? mix(bx, vw * .5, k) - C[0] * W * s : X0 - fx * W, ty = near ? mix(by0, vh * .5, k) - C[1] * H * s : Y;
+          if (za > 0) { const Q = pins[2].at, fx = mix(mix(B[0], L.look[0], za), Q[0], k), fy = mix(mix(B[1], L.look[1], za), Q[1], k); tx = mix(clamp(vw * .5 - B[0] * W, vw - W, 0) + B[0] * W, vw * .5, za) - fx * W * s; ty = mix(Y + B[1] * H, vh * mix(.52, .5, k), za) - fy * H * s; }
           tx = clamp(tx, vw - W * s, 0) - (near ? 0 : mx * U * .5); ty = Math.max(ty, Math.min(Y, vh - H * s)) + (1 - up) * vh * 1.05 - my * U * .3;
           map.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
-          const spot = (x, y) => [tx + x * W * s, ty + y * H * s], big = (portrait ? 1.35 : 1) * L.big, fade = 1 - seg(s, 1.5, 2.6);
+          const spot = (x, y) => [tx + x * W * s, ty + y * H * s], big = (portrait ? 1.35 : 1) * L.big, fade = 1 - seg(s / s0, 1.5, 2.6);
           pins.forEach((q, i) => { const a = seg(v, L.pin[i], L.pin[i] + (i ? .3 : .25)), pop = a < 1 ? 1 - Math.cos(a * 7.5) * Math.exp(-a * 4.2) * (1 - a) : 1, [x, y] = spot(...q.at); q.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(Math.max(0, a ? pop : 0) * Math.pow(s, .35)).toFixed(3)})`; q.e.style.opacity = (clamp(a * 5) * fade).toFixed(3); });
-          for (const d of dots) { const [x, y] = spot(...way(d.t)), a = seg(t, d.t - .01, d.t + .03); d.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${a.toFixed(2)})`; d.e.style.opacity = fade.toFixed(3); }
-          const air = Math.sin(Math.PI * clamp(t)), [x, y] = spot(...g), lift = H * (.05 + .19 * air) * Math.pow(s, .5), S = seg(v, L.go, L.fly[0]) * (.5 + .5 * Math.pow(air, .7)) * (1 - ease(seg(v, L.drop, L.drop + .25))) * big, bob = Math.sin(T * 1.7) * U * .35;
+          for (const d of dots) { const [x, y] = spot(...way(d.t)), a = seg(t, d.t - .01, d.t + .03); d.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${a.toFixed(2)})`; d.e.style.opacity = (fade * (1 - za)).toFixed(3); }
+          const air = Math.sin(Math.PI * clamp(t)), [x, y] = spot(...g), lift = H * (.05 + .19 * air) * Math.pow(s, .5), S = seg(v, L.go, L.fly[0]) * (.5 + .5 * Math.pow(air, .7)) * (1 - ease(seg(v, L.land || L.drop, (L.land || L.drop) + .25))) * big, bob = Math.sin(T * 1.7) * U * .35;
           plane.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${(y - lift + bob).toFixed(1)}px,0) scaleX(${L.dir}) rotate(${(-17 * Math.cos(Math.PI * clamp(t)) - 5 + Math.sin(T * 1.1) * 1.2).toFixed(2)}deg) scale(${S.toFixed(3)})`;
           dim.style.transform = `translate(-50%,-50%) translate3d(${(x + lift * .16).toFixed(1)}px,${(y + U).toFixed(1)}px,0) scale(${(S * .8 * L.dir).toFixed(3)},${(S * .42).toFixed(3)})`; dim.style.opacity = (.5 - .18 * air).toFixed(3);
-          vis(plane, S > .01); vis(dim, S > .01); return true;
+          vis(plane, S > .01); vis(dim, S > .01);
+          if (path) {
+            const go = seg(v, ...L.drive), q = go * go * (3 - 2 * go), pop = seg(v, L.drive[0] - .3, L.drive[0] - .05), show = pop > 0 && fade > 0; vis(lane, show); vis(mcar, show);
+            if (show) {
+              const i = q * (path.length - 1), j = Math.min(path.length - 2, i | 0), a = path[j], b = path[j + 1], [cx, cy] = spot(mix(a[0], b[0], i - j), mix(a[1], b[1], i - j)), turn = Math.atan2((b[0] - a[0]) * W, (a[1] - b[1]) * H), k = (1 - Math.cos(pop * 7) * Math.exp(-pop * 4) * (1 - pop)) * (pop < 1 ? Math.min(1, pop * 3) : 1) * Math.pow(s / s0, .5);
+              lane.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`; lane.style.opacity = fade.toFixed(3); $$('path:not([mask])', lane).forEach(e => { e.style.strokeDashoffset = (1 - Math.max(.001, q)).toFixed(4); });
+              mcar.style.transform = `translate(-50%,-82%) translate3d(${cx.toFixed(1)}px,${(cy + Math.abs(Math.sin(T * 9)) * U * -.18).toFixed(1)}px,0) rotate(${(turn * 16).toFixed(1)}deg) scale(${k.toFixed(3)})`; mcar.style.opacity = fade.toFixed(3);
+            }
+          }
+          return true;
         }
       };
     });
@@ -348,17 +363,55 @@
         if (asked) return; asked = true; legs[0].load();
         cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import('./avenue.js').then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
       },
-      size() { legs.forEach(l => l.size()); },
+      size() { legs.forEach(l => l.size()); }, clouds: () => !!city,
       draw(p, dt, step, c) {
         const v = at(p); T += dt; let on = false; for (const l of legs) if (l.draw(v, T)) on = true;
         if (v > 5.6 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 4.4) city.more();
-        const cloud = [[5.72, 7.6], [9.9, 11.3], [13.07, 14.95], [18, 19.6]].map(q => seg(v, ...q)).find(q => q > 0 && q < 1) || 0, street = v > 6.66 && v < 10.6 ? 1 : v > 14.01 && v < 18.8 ? 2 : 0, show = !!street || cloud > 0;
+        const cloud = [[5.72, 7.6], [9.9, 11.3], [14.97, 16.85], [19.9, 21.5], [27.2, 28.8]].map(q => seg(v, ...q)).find(q => q > 0 && q < 1) || 0, street = v > 6.66 && v < 10.6 ? 1 : v > 15.91 && v < 20.7 ? 2 : 0, show = !!street || cloud > 0;
         // no WebGL, or still loading: a picture of the street stands in
-        const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 13.1) && v > 11 && v < 19.5, plain = one || two; ghost = plain ? 1 : Math.max(0, ghost - dt * 6); const pic = ghost > 0; if (root.classList.contains('flat') !== pic) root.classList.toggle('flat', pic); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
-        if (pic) { const g = ease(ghost); flats[0].style.opacity = (g * seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (g * seg(v, 13.5, 13.95) * (1 - seg(v, 18.6, 19))).toFixed(3); }
+        const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 15) && v > 11 && v < 21.4, plain = one || two; ghost = plain ? 1 : Math.max(0, ghost - dt * 6); const pic = ghost > 0; if (root.classList.contains('flat') !== pic) root.classList.toggle('flat', pic); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
+        if (pic) { const g = ease(ghost); flats[0].style.opacity = (g * seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (g * seg(v, 15.4, 15.85) * (1 - seg(v, 20.5, 20.9))).toFixed(3); }
         if (!city) { vis(cv, false); return on || show; }
-        vis(cv, show); if (show) city.draw({ vw, vh, U, portrait, bg: c.slice(0, 3).flat().map(q => q / 255), dt, base: street === 2 ? 13 : 11, push: dt ? step * 1.25 / dt : 0, street, rise: street === 2 ? 1 - ease(seg(v, 13.95, 15.15)) : Math.max(1 - ease(seg(v, 6.6, 7.8)), ease(seg(v, 9.75, 10.6))), cloud, mx, hand: ease(seg(v, 15.2, 15.75)), gate: v > 16.2 ? 172 * (1 - seg(v, 16.2, 17.9)) - 4 : null, gateA: seg(v, 16.2, 16.5) });
+        vis(cv, show); if (show) city.draw({ vw, vh, U, portrait, bg: c.slice(0, 3).flat().map(q => q / 255), dt, base: street === 2 ? 13 : 11, push: dt ? step * 1.25 / dt : 0, street, rise: street === 2 ? 1 - ease(seg(v, 15.85, 17.05)) : Math.max(1 - ease(seg(v, 6.6, 7.8)), ease(seg(v, 9.75, 10.6))), cloud, mx, gate: v > 18.1 ? 172 * (1 - seg(v, 18.1, 19.8)) - 4 : null, gateA: seg(v, 18.1, 18.4) });
         return on || show;
+      }
+    };
+  })();
+
+  /* ---------- Yellowstone: the spring, the geyser and the animals stand side by side; scrolling moves the view along ---------- */
+  const ys = (() => {
+    const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
+    let asked = false, D = 0, on = null, T = 0; const make = (src, w) => { const e = new Image(); e.alt = ''; e.dataset.src = `img/${src}.webp`; e.style.width = `calc(${w}*var(--u))`; water.append(e); return e; };
+    const puffs = [...Array(16)].map((_, i) => ({ e: make('gy_puff' + (i % 3 + 1), 26), i })), jets = [2, 1, 0].map(i => ({ e: make('gy_jet', 1), i })), drops = [...Array(18)].map((_, i) => ({ e: make('gy_drop', 1.6 + 3 * hash(i)), i }));
+    puffs.slice(0, 4).forEach(p => water.append(p.e)); // some steam in front of the water
+    return {
+      load() { if (asked) return; asked = true; lays.forEach(l => { l.e.style.backgroundImage = `url(img/${l.e.dataset.img}.webp)`; }); $$('img[data-src]', box).forEach(e => { e.src = e.dataset.src; e.decode().catch(() => {}); }); },
+      size() {
+        D = vw * (portrait ? 1.55 : 1.28); const crest = vh * (portrait ? .47 : .455);
+        // width of one tile, height over width, and where its top or its foot stands
+        [[clamp(vw * 1.3, vh * (portrait ? 1.2 : 1.9), vh * 2.1), 679 / 2800, w => crest - w * .165], [Math.max(vw * 1.02, vh * (portrait ? .92 : 1.5)), 577 / 2800, w => crest - w * .083], [Math.max(vw * 1.15, vh * 1.52), 1082 / 2800, () => crest]].forEach(([w, q, top], i) => {
+          const l = lays[i]; l.w = w; l.e.style.cssText += `;width:${(vw + w).toFixed(0)}px;height:${(w * q).toFixed(0)}px;top:${top(w).toFixed(0)}px;background-size:${w.toFixed(1)}px auto`;
+        });
+      },
+      // v: May's scroll in screens
+      draw(v, dt, soft) {
+        const show = v > 20.7 && v < 28; if (on !== show) { on = show; box.style.visibility = show ? 'visible' : 'hidden'; } if (!show) return false; T += dt;
+        box.style.opacity = soft ? (ease(seg(v, 20.7, 21)) * (1 - ease(seg(v, 27.7, 28)))).toFixed(3) : 1; // without clouds it has to fade
+        const X = -.06 + .053 * (v - 20.7) + .86 * ease(seg(v, 22.5, 23.9)) + .8 * ease(seg(v, 25.1, 26.5)) + .35 * seg(v, 26.1, 28.2), e = ease(seg(v, 23.35, 24.45)), boom = ease(seg(v, 23.6, 24.1)) * (1 - ease(seg(v, 24.3, 25))), sx = boom * U * .3 * Math.sin(T * 47), sy = boom * U * .3 * Math.sin(T * 39 + 1);
+        lays.forEach((l, i) => { const x = (X * D * l.k + mx * U * (.3 + i * .5)) % l.w; l.e.style.transform = `translate3d(${(-(x < 0 ? x + l.w : x)).toFixed(1)}px,${i > 1 ? sy.toFixed(1) : 0}px,0)`; });
+        for (const s of sets) { const x = (s.at - X) * s.k * D - mx * U * 1.3 * s.k, near = Math.abs(x) < vw * (s.at === 2 ? 2.2 : 1.45); if (s.near !== near) { s.near = near; s.e.style.visibility = near ? '' : 'hidden'; } if (near) s.e.style.transform = `translate3d(${(x + sx).toFixed(1)}px,${(sy - my * U * .5 * s.k).toFixed(1)}px,0)`; }
+        me[0].style.transform = `translate3d(0,${((1 - ease(seg(v, 21, 21.75))) * 112).toFixed(2)}%,0)`; me[1].style.transform = `translate3d(0,${(-Math.sin(Math.PI * seg(v, 23.95, 24.3)) * 7).toFixed(2)}%,0)`; // a start when it goes off
+        if (Math.abs(1 - X) > 1.1) return true;
+        const jh = vh * (portrait ? .62 : 1.02) + U * 14, foot = U * 2.2; // the water: three jets that push one after another, steam, drops
+        for (const { e: o, i } of jets) { const beat = Math.sin(T * (5.1 + i * .9) + i * 2.1) * .035 + Math.sin(T * (8.3 + i) + i) * .02, h = jh * [1, .78, .62][i] * e * (1 + beat * (i ? 2.4 : 1)), w = jh * .49 * [1, 1.18, 1.3][i] * (.45 + .55 * e) * (1 - beat); o.style.width = (jh * .49).toFixed(1) + 'px'; o.style.opacity = e > .01 ? 1 : 0; o.style.transform = `translate(-50%,-100%) translate3d(0,${foot.toFixed(1)}px,0) scale(${(w / (jh * .49) * (i === 1 ? -1 : 1)).toFixed(3)},${(h / (jh * 834 / 1700 * 1700 / 834)).toFixed(3)})`; o.style.transformOrigin = '50% 100%'; }
+        for (const { e: o, i } of puffs) {
+          const calm = i % 5 === 0, life = 2.6 + 1.6 * hash(i + 3), q = T / life + hash(i), n = Math.floor(q), t = q - n, a = hash(i * 7 + n * 3.1), b = hash(i * 5 + n * 1.7 + 9), front = i < 4 && !calm;
+          let x = (a - .5) * U * 5, y = -t * U * (9 + 7 * b), k = .14 + .34 * t, al = .85 * (1 - e); // resting: a little steam out of the vent
+          if (e > 0) { const side = a < .5 ? -1 : 1, X2 = front ? side * (.18 + .46 * t) * U * 62 * e : ((a - .5) * 86 + 5) * U * (.35 + .65 * t), Y2 = front ? U * (22 - 12 * t * b) : -jh * e * (.27 + .27 * b) - t * U * 9, k2 = (front ? .45 + .55 * t : .7 + .8 * t) * (1 - .9 * ease(seg(t, .72, 1))); x = mix(x, X2, e); y = mix(y, Y2, e); k = mix(k, k2, e); }
+          o.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${k.toFixed(3)})`; o.style.opacity = ((calm ? Math.max(al, e) : e) * Math.min(1, t * 6) * (1 - seg(t, .9 - .4 * (1 - e), 1))).toFixed(3);
+        }
+        for (const { e: o, i } of drops) { const life = 1.5 + .7 * hash(i + 20), q = T / life + hash(i + 40), n = Math.floor(q), t = q - n, a = hash(i * 3 + n * 2.3), up = .75 + .5 * hash(i + n * 5.3), x = (a - .5) * U * 120 * t, y = -(3.1 * t - 2.75 * t * t) * up * jh * .82, vy = -(3.1 - 5.5 * t) * up * jh * .82; o.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(Math.atan2(vy, (a - .5) * U * 120) + Math.PI / 2 + Math.PI * (vy > 0 ? 1 : 0) + (vy > 0 ? 0 : 0)).toFixed(2)}rad)`; o.style.opacity = (seg(e, .5, .8) * Math.min(1, t * 6) * (1 - seg(t, .85, 1))).toFixed(3); }
+        return true;
       }
     };
   })();
@@ -405,8 +458,8 @@
     if (y > by.mar.top) notes.load();
     if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    if (y > by.apr.top + vh) trip.load();
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
+    if (y > by.apr.top + vh) trip.load(); if (y > by.may.top) ys.load();
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.len / vh - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);

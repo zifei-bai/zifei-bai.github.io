@@ -86,17 +86,35 @@ html[data-lang=en] .big{line-height:1.12;letter-spacing:-.01em}
 .pin{width:0;height:0;transform-origin:0 0}
 .pin img{position:absolute;width:calc(var(--u)*5.4);left:calc(var(--u)*-2.7);bottom:calc(var(--u)*-.2)}
 .pin b{position:absolute;left:0;top:calc(var(--u)*1.1);translate:-50% 0;white-space:nowrap;font-size:max(calc(var(--u)*2.7),15px);font-weight:900;line-height:1;color:#fff;text-shadow:0 0 .5em rgba(12,52,40,.75),0 .06em .18em rgba(12,52,40,.8)}
+@media (orientation:landscape){.pin[data-side] b{left:calc(var(--u)*8.5);top:calc(var(--u)*-1.6)}}
 .fly{width:calc(var(--u)*27)}
+.mlane{width:100%;transform-origin:0 0;will-change:auto!important;overflow:visible}
+.mlane path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mcar{width:calc(var(--u)*9)}
+/* Yellowstone: land in layers, everything on it in sets that move at their own speed */
+.ys{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;visibility:hidden}
+.lay,.set{position:absolute;left:0;will-change:transform}
+.lay{background-repeat:repeat-x}
+.set{top:0;width:100%;height:100%}
+.it{position:absolute;left:calc(50% + var(--x)*var(--u));bottom:calc(var(--y)*1%);width:calc(var(--w)*var(--u));translate:-50% 0}
+.it img{position:relative;display:block;width:100%}
+.fl img{scale:-1 1}
+.an::before{content:"";position:absolute;left:2%;right:2%;bottom:-3%;height:15%;background:radial-gradient(closest-side,rgba(38,74,14,.5),rgba(38,74,14,.32) 45%,transparent)}
+.slope{-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(#000 80%,transparent 97%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent) intersect,linear-gradient(#000 80%,transparent 97%)}
+.pool::before{content:"";position:absolute;inset:-5% -4% -7%;border-radius:50%;background:radial-gradient(closest-side,#eed9bf 80%,rgba(238,217,191,0))}
+.geyser::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-9%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#f6e6cd 62%,rgba(246,230,205,0))}
+.water{position:absolute;left:48.65%;top:13.8%;width:0;height:0}
+.water img{position:absolute;left:0;top:0;max-width:none;width:auto;will-change:transform,opacity}
+.geyser .lip{position:absolute;left:35.1%;top:7.86%;width:27.12%}
 .avenue{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .ny{z-index:6}
 html[data-lang=en] .ny{--w:96!important;--mw:78!important;--mx:47!important}
-.slc{--mw:76!important;--mx:47!important}
-html[data-lang=en] .slc{--w:118!important;--mw:84!important;--mx:46.5!important}
+html[data-lang=en] .ysw{--w:106!important;--mw:82!important;--mx:46.5!important}
 @media (orientation:landscape){.copy.av{top:max(calc(var(--y)*1%),58px)}}
-@media (orientation:landscape) and (max-height:500px){.copy.av{top:44px;font-size:16px}}
+@media (orientation:landscape) and (max-height:500px){.copy.av{top:44px;font-size:16px}.copy.ysc{top:56px}.copy.gush{width:9.5em}}
 .copy.av{color:#fff;font-weight:800;line-height:1.35;text-shadow:0 0 .7em rgba(14,42,92,.8),0 .05em .16em rgba(14,42,92,.75)}
 .av-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:4}
-html.js:not(.still):not(.flat) .av-still,.dry:not(.still) .ny{display:none}
+html.js:not(.still):not(.flat) .av-still,html.js:not(.still) .ys-still,.dry:not(.still) .ny{display:none}
 .copy.lit{text-shadow:var(--glow)}
 .dim img{filter:brightness(.5) saturate(.75)}
 .dim.glow img{filter:brightness(1.02) drop-shadow(0 0 calc(4*var(--u)) rgba(255,205,90,.55))}
@@ -236,10 +254,6 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .sway{animation:sway 4.5s ease-in-out infinite;transform-origin:50% 0}
 @keyframes sway{50%{transform:skewX(3.5deg) scaleY(.96)}}
 
-.erupt{animation:erupt 4.2s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes erupt{0%,100%{transform:scaleY(.93)}38%{transform:scale(1.02,1.06)}60%{transform:scale(1,1.02)}}
-.plod{animation:plod 1.5s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes plod{0%,100%{rotate:-.7deg}50%{rotate:.7deg;translate:0 -.6%}}
 
 /* phones and portrait windows */
 @media (orientation:portrait){
@@ -248,7 +262,9 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   #mar .copy{top:calc(var(--my,12)*1%)}
   .belt .wide{display:none}
   .belt .sp{left:0;top:calc(var(--y)*1%);width:calc(var(--w)*var(--u))}
+  .it{left:calc(50% + var(--mx)*var(--u));bottom:calc(var(--my)*1%);width:calc(var(--mw)*var(--u))}
   .copy{left:calc(var(--mx,7)*1%);top:max(calc(var(--my,12)*1%),84px);width:auto;right:7%;max-width:32em}
+  .gush{left:52%;top:86%}
   .copy.center{left:50%;right:auto;width:86vw}
   .mo{margin-bottom:.1em}
   .stop{width:calc(96*var(--u));bottom:12%}
@@ -277,7 +293,7 @@ html:not(.js) .word,.still .word{width:min(620px,86vw);order:-2}
 html:not(.js) .copy,.still .copy{width:100%;max-width:40em;order:-1;text-align:left}
 html:not(.js) .pan,.still .pan{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:end}
 html:not(.js) .copy.av,.still .copy.av{color:inherit;text-shadow:none}
-html:not(.js) .av-still,.still .av-still{position:static;width:min(900px,86vw);height:auto;border-radius:26px;order:0}
+html:not(.js) .av-still,.still .av-still,html:not(.js) .ys-still,.still .ys-still{position:static;width:min(900px,86vw);height:auto;border-radius:26px;order:0}
 html:not(.js) .stop figcaption,.still .stop figcaption{position:static;translate:none;margin-top:8px;text-align:center}
 html:not(.js) .ground,.still .ground,html:not(.js) .hint,.still .hint,.still #fx,html:not(.js) .proc,.still .proc{display:none}
 .still *{animation:none!important}

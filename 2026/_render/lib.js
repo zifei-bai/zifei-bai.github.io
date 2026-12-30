@@ -162,7 +162,7 @@ void face(vec3 p,inout vec3 c,inout float rough){
 `;
 export const TRACE = (scene, mats, paint, defs) => `#version 300 es
 precision highp float; precision highp int;
-uniform vec2 uRes; uniform uint uFrame; uniform vec3 uCam,uTgt; uniform float uH,uDist,uBound; uniform vec3 uSky,uGnd,uKeyC,uRimC,uShC; uniform vec3 uKeyD; uniform float uSh,uKeyA,uFade; uniform sampler2D uTx; uniform vec2 uTxS;
+uniform vec2 uRes; uniform uint uFrame; uniform vec3 uCam,uTgt; uniform float uH,uDist,uBound; uniform vec3 uSky,uGnd,uKeyC,uRimC,uShC; uniform vec3 uKeyD; uniform float uSh,uKeyA,uFade,uOrt; uniform sampler2D uTx; uniform vec2 uTxS;
 out vec4 o;
 ${defs}
 ${LIB}
@@ -183,7 +183,7 @@ vec3 coneD(vec3 d,float ca){ float z=mix(1.,ca,rnd()),v=rnd()*2.*PI,s=sqrt(1.-z*
 void main(){
   uvec2 px=uvec2(gl_FragCoord.xy); rs=px.x*1973u+px.y*9277u+uFrame*26699u+7u; pcg(); rs+=px.y*7919u; pcg();
   vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5-.5*uRes)/uRes.y; 
-  vec3 f=normalize(uTgt-uCam),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f); vec3 rd=normalize(f*uDist+(r*uv.x+u*uv.y)*uH); vec3 ro=uCam;
+  vec3 f=normalize(uTgt-uCam),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f); vec3 rd=normalize(f*uDist+(r*uv.x+u*uv.y)*uH); vec3 ro=uCam; if(uOrt>.5){ rd=f; ro=uCam+(r*uv.x+u*uv.y)*uH; }
   vec3 L=vec3(0),T=vec3(1); float A=0.; bool spec=true;
   for(int b=0;b<4;b++){
     float id; float t=march(ro,rd,60.,b==0?220:90,id);

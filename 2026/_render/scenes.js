@@ -10,7 +10,7 @@ const FIGW={w:760,h:960,H:2.45,tgt:[0,.95,0]};
 /* ---------- 3D lettering ---------- */
 const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str,mat:{c,r:.28},fat:o.fat??.022,dep:.16,rnd:.075,...o}};};
 [['0','0'],['2','2'],['6','6']].forEach(([n,s])=>T('d'+n,s,n==='0'?'#ff5b3a':n==='6'?'#2f7bf6':'#ffc21a',{h:900,fat:.045,dep:.2,rnd:.11,az:n==='0'?14:-18}));
-[['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#ffcb05'],['ny','纽约','NEW YORK','#ff4f45'],['slc','盐湖城','SALT LAKE CITY','#2b9fe0'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','继续','KEEP GOING','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c);T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
+[['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#ffcb05'],['ny','纽约','NEW YORK','#ff4f45'],['ys','黄石','YELLOWSTONE','#ff8b2c'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','继续','KEEP GOING','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c);T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
 
 // April: wording of PhD rejection letters (most of it from letters applicants have posted), drifting out of the phone
 ['Unfortunately','We regret to\ninform you','unable to offer\nyou admission','other\ncandidates','highly\ncompetitive','many qualified\napplicants','limited space','a record number\nof applicants','difficult\ndecisions','after careful\nreview','we wish you\nevery success','not selected'].forEach((t,i)=>T('no_'+(i+1),t,'#fff1d2',{fat:.024,ls:7,h:t.includes('\n')?300:170,az:i%2?9:-9,el:4,lh:.98}));
@@ -202,3 +202,44 @@ vec2 map(vec3 p){ vec3 q=p-vec3(0,1.32,0); q.xy*=rot(.3); vec3 n=normalize(q); f
  for(int i=0;i<6;i++){ float f=float(i); vec3 c=normalize(vec3(sin(f*2.1)*.8,.35+.5*cos(f*1.7),.75+.2*sin(f))); if(land(c)<.52) continue; vec3 t=q-c*.79; float h=dot(t,c); float rr=length(t-c*h); float tr=max(rr-.085*(1.-h/.24),-h); r=U(r,vec2(tr*.8-.008,float(M_leaf))); }
  vec3 o=p-vec3(0,1.32,0); o.xy*=rot(-.25); o.yz*=rot(.18); r=U(r,vec2(max(abs(length(o.xz)-1.06)-.075,abs(o.y)-.018)-.012,float(M_ring))); r=U(r,vec2(sph(o-vec3(.86,.0,.64),.12),float(M_moon)));
  r=U(r,vec2(min(cone(p-vec3(0,.10,0),.30,.10,.44,.05),cyl(p-vec3(0,.09,0),.50,.09,.05)),float(M_base))); return r; }`,paint:`if(id==M_sea){ vec3 q=p-vec3(0,1.32,0); q.xy*=rot(.3); vec3 n2=normalize(q); float l=land(n2); if(l>.515){ m.c=l>.66?vec3(.92,.95,1.):l>.60?vec3(.35,.62,.22):vec3(.42,.75,.30); m.r=.7; } if(abs(n2.y)>.86+.05*noise(n2*9.)){ m.c=vec3(.92,.95,1.); m.r=.7; } }`};
+
+/* ---------- Yellowstone: land that rolls past sideways ---------- */
+// seen without perspective and periodic in x (P units), so the pictures repeat without a seam
+const LAND={ort:1,sh:0,az:0,dist:16,bound:13,step:.62,sky:'#e6f1ff',skyI:.72,gnd:'#cfe3b0',gndI:.42,key:'#fff1d8',keyI:.86,keyD:[-.62,.72,.55],keyA:.94,rimI:.25,sat:1.0};
+const PINE=`float hs(float n){ return fract(sin(n*127.1+3.7)*43758.5453); }
+float wrap(float x){ return mod(x+PP*.5,PP)-PP*.5; }
+// a chunky pine, about one unit tall: four bells with a scalloped hem
+vec2 pine(vec3 p,float ph){ float b=length(p-vec3(0,.52,0))-.68; if(b>.25) return vec2(b,float(M_leaf)); float a=atan(p.z,p.x),L=length(p.xz); vec2 r=vec2(cap2(p,vec3(0,-.12,0),vec3(0,.3,0),.075,.06),float(M_wood)); float d=1e3;
+ for(int i=0;i<4;i++){ float k=float(i),R=.36-.072*k,y=.15+.205*k,h=.30-.012*k,w=cos(a*(8.-k)+ph+k*1.7); vec3 q=vec3(p.x,p.y-y,p.z); q.xz/=1.+.13*w; float l2=length(q.xz); float e=ell(q,vec3(R,h,R)); e=smax(e,-(q.y+.045-.055*w*smoothstep(R*.3,R*.9,l2)-.05*(1.-l2/R)),.05); d=smin(d,e,.008); }
+ return U(r,vec2(d*.8,float(M_leaf))); }
+`;
+const MTS=(n,list,back)=>`float ${n}(vec3 p,out float sn){ float d=1e3; sn=1e3; vec4 v[${list.length}]=vec4[${list.length}](${list.map(a=>`vec4(${a.map(x=>x.toFixed(3)).join(',')})`).join(',')});
+ for(int i=0;i<${list.length};i++){ vec4 m=v[i]; vec3 q=vec3(wrap(p.x-m.x),p.y,p.z-m.w); float h=m.y,R=m.z,ph=float(i)*2.3+m.x; float L=length(q.xz); if(L-R*1.5>1.2){ d=min(d,L-R*1.4); continue; }
+  float a=atan(q.z,q.x),rg=.17*cos(4.*a+ph)+.09*cos(7.*a+ph*2.)+.03*cos(13.*a+ph*3.); float k=clamp(q.y/h,0.,1.); float re=R*(1.+rg*(1.-.55*k)); float c=((sqrt(L*L+R*R*.045)-R*.21)/re+q.y/h-1.)*h*re/sqrt(h*h+re*re);
+  float ln=h*(.56+.075*cos(5.*a+ph*1.7)+.045*cos(9.*a+ph)); float s=smax(c-.045,ln-q.y,.07); d=smin(d,c,.10); sn=min(sn,s); } return d; }
+`;
+S.ys_far={...LAND,w:2800,h:700,H:3.5,tgt:[0,1.42,0],el:5,step:.55,def:{PP:'14.'},mats:{rock:{c:'#94a2da',r:.75},snow:{c:'#f4f8ff',r:.7},turf:{c:'#93cc78',r:.85}},
+ code:PINE.split('// a chunky')[0]+MTS('back',[[-5.9,2.62,2.0,-3.2],[-3.1,2.15,1.8,-3.4],[-.4,2.72,2.1,-3.1],[2.5,2.2,1.75,-3.4],[5.0,2.5,1.9,-3.2]])+MTS('front',[[-6.8,1.55,1.5,-1.2],[-4.5,1.78,1.5,-1.4],[-1.9,1.4,1.4,-1.1],[1.0,1.72,1.55,-1.3],[3.7,1.45,1.4,-1.1]])+
+ `vec2 map(vec3 p){ float s1,s2; float a=back(p,s1),b=front(p,s2); vec2 r=U(vec2(a,float(M_rock)),vec2(b,float(M_rock))); r=U(r,vec2(min(s1,s2),float(M_snow))); float w=6.2831853/PP; float g=p.y-(.30+.16*sin(p.x*w*3.+1.)+.10*sin(p.x*w*5.+2.)-.10*(p.z-.2)*(p.z-.2)); return U(r,vec2(g*.8,float(M_turf))); }`,
+ paint:`if(id==M_rock){ float k=smoothstep(.2,1.6,p.y); m.c=mix(vec3(.36,.52,.62),m.c,k); if(p.z<-2.) m.c=mix(m.c,vec3(.52,.68,.93),.38); } if(id==M_snow&&p.z<-2.) m.c=mix(m.c,vec3(.80,.90,1.),.35); if(id==M_turf) m.c=mix(m.c,vec3(.45,.72,.55),.25);`};
+const HILL=(f)=>`float hh(vec2 q){ float w=6.2831853/PP; return ${f}; }
+`;
+const WOOD=(rows)=>`vec2 trees(vec3 p){ vec2 r=vec2(1e3,float(M_leaf)); float N=PP/CW; for(int j=0;j<${rows.length};j++){ vec4 q=vec4[${rows.length}](${rows.map(a=>`vec4(${a.map(x=>x.toFixed(3)).join(',')})`).join(',')})[j]; if(abs(p.z-q.x)>1.1) { r.x=min(r.x,abs(p.z-q.x)-.7); continue; } float c=floor(p.x/CW); for(int k=-1;k<=1;k++){ float i=c+float(k),n=mod(i,N)+float(j)*71.; if(hs(n)>q.y+q.y*.8*sin(6.2831853*(mod(i,N)/N*2.+q.w))) { continue; } float x=(i+.5+.5*(hs(n+9.)-.5))*CW,z=q.x+.32*(hs(n+5.)-.5),s=q.z*(.72+.5*hs(n+3.)); vec2 t=pine((p-vec3(x,hh(vec2(x,z)),z))/s,n); t.x*=s; r=U(r,t); } r.x=min(r.x,CW*1.02+max(0.,p.y-3.)); } return r; }
+`;
+S.ys_mid={...LAND,w:2800,h:760,H:3.8,tgt:[0,1.02,0],el:9,def:{PP:'14.',CW:'.5'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#7fb94e',r:.9}},
+ code:PINE+HILL('.52+.30*sin(q.x*w*2.+.6)+.17*sin(q.x*w*3.+2.4+q.y*.5)+.07*sin(q.x*w*7.+q.y)-.13*(q.y+.4)*(q.y+.4)')+WOOD([[-1.3,.62,.95,0],[-.4,.42,.85,.4],[.6,.24,.78,.75]])+
+ `vec2 map(vec3 p){ vec2 r=vec2((p.y-hh(p.xz))*.8,float(M_turf)); if(p.y<2.6) r=U(r,trees(p)); return r; }`,
+ paint:`if(id==M_turf){ float w=6.2831853/PP,b=sin(p.x*w*2.+1.9*sin(p.z*1.1+p.x*w)+p.z*.5)+.7*sin(p.z*1.9+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.74,.86,.62),smoothstep(-.2,.2,b)*.7); } if(id==M_leaf){ m.c*=.82+.36*hs(floor(p.x/CW)*3.1); }`};
+S.ys_ground={...LAND,w:2800,h:1100,H:5.5,tgt:[0,-.42,0],el:20,def:{PP:'14.',CW:'.7'},mats:{turf:{c:'#8ac253',r:.9},blade:{c:'#5da53a',r:.7},petal:{c:'#ffffff',r:.6},core:{c:'#ffc62e',r:.6},stone:{c:'#b9b4ad',r:.8}},
+ code:PINE.split('// a chunky')[0]+HILL('.10*sin(q.x*w*2.+.4)+.07*sin(q.x*w*3.+q.y*.6)+.05*sin(q.y*1.3+q.x*w*2.)-2.6*smoothstep(-5.6,-9.,q.y+.35*sin(q.x*w*2.+1.)+.25*sin(q.x*w*3.))')+
+ `vec2 bits(vec3 p){ vec2 c=floor(p.xz/CW); vec2 r=vec2(CW*.55,float(M_turf)); float N=PP/CW; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 g=c+vec2(a,b); float n=mod(g.x,N)+g.y*37.+400.,h=hs(n); if(h>.5) continue; vec2 o=(g+.5+.6*(vec2(hs(n+1.),hs(n+2.))-.5))*CW; vec3 q=p-vec3(o.x,hh(o),o.y); float L=length(q); if(L>.4){ r.x=min(r.x,L-.25); continue; }
+   if(h<.26){ float d=1e3; for(int i=0;i<5;i++){ float t=float(i)*1.2566+h*40.; d=min(d,cap2(q,vec3(0),vec3(cos(t)*.09,.13+.05*hs(n+float(i)),sin(t)*.06),.022,.008)); } r=U(r,vec2(d,float(M_blade))); }
+   else if(h<.46){ q.y-=.10; r=U(r,vec2(cap(q,vec3(0,-.12,0),vec3(0),.008),float(M_blade))); q.yz*=rot(-.7); float t=atan(q.x,q.z); vec3 e=q; e.xz*=1.-.22*cos(5.*t); r=U(r,vec2(ell(e,vec3(.066,.018,.066))*.7,float(M_petal))); r=U(r,vec2(ell(q-vec3(0,.012,0),vec3(.025,.02,.025)),float(M_core))); }
+   else { q.y+=.02; float d=smin(ell(q,vec3(.15,.10,.11)),ell(q-vec3(.12,-.02,.05),vec3(.09,.07,.08)),.03); r=U(r,vec2(d,float(M_stone))); } } return r; }
+ vec2 map(vec3 p){ float g=(p.y-hh(p.xz))*.85; vec2 r=vec2(g,float(M_turf)); if(g<.5) r=U(r,bits(p)); return r; }`,
+ paint:`if(id==M_turf){ float w=6.2831853/PP,b=sin(p.x*w*2.+1.9*sin(p.z*.7+p.x*w)+p.z*.35)+.7*sin(p.z*1.1+1.6*sin(p.x*w*3.+1.)); m.c=mix(m.c,m.c*vec3(.76,.88,.64),smoothstep(-.2,.2,b)*.62); } if(id==M_petal){ float h=hs(floor(p.x/CW)*1.7+floor(p.z/CW)*5.3); m.c=h<.4?vec3(1.):h<.7?vec3(.62,.42,.88):vec3(1.,.62,.16); }`};
+S.ys_slope={...LAND,w:2400,h:1200,H:4.9,tgt:[0,1.34,0],el:14,bound:9,def:{PP:'60.',CW:'.52'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#84bd4f',r:.9}},
+ code:PINE+HILL('2.35*exp(-pow(abs(q.x+.2)/3.3,2.4))*(.92+.08*sin(q.x*1.1+q.y))*exp(-pow(abs(q.y+1.7)/2.7,2.))+.05*sin(q.x*1.7+q.y*1.3)-.5*smoothstep(3.6,5.2,abs(q.x))-7.*smoothstep(-3.6,-7.,q.y)')+WOOD([[-2.3,.85,.86,0],[-1.7,.6,.8,.3],[-1.1,.3,.76,.6]])+
+ `vec2 map(vec3 p){ vec2 r=vec2((p.y-hh(p.xz))*.62,float(M_turf)); if(p.y<4.) r=U(r,trees(p)); return r; }`,
+ paint:`if(id==M_turf){ float b=sin(p.x*1.1+1.9*sin(p.z*1.1+p.x*.4)+p.z*.5)+.7*sin(p.z*1.7+1.6*sin(p.x*1.3+1.)); m.c=mix(m.c,m.c*vec3(.75,.87,.63),smoothstep(-.2,.2,b)*.65); } if(id==M_leaf){ m.c*=.82+.36*hs(floor(p.x/CW)*3.1); }`};
+S.ys_pine={...LAND,w:820,h:1060,H:1.36,tgt:[0,.55,0],el:7,az:12,bound:1.2,step:.8,def:{PP:'60.'},mats:{leaf:{c:'#4b8536',r:.6},wood:{c:'#8a5a37',r:.8}},code:PINE+'vec2 map(vec3 p){ return pine(p,.4); }'};
