@@ -339,7 +339,7 @@
         }
       };
     });
-    let city = null, asked = false, T = 0, never = false, dull = false; if (!still) vis(cv, false);
+    let city = null, asked = false, T = 0, ghost = 0, never = false, dull = false; if (!still) vis(cv, false);
     const noGl = () => { city = null; never = true; };
     // where May's scroll stands, in screens
     const at = p => p * by.may.len / vh - .38;
@@ -351,13 +351,13 @@
       size() { legs.forEach(l => l.size()); },
       draw(p, dt, step, c) {
         const v = at(p); T += dt; let on = false; for (const l of legs) if (l.draw(v, T)) on = true;
-        if (v > 5.6 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 7.2) city.more();
+        if (v > 5.6 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 4.4) city.more();
         const cloud = [[5.72, 7.6], [9.9, 11.3], [13.07, 14.95], [18, 19.6]].map(q => seg(v, ...q)).find(q => q > 0 && q < 1) || 0, street = v > 6.66 && v < 10.6 ? 1 : v > 14.01 && v < 18.8 ? 2 : 0, show = !!street || cloud > 0;
         // no WebGL, or still loading: a picture of the street stands in
-        const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 13.1) && v > 11 && v < 19.5, plain = one || two; if (root.classList.contains('flat') !== plain) root.classList.toggle('flat', plain); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
-        if (plain) { flats[0].style.opacity = (seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (seg(v, 13.5, 13.95) * (1 - seg(v, 18.6, 19))).toFixed(3); }
+        const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 13.1) && v > 11 && v < 19.5, plain = one || two; ghost = plain ? 1 : Math.max(0, ghost - dt * 6); const pic = ghost > 0; if (root.classList.contains('flat') !== pic) root.classList.toggle('flat', pic); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
+        if (pic) { const g = ease(ghost); flats[0].style.opacity = (g * seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (g * seg(v, 13.5, 13.95) * (1 - seg(v, 18.6, 19))).toFixed(3); }
         if (!city) { vis(cv, false); return on || show; }
-        vis(cv, show); if (show) city.draw({ vw, vh, U, portrait, bg: c.slice(0, 3).flat().map(q => q / 255), dt, go: dt * (street === 2 ? 13 : 11) + step * 1.25, street, rise: street === 2 ? 1 - ease(seg(v, 13.95, 15.15)) : Math.max(1 - ease(seg(v, 6.6, 7.8)), ease(seg(v, 9.75, 10.6))), cloud, mx, hand: ease(seg(v, 15.2, 15.75)), gate: v > 16.5 ? 236 * (1 - seg(v, 16.5, 18.05)) - 6 : null, gateA: seg(v, 16.5, 16.8) });
+        vis(cv, show); if (show) city.draw({ vw, vh, U, portrait, bg: c.slice(0, 3).flat().map(q => q / 255), dt, base: street === 2 ? 13 : 11, push: dt ? step * 1.25 / dt : 0, street, rise: street === 2 ? 1 - ease(seg(v, 13.95, 15.15)) : Math.max(1 - ease(seg(v, 6.6, 7.8)), ease(seg(v, 9.75, 10.6))), cloud, mx, hand: ease(seg(v, 15.2, 15.75)), gate: v > 16.2 ? 172 * (1 - seg(v, 16.2, 17.9)) - 4 : null, gateA: seg(v, 16.2, 16.5) });
         return on || show;
       }
     };

@@ -263,10 +263,12 @@ export default async function avenue(canvas) {
     }
     plant(); const l = await slope(); l.floor = vao([[-190, .7], [190, .7], [190, 700], [-190, .7], [190, 700], [-190, 700]].flatMap(([x, z]) => [x, 0, z]), [[0, 3]]); land = l;
   };
+  // the speed follows the scroll like a car does, without jumps; late: how far the park gate is behind its time
+  let speed = 12, on = 0; const pace = (s, late = 0) => { if (on !== s.street) { on = s.street; speed = s.base; } speed += (clamp(s.base + s.push + late * 1.7, -26, 80) - speed) * (1 - Math.exp(-s.dt * 3)); return speed * s.dt; };
   let along = 40, gate = null;
   const valley = s => {
-    let go = s.go; // the park gate waits at a fixed place in the scroll, so the road hurries on when it has to
-    if (s.gate == null) gate = null; else { if (gate == null) gate = Math.max(s.gate, 0) + 20; gate -= go; if (gate > s.gate) { go += gate - s.gate; gate = s.gate; } }
+    if (s.gate == null) gate = null; else if (gate == null) gate = 168; // the gate stands on the road from here on
+    const go = pace(s, gate == null ? 0 : Math.max(0, gate - s.gate)); if (gate != null) gate -= go;
     along += go; const S = ((along % TRIP) + TRIP) % TRIP, r = s.rise, near = s.portrait ? 3.7 : 6, sway = (Math.sin(T * .33) * .3 + Math.sin(T * .21 + 2) * .18) * (s.portrait ? .6 : 1), eye = EYE + .3 + 15 * r * r, cx = sway * .6 + s.mx * .22;
     const k = .0013 * Math.sin(along * .0105) + .0005 * Math.sin(along * .023 + 1), cam = { p: [2 * FOCAL * s.U / s.vw, 2 * FOCAL * s.U / s.vh, s.portrait ? .02 : .02, 0], x: cx, y: eye, k, hz: 330 };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
@@ -278,14 +280,19 @@ export default async function avenue(canvas) {
     for (const m of land.sides) { rocks(m, 560); for (let c = 0; c < 3; c++) { gl.uniform3f(hills.u.uCam, cam.x, cam.y, S - c * TRIP); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); } } gl.depthMask(false);
     // cards, far to near
     const Q = []; for (const o of stand) for (let c = 0; c < 2; c++) { const z = o.z - S + c * TRIP; if (z > .9 && z < 300) Q.push([z, o]); }
-    if (gate != null && gate > .8) for (let i = 3; i >= 0; i--) Q.push([gate + i * .34, { k: 'gate', x: LANE, h: 19.9, flip: 0, a: s.gateA, sh: 0 }]);
+    if (gate != null && gate > .8) for (let i = 3; i >= 0; i--) Q.push([gate + i * .34, { k: 'gate', x: LANE, h: 19.9, flip: 0, a: s.gateA * sm(176, 140, gate), sh: 0 }]);
     const vz = 50 + 9 * Math.sin(T * .19); Q.push([vz, { k: 'van', x: .15 * Math.sin(T * .7), h: 3.05, flip: 0, y: .03 * Math.abs(Math.sin(T * 7)) }]); Q.push([near, null]); Q.sort((a, b) => b[0] - a[0]); n = 0;
     const flat = (x, z, a, b, o = .9) => put([[x - a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z + b], [x - a - cx, .03 - eye, z + b]], uvt.blob[0], o, 0);
     for (const [z, o] of Q) {
-      if (!o) { // our car; the passenger's arm turns at the shoulder
+      if (!o) { // our car; the passenger's arm stretches from the elbow
         const u = 2.52 / 887, tilt = -Math.cos(T * .33) * .012 - .004 * Math.sin(T * 5.1), y = .025 * Math.abs(Math.sin(T * 6.4)) + .012 * Math.sin(T * 11), x = sway - cx, c = Math.cos(tilt), q = Math.sin(tilt), P = (a, b) => [x + a * c - b * q, y + a * q + b * c - eye, z], I = (a, b) => P((a - 464.5) * u, (1166 - b) * u);
-        flat(sway, z + .5, 1.75, 1.15); const w = s.hand, an = (1 - w) * 1.75 + w * (.06 * Math.sin(T * 2.3) + .035 * Math.sin(T * 5.7 + 1)), ca = Math.cos(an), sa = Math.sin(an), G = (a, b) => { const X = a - 727.3, Y = b - 641.7; return I(727.3 + X * ca - Y * sa, 641.7 + X * sa + Y * ca); };
-        put([G(701, 673), G(908, 673), G(908, 371), G(701, 371)], uvt.arm[0], 1, 0); put([I(21, 1166), I(908, 1166), I(908, 336), I(21, 336)], uvt.body[0], 1, 0); continue;
+        flat(sway, z + .5, 1.75, 1.15); const w = s.hand, fold = (1 - w) * 1.2 + w * (.10 + .13 * Math.sin(T * 2.6) + .04 * Math.sin(T * 6.1 + 1)), lean = .035 * Math.sin(T * 1.7), sx = 727, sy = 642, ax = .4317, ay = -.9020, [au, av] = [THING.arm[0] - 701, THING.arm[1] - 371];
+        let px = sx, py = sy, last = null; const M = 22, from = -36, len = 318, ds = len / M; // a strip along the arm, turned a little more at every step
+        for (let i = 0; i <= M; i++) {
+          const t = from + i * ds, an = lean + fold * sm(78, 150, t), ca = Math.cos(an), sa = Math.sin(an), dx = ax * ca - ay * sa, dy = ax * sa + ay * ca; if (!i) { px = sx + dx * from; py = sy + dy * from; } else { px += dx * ds; py += dy * ds; }
+          const e = [-50, 74].map(o => [I(px - dy * o, py + dx * o), sx + ax * t - ay * o, sy + ay * t + ax * o]); if (last) put([last[0][0], last[1][0], e[1][0], e[0][0]], [last[0], last[1], e[1], e[0]].map(q => [clamp(q[1], 702, 910), clamp(q[2], 372, 672)]).map(q => [(q[0] + au) / SIDE[0], (q[1] + av) / SIDE[1]]), 1, 0); last = e;
+        }
+        put([I(21, 1166), I(908, 1166), I(908, 336), I(21, 336)], uvt.body[0], 1, 0); continue;
       }
       const c = THING[o.k], ww = o.h * c[2] / c[3], y = (o.y || 0) * (o.up ? tall : 1) - eye, x = o.x * (o.up && s.portrait ? .84 : 1) + bend(k, z) - cx, a = (o.a == null ? 1 : o.a) * sm(300, 262, z); if (o.sh !== 0) flat(o.x + bend(k, z), z + .15, ww * (o.k === 'van' ? .66 : .5), o.k === 'van' ? 1.3 : .6, .8 * a);
       put([[x - ww / 2, y, z], [x + ww / 2, y, z], [x + ww / 2, y + o.h, z], [x - ww / 2, y + o.h, z]], uvt[o.k][o.flip], a, o.k === 'gate' ? -1 : 0);
@@ -296,13 +303,13 @@ export default async function avenue(canvas) {
   return {
     // the mountain road, asked for once; ready() tells whether it can be drawn
     more() { if (!asked) { asked = 1; load2().catch(e => { console.warn('valley', e); asked = 2; canvas.dispatchEvent(new Event('novalley')); }); } }, ready: () => !!land,
-    // s: { vw, vh, U, portrait, bg (9 numbers 0..1), dt, go (distance), street (0, 1 the avenue, 2 the mountains), rise (0 on the road .. 1 up in the clouds), cloud (0..1, covers at .5), mx,
-    //      and for the mountains hand (0 on the door .. 1 up), gate (how far off the park gate may be, or null), gateA }
+    // s: { vw, vh, U, portrait, bg (9 numbers 0..1), dt, base (speed at rest), push (speed added by the scroll), street (0, 1 the avenue, 2 the mountains), rise (0 on the road .. 1 up in the clouds), cloud (0..1, covers at .5), mx,
+    //      and for the mountains hand (0 elbow bent .. 1 stretched up), gate (how far off the park gate should be by now, or null), gateA }
     draw(s) {
       if (dead) return false; const d = Math.min(devicePixelRatio || 1, s.portrait ? 2 : 1.5), w = Math.round(s.vw * d), h = Math.round(s.vh * d);
       if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } D = d; T += s.dt; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (s.street === 2 && land) valley(s); else if (s.street === 1) {
-        dist += s.go; const r = s.rise, near = s.portrait ? 3.7 : 6, sway = (Math.sin(T * .33) * .34 + Math.sin(T * .21 + 2) * .2) * (s.portrait ? .6 : 1), eye = EYE + 13.5 * r * r, cx = sway * .6 + s.mx * .22;
+        const go = pace(s); dist += go; const r = s.rise, near = s.portrait ? 3.7 : 6, sway = (Math.sin(T * .33) * .34 + Math.sin(T * .21 + 2) * .2) * (s.portrait ? .6 : 1), eye = EYE + 13.5 * r * r, cx = sway * .6 + s.mx * .22;
         const cam = { p: [2 * FOCAL * s.U / s.vw, 2 * FOCAL * s.U / s.vh, s.portrait ? .09 : .12, 0], x: cx, y: eye }, S = ((dist % LOOP) + LOOP) % LOOP;
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
         n = 0; { const c = CELL.tower, z = 400, hh = 25 * z / FOCAL * (s.portrait ? 1.5 : 1), ww = hh * c[2] / c[3], x = 4.2 * z / FOCAL, y = 0; put([[x - ww / 2, y, z], [x + ww / 2, y, z], [x + ww / 2, y + hh, z], [x - ww / 2, y + hh, z]], uvs.tower[0], 1, .30); } // the Empire State Building, far down the avenue
@@ -312,7 +319,7 @@ export default async function avenue(canvas) {
         // cards, far to near
         gl.depthMask(false); const Q = [];
         for (const o of props) for (let k = 0; k < 2; k++) { const z = o.z - S + k * LOOP; if (z > .9 && z < 215) Q.push([z, o]); }
-        for (const c of cars) { c.z += c.v * s.dt - s.go; if (c.z < 1.6) c.z += FAR; else if (c.z > FAR + 1.6) c.z -= FAR; Q.push([c.z, c, 1]); }
+        for (const c of cars) { c.z += c.v * s.dt - go; if (c.z < 1.6) c.z += FAR; else if (c.z > FAR + 1.6) c.z -= FAR; Q.push([c.z, c, 1]); }
         Q.push([near, null, 2]); Q.sort((a, b) => b[0] - a[0]); n = 0;
         const shadow = (x, z, a, b) => put([[x - a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z - b], [x + a - cx, .03 - eye, z + b], [x - a - cx, .03 - eye, z + b]], uvs.blob[0], .9, 0);
         for (const [z, o, kind] of Q) {
