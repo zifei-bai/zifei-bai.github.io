@@ -23,11 +23,12 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) 
 
 const HEAD = `#version 300 es
 precision highp float;
-uniform vec3 uBg[3]; uniform vec2 uRes; uniform float uHz;
-vec3 sky(){ vec2 q=gl_FragCoord.xy/uRes; q.y=1.-q.y; vec3 c=q.y<.66?mix(uBg[0],uBg[1],q.y/.66):mix(uBg[1],uBg[2],(q.y-.66)/.34);
-  return mix(c,uBg[1],1.-clamp(length((q-vec2(.55,.58))/vec2(.9,.6))/.75,0.,1.)); } // the same backdrop as the page
+uniform vec3 uBg[3]; uniform vec2 uRes; uniform float uHz,uIn;
+float up(){ return clamp((gl_FragCoord.y/uRes.y-.5)/uIn+.5,0.,1.); } // height in the window: 0 at its foot, 1 at its top; the canvas is a little taller than the window on phones
+vec3 sky(){ vec2 q=vec2(gl_FragCoord.x/uRes.x,1.-up()); vec3 c=q.y<.66?mix(uBg[0],uBg[1],q.y/.66):mix(uBg[1],uBg[2],(q.y-.66)/.34);
+  return mix(c,uBg[1],1.-clamp(length((q-vec2(.55,.58))/vec2(.9,.56))/.75,0.,1.)); } // the same backdrop as the page
 float haze(float d){ float t=clamp((d-26.)/uHz,0.,1.); return 1.-(1.-t)*(1.-t*t); }
-float glare(){ return .72*smoothstep(.86,1.,gl_FragCoord.y/uRes.y); } // the light from above, so the bar stays readable
+float glare(){ return .72*smoothstep(.86,1.,up()); } // the light from above, so the bar stays readable
 out vec4 o;
 `;
 const PROJ = `uniform vec4 uP; uniform vec3 uCam; const float A=(900.+.6)/(900.-.6), B=-2.*900.*.6/(900.-.6);
@@ -192,7 +193,7 @@ export default async function avenue(canvas) {
   const put = (p, uv, a, f) => { if (n + 42 > buf.length) { const b = new Float32Array(buf.length * 2); b.set(buf); buf = b; } for (const i of [0, 1, 2, 0, 2, 3]) { buf[n++] = p[i][0]; buf[n++] = p[i][1]; buf[n++] = p[i][2]; buf[n++] = uv[i][0]; buf[n++] = uv[i][1]; buf[n++] = a; buf[n++] = f; } };
   const corners = (cell, sheet) => { const o = {}; for (const k in cell) { const [x, y, w, h] = cell[k], u0 = x / sheet[0], u1 = (x + w) / sheet[0], v0 = y / sheet[1], v1 = (y + h) / sheet[1]; o[k] = [[[u0, v1], [u1, v1], [u1, v0], [u0, v0]], [[u1, v1], [u0, v1], [u0, v0], [u1, v0]]]; } return o; }, uvs = corners(CELL, SHEET), uvt = corners(THING, SIDE);
   const send = () => { gl.bindVertexArray(loose.a); gl.bindBuffer(gl.ARRAY_BUFFER, loose.b); gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, n), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, n / 7); };
-  const use = (q, s, cam) => { gl.useProgram(q.p); gl.uniform3fv(q.u.uBg, s.bg); gl.uniform2f(q.u.uRes, W, H); gl.uniform1f(q.u.uHz, (cam && cam.hz) || 176); if (q.u.uK) gl.uniform1f(q.u.uK, cam.k || 0); if (q.u.uP) gl.uniform4f(q.u.uP, ...cam.p); if (q.u.uCam) gl.uniform3f(q.u.uCam, cam.x, cam.y, cam.z || 0); };
+  const use = (q, s, cam) => { gl.useProgram(q.p); gl.uniform3fv(q.u.uBg, s.bg); gl.uniform2f(q.u.uRes, W, H); gl.uniform1f(q.u.uHz, (cam && cam.hz) || 176); const f = s.vh / (s.vh + 2 * s.over); gl.uniform1f(q.u.uIn, f); if (q.u.uK) gl.uniform1f(q.u.uK, cam.k || 0); if (q.u.uP) gl.uniform4f(q.u.uP, cam.p[0], cam.p[1] * f, cam.p[2] * f, cam.p[3]); if (q.u.uCam) gl.uniform3f(q.u.uCam, cam.x, cam.y, cam.z || 0); };
 
   /* ---- the road to Yellowstone: loaded on its own, before the plane takes off again ---- */
   const T3 = gl.createTexture(), stand = [];
@@ -298,10 +299,10 @@ export default async function avenue(canvas) {
   return {
     // the mountain road, asked for once; ready() tells whether it can be drawn
     more() { if (!asked) { asked = 1; load2().catch(e => { console.warn('valley', e); asked = 2; canvas.dispatchEvent(new Event('novalley')); }); } }, ready: () => !!land,
-    // s: { vw, vh, U, portrait, bg (9 numbers 0..1), dt, base (speed at rest), push (speed added by the scroll), street (0, 1 the avenue, 2 the mountains), rise (0 on the road .. 1 up in the clouds), cloud (0..1, covers at .5), mx,
+    // s: { vw, vh, over (how far the canvas runs on above and below the window), U, portrait, bg (9 numbers 0..1), dt, base (speed at rest), push (speed added by the scroll), street (0, 1 the avenue, 2 the mountains), rise (0 on the road .. 1 up in the clouds), cloud (0..1, covers at .5), mx,
     //      and for the mountains gate (how far off the park gate should be by now, or null), gateA }
     draw(s) {
-      if (dead) return false; const d = Math.min(devicePixelRatio || 1, s.portrait ? 2 : 1.5), w = Math.round(s.vw * d), h = Math.round(s.vh * d);
+      if (dead) return false; const d = Math.min(devicePixelRatio || 1, s.portrait ? 2 : 1.5), w = Math.round(s.vw * d), h = Math.round((s.vh + 2 * s.over) * d);
       if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } D = d; T += s.dt; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (s.street === 2 && land) valley(s); else if (s.street === 1) {
         const go = pace(s); dist += go; const r = s.rise, near = s.portrait ? 3.7 : 6, sway = (Math.sin(T * .33) * .34 + Math.sin(T * .21 + 2) * .2) * (s.portrait ? .6 : 1), eye = EYE + 13.5 * r * r, cx = sway * .6 + s.mx * .22;
