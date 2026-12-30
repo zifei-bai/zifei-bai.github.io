@@ -65,7 +65,7 @@
     vw = innerWidth; vh = innerHeight; portrait = vh > vw;
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size();
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size();
     fx.size(); party.size(); kick();
   };
 
@@ -308,6 +308,49 @@
     };
   })();
 
+  /* ---------- May: Detroit to New York by plane, then down Fifth Avenue ---------- */
+  const trip = (() => {
+    const box = $('#trip'), map = $('#planet'), plane = $('#plane'), dim = $('#plane-s'), cv = $('#avenue'), flat = $('.av-still'), route = $('#route');
+    const pins = $$('.pin', box).map(e => ({ e, at: e.dataset.at.split(',').map(Number), tip: e.dataset.tip.split(',').map(Number), i: $('img', e) })), [A, B] = pins.map(q => q.at), seg = (v, a, b) => clamp((v - a) / (b - a)), RATIO = 1296 / 2304;
+    const way = t => [mix(A[0], B[0], t), mix(A[1], B[1], t) - .045 * Math.sin(Math.PI * t)], dots = [...Array(17)].map((_, i) => { const e = document.createElement('i'); route.append(e); return { e, t: (i + 1.2) / 18.4 }; });
+    const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
+    let W = 0, H = 0, Y = 0, city = null, asked = false, T = 0; if (!still) [box, plane, dim, cv].forEach(e => vis(e, false));
+    // where May's scroll stands, in screens
+    const at = p => p * by.may.len / vh - .38;
+    let never = false; const noGl = () => { city = null; never = true; };
+    return {
+      load() {
+        if (asked) return; asked = true; map.src = map.dataset.src; map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {}));
+        cv.addEventListener('gone', noGl); import('./avenue.js').then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
+      },
+      size() { W = portrait ? Math.max(vh * 1.34, vw * 1.2) : Math.max(vw * 1.1, vh * 1.6); H = W * RATIO; const low = Math.max(vh, box.offsetHeight) - H; Y = Math.max(low, Math.min(vh * .2 - H * .12, vh * .79 - H * B[1])); map.style.width = W + 'px'; pins.forEach(q => { q.i.style.transform = `translate(${(q.tip[0] * W).toFixed(1)}px,${(-q.tip[1] * H).toFixed(1)}px)`; }); },
+      draw(p, dt, step, c) {
+        const v = at(p), on = v > 3 && v < 6.68; vis(box, on); T += dt;
+        if (on) {
+          const up = ease(seg(v, 3.1, 3.95)), t = ease(seg(v, 4.15, 5.55)) * .985, z = seg(v, 5.5, 6.75), s = Math.exp(Math.log(8) * z * z), k = ease(seg(v, 5.5, 6.3));
+          // the camera follows the plane, then drops onto New York
+          const g = way(t), fx = mix(g[0], B[0], k), rx = vw * .5 - fx * W, X0 = clamp(rx, vw - W, 0) + fx * W, bx = clamp(vw * .5 - B[0] * W, vw - W, 0) + B[0] * W, by0 = Y + B[1] * H;
+          const px = mix(bx, vw * .5, k), py = mix(by0, vh * .5, k); let tx = z > 0 ? px - B[0] * W * s : X0 - fx * W, ty = z > 0 ? py - B[1] * H * s : Y;
+          tx = clamp(tx, vw - W * s, 0) - (z > 0 ? 0 : mx * U * .5); ty = Math.max(ty, Math.min(Y, vh - H * s)) + (1 - up) * vh * 1.05 - my * U * .3;
+          map.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+          const spot = (x, y) => [tx + x * W * s, ty + y * H * s], big = portrait ? 1.35 : 1, fade = 1 - seg(s, 1.5, 2.6);
+          pins.forEach((q, i) => { const a = i ? seg(v, 4.95, 5.25) : seg(v, 3.85, 4.1), pop = a < 1 ? 1 - Math.cos(a * 7.5) * Math.exp(-a * 4.2) * (1 - a) : 1, [x, y] = spot(...q.at); q.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(Math.max(0, a ? pop : 0) * Math.pow(s, .35)).toFixed(3)})`; q.e.style.opacity = (clamp(a * 5) * fade).toFixed(3); });
+          for (const d of dots) { const [x, y] = spot(...way(d.t)), a = seg(t, d.t - .01, d.t + .03); d.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${a.toFixed(2)})`; d.e.style.opacity = fade.toFixed(3); }
+          const air = Math.sin(Math.PI * clamp(t)), [x, y] = spot(...g), lift = H * (.05 + .19 * air) * Math.pow(s, .5), S = seg(v, 3.98, 4.15) * (.5 + .5 * Math.pow(air, .7)) * (1 - ease(seg(v, 5.5, 5.75))) * big, bob = Math.sin(T * 1.7) * U * .35;
+          plane.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${(y - lift + bob).toFixed(1)}px,0) rotate(${(-17 * Math.cos(Math.PI * clamp(t)) - 5 + Math.sin(T * 1.1) * 1.2).toFixed(2)}deg) scale(${S.toFixed(3)})`;
+          dim.style.transform = `translate(-50%,-50%) translate3d(${(x + lift * .16).toFixed(1)}px,${(y + U).toFixed(1)}px,0) scale(${(S * .8).toFixed(3)},${(S * .42).toFixed(3)})`; dim.style.opacity = (.5 - .18 * air).toFixed(3);
+          vis(plane, S > .01); vis(dim, S > .01);
+        }
+        const c1 = seg(v, 5.72, 7.6), c2 = seg(v, 9.9, 11.3), street = v > 6.66 && v < 10.6, cloud = c1 > 0 && c1 < 1 ? c1 : c2 > 0 && c2 < 1 ? c2 : 0, show = street || cloud > 0;
+        // no WebGL, or still loading: a picture of the street stands in
+        const plain = !city && (never || v > 5.8) && v < 11; if (root.classList.contains('flat') !== plain) root.classList.toggle('flat', plain);
+        if (!city) { vis(cv, false); if (plain) flat.style.opacity = (seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); return on || show; }
+        vis(cv, show); if (show) city.draw({ vw, vh, U, portrait, bg: c.slice(0, 3).flat().map(q => q / 255), dt, go: dt * 11 + step * 1.25, street, rise: Math.max(1 - ease(seg(v, 6.6, 7.8)), ease(seg(v, 9.75, 10.6))), cloud, mx });
+        return on || show;
+      }
+    };
+  })();
+
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
   let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0, ahead = false;
@@ -350,7 +393,8 @@
     if (y > by.mar.top) notes.load();
     if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
+    if (y > by.apr.top + vh) trip.load();
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);

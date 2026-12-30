@@ -78,6 +78,23 @@ html[data-lang=en] .big{line-height:1.12;letter-spacing:-.01em}
 .road::after{content:"";position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3px;border-radius:4px;background:repeating-linear-gradient(90deg,#ffd25a 0 calc(9*var(--u)),transparent 0 calc(16*var(--u)));background-position-x:var(--roll,0px)}
 
 .far{opacity:.92}
+/* the graduation trip: toy planet, pins, plane; the street and the clouds are drawn on the canvas */
+.trip{position:absolute;inset:0;pointer-events:none}
+.trip>*,.route i{position:absolute;left:0;top:0;will-change:transform}
+.planet{max-width:none;transform-origin:0 0}
+.route i{width:calc(var(--u)*1.05);height:calc(var(--u)*1.05);margin:calc(var(--u)*-.52);border-radius:50%;background:#fffaf0;box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.3) rgba(20,60,40,.35)}
+.pin{width:0;height:0;transform-origin:0 0}
+.pin img{position:absolute;width:calc(var(--u)*5.4);left:calc(var(--u)*-2.7);bottom:calc(var(--u)*-.2)}
+.pin b{position:absolute;left:0;top:calc(var(--u)*1.1);translate:-50% 0;white-space:nowrap;font-size:max(calc(var(--u)*2.7),15px);font-weight:900;line-height:1;color:#fff;text-shadow:0 0 .5em rgba(12,52,40,.75),0 .06em .18em rgba(12,52,40,.8)}
+.fly{width:calc(var(--u)*27)}
+.avenue{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.ny{z-index:6}
+html[data-lang=en] .ny{--w:96!important;--mw:78!important;--mx:47!important}
+@media (orientation:landscape){.copy.av{top:max(calc(var(--y)*1%),58px)}}
+@media (orientation:landscape) and (max-height:500px){.copy.av{top:44px;font-size:16px}}
+.copy.av{color:#fff;font-weight:800;line-height:1.35;text-shadow:0 0 .7em rgba(14,42,92,.8),0 .05em .16em rgba(14,42,92,.75)}
+.av-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+html.js:not(.still):not(.flat) .av-still,.flat:not(.still) .ny{display:none}
 .copy.lit{text-shadow:var(--glow)}
 .dim img{filter:brightness(.5) saturate(.75)}
 .dim.glow img{filter:brightness(1.02) drop-shadow(0 0 calc(4*var(--u)) rgba(255,205,90,.55))}
@@ -127,13 +144,13 @@ html.js:not(.still) .look{display:none}
 #notes{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 #notes img{position:absolute;left:0;top:0;width:calc(var(--n)*var(--f,24px));opacity:0;will-change:transform,opacity}
 /* May: graduation */
-#may .word{z-index:2}
-html[data-lang=en] #may .word{--w:62!important;--x:26!important;--y:16.5!important;--mw:80!important}
+#may .grad{z-index:2}
+html[data-lang=en] #may .grad{--w:62!important;--x:26!important;--y:16.5!important;--mw:80!important}
 html[data-lang=en] .gcopy{--y:31!important}
 .campus::before{content:"";position:absolute;z-index:-1;top:0;right:98%;width:100%;height:100%;background:url(img/campus.webp) 0 0/100% 100%;transform:scaleX(-1)} /* very wide screens: the low wing carries on to the left */
 @media (orientation:landscape){.campus{left:max(50%,calc(100vw + 5px - var(--w)*var(--u)*.5))}}
-@media (orientation:landscape) and (max-height:500px){html[data-lang] #may .word{--y:19!important}html[data-lang=zh] #may .word{--w:32!important}html[data-lang=en] #may .word{--w:56!important}#may .gcopy{--y:32!important;font-size:15px;line-height:1.4}}
-@media (orientation:portrait) and (min-aspect-ratio:66/100){.campus{--mw:182!important;--mx:34!important}#may .word{--my:12.5!important}#may .gcopy{--my:22.5!important}.balloons{--mw:21!important}}
+@media (orientation:landscape) and (max-height:500px){html[data-lang] #may .grad{--y:19!important}html[data-lang=zh] #may .grad{--w:32!important}html[data-lang=en] #may .grad{--w:56!important}#may .gcopy{--y:32!important;font-size:15px;line-height:1.4}}
+@media (orientation:portrait) and (min-aspect-ratio:66/100){.campus{--mw:182!important;--mx:34!important}#may .grad{--my:12.5!important}#may .gcopy{--my:22.5!important}.balloons{--mw:21!important}}
 .party{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .party.front{z-index:5}
 .bigm::before{content:"";position:absolute;left:2%;right:-3%;bottom:-3.5%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(24,52,20,.5),rgba(24,52,20,.22) 60%,transparent)}
@@ -143,7 +160,7 @@ html[data-lang=en] .gcopy{--y:31!important}
 @keyframes lean{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
 @media (orientation:portrait) and (min-aspect-ratio:52/100) and (max-aspect-ratio:66/100){ /* short phones: a lower building, tighter words */
   .campus{--mw:186!important;--mx:25!important}.balloons{--mw:21.5!important}
-  #may .word{--my:13.5!important}html[data-lang=zh] #may .word{--mw:44!important}html[data-lang=en] #may .word{--mw:74!important}
+  #may .grad{--my:13.5!important}html[data-lang=zh] #may .grad{--mw:44!important}html[data-lang=en] #may .grad{--mw:74!important}
   #may .gcopy{--my:20!important;line-height:1.35}.gcopy .deg{margin-top:.35em}
 }
 .deg{margin-top:.7em;line-height:1.3}
@@ -257,6 +274,8 @@ html:not(.js) .campus::before,.still .campus::before{display:none}
 html:not(.js) .word,.still .word{width:min(620px,86vw);order:-2}
 html:not(.js) .copy,.still .copy{width:100%;max-width:40em;order:-1;text-align:left}
 html:not(.js) .pan,.still .pan{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:end}
+html:not(.js) .copy.av,.still .copy.av{color:inherit;text-shadow:none}
+html:not(.js) .av-still,.still .av-still{position:static;width:min(900px,86vw);height:auto;border-radius:26px;order:0}
 html:not(.js) .stop figcaption,.still .stop figcaption{position:static;translate:none;margin-top:8px;text-align:center}
 html:not(.js) .ground,.still .ground,html:not(.js) .hint,.still .hint,.still #fx,html:not(.js) .proc,.still .proc{display:none}
 .still *{animation:none!important}
