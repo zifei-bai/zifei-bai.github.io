@@ -368,7 +368,7 @@
         }
       };
     });
-    let city = null, asked = false, T = 0, ghost = 0, never = false, dull = false; if (!still) vis(cv, false);
+    let city = null, asked = false, T = 0, ghost = 0, never = false, dull = false; if (!still) { vis(cv, false); flats.forEach(e => { e.dataset.src = e.getAttribute('src'); e.removeAttribute('src'); }); } // the pictures that stand in for the street are only fetched when they have to
     const noGl = () => { city = null; never = true; };
     // where May's scroll stands, in screens
     const at = p => p * by.may.span - .38;
@@ -385,7 +385,7 @@
         if (v > 5.6 && v < 17 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 4.4 && v < 22) city.more();
         const cloud = [[5.72, 7.6], [9.9, 11.3], [14.97, 16.85], [19.9, 21.5], [27.2, 28.8], [32.57, 34.45]].map(q => seg(v, ...q)).find(q => q > 0 && q < 1) || 0, street = v > 6.66 && v < 10.6 ? 1 : v > 15.91 && v < 20.7 ? 2 : 0, show = !!street || cloud > 0;
         // no WebGL, or still loading: a picture of the street stands in
-        if (!city && v > 3.5 && v < 21.4) flats[v < 11 ? 0 : 1].loading = 'eager';
+        if (!city && v > 3.5 && v < 21.4) { const f = flats[v < 11 ? 0 : 1]; if (f.dataset.src) { f.loading = 'eager'; f.src = f.dataset.src; delete f.dataset.src; } }
         const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 15) && v > 11 && v < 21.4, plain = one || two; ghost = plain ? 1 : Math.max(0, ghost - dt * 6); const pic = ghost > 0; if (root.classList.contains('flat') !== pic) root.classList.toggle('flat', pic); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
         if (pic) { const g = ease(ghost); flats[0].style.opacity = (g * seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (g * seg(v, 15.4, 15.85) * (1 - seg(v, 20.5, 20.9))).toFixed(3); }
         if (!city) { vis(cv, false); return on || show; }
@@ -537,7 +537,7 @@
     if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
     if (y > by.mar.top && y < by.may.top + vh) notes.load();
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || mv > 26.5 || ys.ready())) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
+    const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
     if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && tibet.draw(jv, dt, c)) alive = true;
