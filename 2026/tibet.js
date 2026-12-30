@@ -139,7 +139,7 @@ export default ({ stage, clamp, mix, ease, still }) => {
 
   /* ---------- Guge: a dark ruin and one torch; it follows the scroll and the pointer ---------- */
   stop('t-guge', 18.05, 22.5, box => {
-    const land = pic($('.land', box), 1.9974), me = pic($('.me', box), .6481), dark = $('.dark', box), beam = $('.beam', box), sand = $('.sand', box), way = [[.4, .56], [.56, .5], [.66, .36], [.505, .15]], wayT = [[.76, .62], [.78, .5], [.6, .44], [.5, .37]]; let R = 1;
+    const land = pic($('.land', box), 1.9974), me = pic($('.me', box), .6481), dark = $('.dark', box), beam = $('.beam', box), sand = $('.dune', box), way = [[.4, .56], [.56, .5], [.66, .36], [.505, .15]], wayT = [[.76, .62], [.78, .5], [.6, .44], [.5, .37]]; let R = 1;
     return {
       size() { wide(land, tall ? vw * 1.95 : Math.max(vw * 1.04, Math.min(vh * 1.7, vw * 1.1))); wide(me, (tall ? vh * .36 : vh * .53) * .6481); R = tall ? vw * .25 : vh * .2; dark.style.width = dark.style.height = '400px'; sand.style.height = vh * .5 + over + 'px'; },
       draw(v) {
