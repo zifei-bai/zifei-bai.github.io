@@ -72,7 +72,7 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 .fix .stage{position:absolute;left:0;top:calc(var(--H)*.2);width:100%;pointer-events:auto}
 @media (pointer:coarse){.fix .stage,.sky::before{transition:height .3s,top .3s}} /* the address bar folds away once: grow with it, do not jump */
 .js:not(.still) .scene.off:not(.last)>*{display:none} /* chapters out of sight cost nothing: no layers, no pictures in memory */
-.js:not(.still) .scene>.stage{visibility:hidden} .js .scene.last>.stage{visibility:visible} /* only the sky until app.js has laid out the scenes */
+.js:not(.still) .scene:not(#start):not(.last)>.stage{visibility:hidden} /* only the cover until app.js has laid out the scenes */
 .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%);transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
 /* San Francisco: the bay and the hill are as wide as any window; the bay hangs from its waterline, the hill from its far edge */
 #may .sfw{--sw:max(calc(var(--w)*var(--u)),104vw);width:var(--sw);top:calc(71% + var(--sw)*.19)}

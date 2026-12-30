@@ -2,10 +2,12 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=e45c9844', previews: 'previews.json?v=c95fc388' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=84304a0f', previews: 'previews.json?v=c95fc388' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0 && !e.dataset.lo; // the picture itself is there, not its blurred preview
   // one part that fails must never stop the rest of the page
+  // now and then a browser draws a picture on a canvas as nothing although it has arrived: draw it very small first and look
+  const solid = (() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d', { willReadFrequently: true }); return e => { g.clearRect(0, 0, 8, 8); g.drawImage(e, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; for (let i = 3; i < 256; i += 4) if (d[i] > 9) return true; return false; }; })();
   let told = false; const safe = f => { try { return f(); } catch (e) { if (!told) { told = true; console.warn('2026', e); } return false; } };
   document.addEventListener('load', ev => { const e = ev.target; if (e.tagName === 'IMG' && e.dataset.lo && !e.src.startsWith('data:')) { delete e.dataset.lo; kick(); } }, true);
   // a picture that did not arrive is asked for again
@@ -168,9 +170,9 @@
       L = {}; for (const k in shape) L[k] = cut(x => path(x, shape[k]));
       // the body keeps a few pixels of each root, so no gap opens where they join
       L.body = cut(x => { x.rect(0, 0, W, H); path(x, shape.tail, 672); path(x, shape.scarf, 664); }, 'evenodd');
-      c.width = W; c.height = H; box.append(c); box.classList.add('on');
+      c.width = W; c.height = H; if (!c.isConnected) box.append(c); box.classList.add('on');
     };
-    const wait = () => img.decode().then(build).catch(() => {}); if (real(img)) wait(); else { const on = () => { if (!real(img)) return; img.removeEventListener('load', on); wait(); }; img.addEventListener('load', on); }
+    const wait = () => img.decode().then(() => solid(img) ? build() : setTimeout(wait, 250)).catch(() => {}); addEventListener('fresh', () => { if (L) wait(); }); if (real(img)) wait(); else { const on = () => { if (!real(img)) return; img.removeEventListener('load', on); wait(); }; img.addEventListener('load', on); }
     return t => {
       if (!L) return; g.clearRect(0, 0, W, H);
       for (let x = 640; x < 1010; x += 5) { const u = (x - 640) / 370; g.drawImage(L.tail, x, 440, 6, 360, x, 440 + 24 * u ** 1.3 * Math.sin(5.4 * u - t * 8), 6, 360); }
@@ -451,7 +453,7 @@
   const tibet = (() => {
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
-      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
+      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still, solid, kick }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
       draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
     };
   })();
@@ -495,14 +497,14 @@
       return v < a ? a - v : v > b ? (v - b) * 2 + 1 : 0;
     };
     const pump = () => {
-      if (!vh) return;
+      if (!vh || document.hidden) return; // a page in a background tab leaves the line to the one that is looked at
       for (const q of fly) if (!q.far && cost(q) > 12) { q.stop(); Q.push(q); } // left behind by a jump: make room for what is on the screen
       while (Q.length && fly.size < 8) {
         const now = performance.now(); let best = -1, min = 1e9; for (let i = 0; i < Q.length; i++) { if (Q[i].wait > now) continue; if (Q[i].lang && Q[i].lang !== root.dataset.lang) continue; const c = cost(Q[i]); if (c < min) { min = c; best = i; } }
         if (best < 0 || (min > 1.3 && [...fly].some(q => cost(q) < .3)) || (min > 5 && (!rest || slow || fly.size > 2))) return; // what is on the screen has the line to itself
         const q = Q.splice(best, 1)[0], { e } = q, near = min < 2.5; fly.add(q); q.far = min > 12;
         // fetched beside the page and put in when it is complete: the preview stays until then. What fails or hangs is tried again
-        const im = new Image(), t = setTimeout(() => im.onerror(), 45e3); q.stop = () => { clearTimeout(t); fly.delete(q); im.onload = im.onerror = null; im.removeAttribute('src'); };
+        const im = new Image(), t = setTimeout(() => im.onerror(), Math.min(9e4, 2e4 * 2 ** (q.n || 0))); q.stop = () => { clearTimeout(t); fly.delete(q); im.onload = im.onerror = null; im.removeAttribute('src'); };
         im.onload = () => { clearTimeout(t); if (!fly.delete(q)) return; delete e.dataset.lo; e.src = q.src; if (near) e.decode().catch(() => {}); e.decode().then(kick, kick); pump(); kick(); };
         im.onerror = () => { q.stop(); const n = q.n = (q.n || 0) + 1, w = 600 * 2 ** Math.min(n, 6); q.wait = performance.now() + w; Q.push(q); setTimeout(pump, w + 20); pump(); };
         im.fetchPriority = min < 1.5 ? 'high' : 'low'; im.src = q.src;
@@ -579,7 +581,8 @@
   }
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', measure); addEventListener('load', measure);
-  document.addEventListener('visibilitychange', kick);
+  // back in front: phones may have thrown away what was drawn on the canvases, and the downloads go on
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!still) { measure(); dispatchEvent(new Event('fresh')); files.pump(); } kick(); });
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { tmx = e.clientX / vw * 2 - 1; tmy = e.clientY / vh * 2 - 1; kick(); }, { passive: true });
   measure();
   if (location.hash && by[location.hash.slice(1)]) { const s = by[location.hash.slice(1)]; scrollTo({ top: s.el.offsetTop + 2, behavior: 'instant' }); }

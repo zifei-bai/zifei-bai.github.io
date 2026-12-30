@@ -18,10 +18,12 @@
 (function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('zb2026-lang')}catch(e){}
 var l=(q==='zh'||q==='en')?q:(s||((navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en'));
 var h=document.documentElement;h.dataset.lang=l;h.lang=l==='zh'?'zh-CN':'en';h.classList.add('js');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');})();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');
+/* the measures of the cover, so that it stands there before app.js has arrived */
+var w=innerWidth,v=innerHeight;h.style.setProperty('--H',v+'px');h.style.setProperty('--u',(v>w?Math.min(w/100,v/165):Math.min(v/100,w/150))+'px');})();
 </script>
-<link rel="stylesheet" href="style.css?v=604863dd">
-<link rel="preload" as="script" href="app.js?v=14dda945" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=a35b74b4">
+<link rel="preload" as="script" href="app.js?v=d2b556f2" fetchpriority="high">
 <link rel="preload" as="image" href="img/y2026.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/sbox.webp" fetchpriority="high">
 <script>/* the letters of the page, the same on every device; Chinese only where it is shown */
@@ -562,6 +564,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 
 <div class="proc" id="proc" aria-hidden="true"><span class="lbl">Google</span><div class="lane"><i style="--at:0">9</i><i style="--at:1">10</i><i style="--at:2">11</i><i style="--at:3">12</i><b id="ball"></b></div></div>
 <div class="over" aria-hidden="true"><canvas id="fx"></canvas></div>
-<script src="app.js?v=14dda945"></script>
+<script src="app.js?v=d2b556f2"></script>
 </body>
 </html>

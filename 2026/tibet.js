@@ -1,7 +1,7 @@
 /* June and July: Chengdu, the road into Tibet, Kashgar. One stop after the other, each with its own way of moving.
    v is the scroll of the chapter in screens. Every number pair below is "from, to" in those screens, so a stop is retimed by changing its pairs.
    Everything is moved with transforms and opacity only; the mask and the skirt are drawn on canvases. */
-export default ({ stage, clamp, mix, ease, still }) => {
+export default ({ stage, clamp, mix, ease, still, solid, kick }) => {
   const $ = (s, e = stage) => e.querySelector(s), $$ = (s, e = stage) => [...e.querySelectorAll(s)], TAU = Math.PI * 2;
   const seg = (v, a, b) => clamp((v - a) / (b - a)), go = (v, a, b) => ease(seg(v, a, b)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
   let vw = 1, vh = 1, U = 1, over = 0, tall = false, T = 0, mx = 0, my = 0;
@@ -18,12 +18,14 @@ export default ({ stage, clamp, mix, ease, still }) => {
 
   /* ---------- Sanxingdui: the eyes of the bronze mask grow out of the screen; the view goes through one of them ---------- */
   stop('t-mask', -2, 2.95, box => {
-    const c = $('canvas', box), g = c.getContext('2d'), img = $('img', box); let D = 1, w = 1, h = 1, was = '';
+    const c = $('canvas', box), g = c.getContext('2d'), img = $('img', box); let D = 1, w = 1, h = 1, was = '', seen = '';
     const ball = (x, y, r, a, b, d) => { const q = g.createLinearGradient(x - r * .8, y - r, x + r * .7, y + r); q.addColorStop(0, a); q.addColorStop(.45, b); q.addColorStop(1, d); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
     return {
       size() { D = Math.min(devicePixelRatio || 1, tall ? 2 : 1.5); c.width = vw * D; c.height = (vh + 2 * over) * D; w = tall ? vw * .9 : Math.min(vw * .54, vh * .94); h = w / 1.7182; was = ''; },
       draw(v) {
-        if (!img.complete || !img.naturalWidth) return; const key = [v.toFixed(4), mx.toFixed(3), my.toFixed(3), img.dataset.lo].join(); if (key === was) return; was = key;
+        if (!img.complete || !img.naturalWidth) return;
+        const now = img.naturalWidth + (img.dataset.lo || ''); if (now !== seen) { if (!solid(img)) { setTimeout(kick, 150); return; } seen = now; [300, 1500].forEach(t => setTimeout(() => { was = ''; kick(); }, t)); } // a new picture: make sure that it really shows
+        const key = [v.toFixed(4), mx.toFixed(3), my.toFixed(3), img.dataset.lo].join(); if (key === was) return; was = key;
         const cx = vw / 2, cy = vh * (tall ? .54 : .6), grow = go(v, .15, 1.45), open = go(v, 1.35, 1.8), dive = seg(v, 1.7, 2.8), Z = (tall ? .34 : .47) * grow, px = mx * U * 1.6, py = my * U;
         const at = (side, z) => { const k = 1 / (1 - z); return [cx + side * .1886 * w * k - px * (k - 1) * 2, cy - .1238 * h * k - py * (k - 1) * 2, .063 * w * k]; };
         const [X, Y, R] = at(1, Z), far = Math.hypot(vw, vh + 2 * over) * .56 / (R * .76), s = Math.exp(Math.log(far) * dive * dive * (1.6 - .6 * dive)), t = ease(dive);
