@@ -75,20 +75,21 @@
     const pal = { confetti: ['#ff5b3a', '#ffcb05', '#2f7bf6', '#19b48a', '#ff7fb0', '#ffffff'], spring: ['#ffd25a', '#ffb52e', '#ff7a45', '#fff0c9'], gold: ['#4285f4', '#ea4335', '#ffffff', '#34a853', '#ff8a00'] };
     const seed = (p, k, top) => { p.k = k; p.x = Math.random() * vw; p.y = top ? -20 - Math.random() * vh * .3 : Math.random() * vh; p.z = .35 + Math.random() ** 2 * .9; p.a = Math.random() * 6.3; p.w = (Math.random() - .5) * .12; p.c = pal[k] ? pal[k][Math.random() * pal[k].length | 0] : 0; p.dead = false; return p; };
     return {
-      busy: () => P.length > 0, clear() { P = []; },
+      clear() { P = []; },
       size() { D = Math.min(devicePixelRatio || 1, 2); W = c.width = vw * D; H = c.height = vh * D; },
-      draw(kind, amt, dy, dt) {
-        const want = kind ? Math.round(amt * (kind === 'snow' ? 150 : kind === 'rain' ? 90 : 110) * clamp(vw / 1100, .5, 1.3)) : 0;
-        let n = P.filter(p => p.k === kind && !p.dead).length;
-        for (; n < want; n++) P.push(seed({}, kind, !!pal[kind]));
+      // a: how much of it shows at this scroll position, so nothing is left over in the next chapter
+      draw(kind, amt, a, dy, dt) {
+        P = P.filter(p => p.k === kind); if (!kind) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); return; }
+        const want = Math.round(amt * (kind === 'snow' ? 150 : kind === 'rain' ? 90 : 110) * clamp(vw / 1100, .5, 1.3)), paper = !!pal[kind];
+        let n = P.length;
+        for (; n < want; n++) P.push(seed({}, kind, paper));
         g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, vw, vh);
         for (const p of P) {
-          const fall = p.k === 'snow' ? 46 : p.k === 'rain' ? 520 : 150; p.y += (fall * p.z + 6) * dt - dy * p.z * .55; p.a += p.w * dt * 60; p.x += Math.sin(p.a + p.y * .012) * (p.k === 'rain' ? 0 : 22) * dt;
-          const gone = p.k !== kind || n > want + 4;
-          if (p.y > vh + 20) { if (gone) { p.dead = true; n--; } else { p.y = -20; p.x = Math.random() * vw; } } else if (p.y < -vh * .4) { if (gone) p.dead = true; else p.y = vh + 10; }
-          if (p.k === 'snow') { g.globalAlpha = .5 + p.z * .4; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 1.6 + p.z * 5, 0, 6.3); g.fill(); }
-          else if (p.k === 'rain') { g.globalAlpha = .16 + p.z * .22; g.fillStyle = '#a9cbff'; g.beginPath(); g.roundRect(p.x, p.y, 2.2 * p.z + .8, 22 * p.z + 6, 3); g.fill(); }
-          else { g.save(); g.globalAlpha = 1; g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, Math.cos(p.a * 2.3)); g.fillStyle = p.c; const s = 6 + p.z * 9; g.beginPath(); g.roundRect(-s / 2, -s / 3, s, s * .62, s * .2); g.fill(); g.restore(); }
+          const fall = p.k === 'snow' ? 46 : p.k === 'rain' ? 520 : 150; p.y += (fall * p.z + 6) * dt + dy * p.z * (paper ? .4 : -.55); p.a += p.w * dt * 60; p.x += Math.sin(p.a + p.y * .012) * (p.k === 'rain' ? 0 : 22) * dt;
+          if (p.y > vh + 20) { if (n > want + 4) { p.dead = true; n--; } else { p.y = (p.y - vh - 20) % vh - 20; p.x = Math.random() * vw; } } else if (p.y < -vh * .4) p.y += vh * 1.4 + 10;
+          if (p.k === 'snow') { g.globalAlpha = a * (.5 + p.z * .4); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, 1.6 + p.z * 5, 0, 6.3); g.fill(); }
+          else if (p.k === 'rain') { g.globalAlpha = a * (.16 + p.z * .22); g.fillStyle = '#a9cbff'; g.beginPath(); g.roundRect(p.x, p.y, 2.2 * p.z + .8, 22 * p.z + 6, 3); g.fill(); }
+          else { g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, Math.cos(p.a * 2.3)); g.fillStyle = p.c; const s = 6 + p.z * 9; g.beginPath(); g.roundRect(-s / 2, -s / 3, s, s * .62, s * .2); g.fill(); g.restore(); }
         }
         g.globalAlpha = 1; P = P.filter(p => !p.dead);
       }
@@ -240,8 +241,8 @@
     const hue = [['#ffcb05', '#d79a00', '#ffe88f'], ['#12427f', '#00274c', '#4c86d0']]; // front, back, sheen
     const metal = [['#ffd23f', '#e0a100', '#fff3b8'], ['#eef3fa', '#b4c3d8', '#ffffff']];
     const glow = document.createElement('canvas'); glow.width = glow.height = 64; { const q = glow.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,252,232,.85)'); r.addColorStop(.35, 'rgba(255,240,180,.3)'); r.addColorStop(1, 'rgba(255,240,180,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
-    let K = 1, D = 1, W = 0, H = 0, T = 0, T0 = 0, on = false, R = [], F = [];
-    const drop = (r, first) => { r.y = first ? -r.L * .8 - Math.random() * H * 1.3 : -r.L - rnd(0, H * .35); r.x = (r.lane + rnd(-.02, .02)) * W; r.ph = rnd(0, TAU); };
+    let K = 1, D = 1, W = 0, H = 0, T = 0, on = false, R = [], F = [];
+    const lane = r => { r.x = (r.lane + rnd(-.02, .02)) * W; r.ph = rnd(0, TAU); };
     // the lines of text as one soft patch: streamers fade while they pass the words
     const words = $('#may .gcopy'); let veil = null, vx = 0, vy = 0, vl = '';
     const patch = () => {
@@ -258,9 +259,9 @@
         // behind, the two colours take turns from left to right; in front they keep to the edges, away from the words and the face
         const e = edge[i - back], front = !!e, z = front ? rnd(1.15, 1.35) : rnd(.62, 1.02), curl = i % 3 !== 1;
         const r = { front, z, curl, c: hue[front ? e[1] : i % 2], lane: front ? e[0] : (i + .5) / back, L: rnd(270, 520) * K * z, w: rnd(10, 14) * K * z, v: rnd(105, 165) * z * K, turn: rnd(.7, 1.5) * (i % 4 < 2 ? 1 : -1) };
-        drop(r, true); R.push(r);
+        r.y = rnd(-r.L, H); r.late = Math.random(); lane(r); R.push(r);
       }
-      for (let i = 0, m = portrait ? 100 : 220; i < m; i++) { const f = { front: i % 3 === 0, z: rnd(.5, 1.25), c: metal[i % 2], a: rnd(0, TAU), b: rnd(0, TAU), va: rnd(-2.4, 2.4), vb: rnd(2.2, 6), v: rnd(70, 150) }; f.s = rnd(4.5, 9.5) * K * f.z; f.x = Math.random() * W; f.y = -Math.random() * H * 1.4; F.push(f); }
+      for (let i = 0, m = portrait ? 100 : 220; i < m; i++) { const f = { front: i % 3 === 0, z: rnd(.5, 1.25), c: metal[i % 2], a: rnd(0, TAU), b: rnd(0, TAU), va: rnd(-2.4, 2.4), vb: rnd(2.2, 6), v: rnd(70, 150) }; f.s = rnd(4.5, 9.5) * K * f.z; f.x = Math.random() * W; f.y = Math.random() * H; F.push(f); }
     };
     // a coiled streamer: each half turn is one face, far halves first
     const coil = (g, r) => {
@@ -285,18 +286,19 @@
       let a = 0; for (let i = 1; i <= N; i++) if (i === N || (C[i] > 0) !== (C[a] > 0)) { const up = C[Math.min(a + 1, N)] > 0; strip(a, Math.min(N, i), up ? r.c[0] : r.c[1], -1, 1); if (up) strip(a, Math.min(N, i), r.c[2], -.55, -.2); a = i; }
     };
     return {
-      size() { K = clamp(Math.min(vw, vh) / 850, .62, 1.5); W = vw; H = vh; D = Math.min(devicePixelRatio || 1, 1.6); cs.forEach(c => { c.width = W * D; c.height = H * D; }); on = false; },
+      size() { if (vw !== W) on = false; vl = ''; K = clamp(Math.min(vw, vh) / 850, .62, 1.5); W = vw; H = vh; D = Math.min(devicePixelRatio || 1, 1.6); cs.forEach(c => { c.width = W * D; c.height = H * D; }); }, // a phone's address bar changes only the height: keep them where they are
       draw(a, dt, dy) {
         if (a <= 0) { if (on) { on = false; gs.forEach(g => g.clearRect(0, 0, W * D, H * D)); } return false; }
-        if (!on) { on = true; T0 = T; fill(); } T += dt; const rush = 1 + 4 * Math.exp((T0 - T) * 1.6); // a burst at first, then they drift
+        if (!on) { on = true; fill(); } T += dt;
         gs.forEach(g => { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); });
         for (const r of R) {
-          r.y += r.v * rush * dt + dy * r.z * .35; if (r.y > H + 30) drop(r); if (r.y < -r.L * 1.2 - H * 1.6) r.y = -r.L; if (r.y < -r.L - 10) continue;
-          const g = gs[+r.front]; g.save(); g.globalAlpha = a; g.translate(r.x + Math.sin(T * .55 + r.ph) * 22 * K, r.y); g.rotate(Math.sin(T * .7 + r.ph * 2) * .13); r.curl ? coil(g, r) : wave(g, r); g.restore();
+          const loop = H + r.L + 50; r.y += r.v * dt - dy * r.z * .4; if (r.y > H + 30) { r.y -= loop; lane(r); } else if (r.y < -r.L - 20) { r.y += loop; lane(r); }
+          const o = ease(clamp(a * 2 - r.late)); if (!o) continue; // they show up one after another
+          const g = gs[+r.front]; g.save(); g.globalAlpha = o; g.translate(r.x + Math.sin(T * .55 + r.ph) * 22 * K, r.y); g.rotate(Math.sin(T * .7 + r.ph * 2) * .13); r.curl ? coil(g, r) : wave(g, r); g.restore();
         }
         if (vl !== root.dataset.lang) patch(); if (veil) gs.forEach((g, i) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = clamp(+words.style.opacity || 0); for (let k = 0; k <= i; k++) g.drawImage(veil, vx, vy); g.restore(); }); // twice in front
         for (const f of F) {
-          f.y += f.v * f.z * rush * dt + dy * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; } if (f.y < -14) continue;
+          f.y += f.v * f.z * dt - dy * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y -= H + 26; f.x = Math.random() * W; } else if (f.y < -14) { f.y += H + 26; f.x = Math.random() * W; }
           const g = gs[+f.front], c = Math.cos(f.b), k = Math.abs(c), s = f.s; g.save(); g.translate(f.x, f.y);
           if (k > .88) { const q = (k - .88) / .12; g.globalAlpha = a * q * .8; g.drawImage(glow, -s * 2.6, -s * 2.6, s * 5.2, s * 5.2); const l = s * (1.2 + 1.7 * q); g.globalAlpha = a * q; g.fillStyle = f.c[2]; g.beginPath(); for (let i = 0; i < 8; i++) { const th = i * Math.PI / 4, d = i % 2 ? l * .16 : l; g.lineTo(Math.cos(th) * d, Math.sin(th) * d); } g.closePath(); g.fill(); }
           g.globalAlpha = a; g.rotate(f.a); g.scale(1, .18 + .82 * k); g.fillStyle = k > .8 ? f.c[2] : c > 0 ? f.c[0] : f.c[1]; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
@@ -314,7 +316,7 @@
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const goal = scrollY, gap = goal - y; const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
     mx += (tmx - mx) * .07; my += (tmy - my) * .07;
-    let cur = scenes[0], fxKind = '', fxAmt = 0;
+    let cur = scenes[0], fxKind = '', fxAmt = 0, fxA = 0;
     for (const s of scenes) {
       const e = (s.top - y) / vh, x = (y - s.top - s.len) / vh, live = e < 1.15 && x < 1.15;
       if (s.live !== live) { s.live = live; s.el.classList.toggle('off', !live); }
@@ -334,8 +336,12 @@
     if (over > 0) { const d = bgAt(B.bg, 0), k = ease(over); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], j === 3 ? snap(k) : k))); }
     ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3]));
     // particles
-    if (cur.fx.length) { const p = prog(cur); cur.fx.forEach((k, j) => { const lo = cur.fr[j * 2] ?? 0, hi = cur.fr[j * 2 + 1] ?? 1; if (p >= lo && p <= hi) { fxKind = k; fxAmt = .55 + .45 * ease(clamp((p - lo) / Math.max(.01, hi - lo) * 2)); } }); }
-    fx.draw(fxKind, fxAmt, y - ly, dt); const ly0 = ly; ly = y;
+    // each kind fades in as its chapter arrives and is gone half a screen after its part ends, however fast the scroll
+    for (const s of scenes) if (s.live) s.fx.forEach((k, j) => {
+      const lo = s.fr[j * 2] ?? 0, hi = s.fr[j * 2 + 1] ?? 1, d = (y - s.top - lo * s.len) / vh, a = ease(clamp(lo ? d / .12 : d * 2 + 1)) * (1 - ease(clamp((y - s.top - hi * s.len) / vh * 2)));
+      if (a > fxA) { fxKind = k; fxA = a; fxAmt = .55 + .45 * ease(clamp((s.p - lo) / Math.max(.01, hi - lo) * 2)); }
+    });
+    fx.draw(fxKind, fxAmt, fxA, y - ly, dt); const ly0 = ly; ly = y;
     // set pieces
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
@@ -344,14 +350,14 @@
     if (y > by.mar.top) notes.load();
     if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (party.draw(ease(clamp((p - q[0]) / .02)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', s === cur); if (s === cur) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
-    run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || fx.busy() || alive;
+    run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
   const kick = () => { if (!run && !still) { run = true; last = performance.now(); requestAnimationFrame(frame); } };
