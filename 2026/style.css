@@ -111,24 +111,12 @@ html[data-lang=en] .big{line-height:1.12;letter-spacing:-.01em}
 .ts,.view,.bk,.frame{top:0;height:100%}
 .ts{display:none;overflow:hidden}
 .in{position:absolute;left:0;top:var(--over);width:100%;height:calc(100% - 2*var(--over))}
-.in>*,.eat img,.cut img,.all>*,.wall>*{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
-.in>img,.in>i,.in>div,.eat img,.cut img,.all>canvas,.all>i,.view{will-change:transform}
+.in>*,.all>*,.wall>*{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+.in>img,.in>i,.in>div,.all>canvas,.all>i,.view{will-change:transform}
 .in>.src{width:1px;opacity:0;will-change:auto}
-#t-mask canvas{top:calc(var(--over)*-1);width:100%;height:calc(100% + 2*var(--over))}
 .shd{height:auto;aspect-ratio:5/1;background:radial-gradient(closest-side,rgba(20,22,30,.5),rgba(20,22,30,.24) 50%,transparent)}
-#t-panda .shd{background:radial-gradient(closest-side,rgba(38,74,14,.6),rgba(38,74,14,.3) 50%,transparent)}
-.pp{clip-path:polygon(35% 56%,38.6% 50%,43.5% 47.4%,49% 46.6%,54.5% 47.6%,57.6% 50.2%,58.8% 54%,58% 58.6%,63% 62.6%,63.5% 70%,59% 75.6%,52% 76.8%,46% 76%,43% 72.6%,42% 67.4%,42.6% 63.4%,37.4% 60%)}
-.cut,.pond{overflow:hidden}
-.pond{width:100%}
-.pond>*{position:absolute;left:0;top:0;transform-origin:0 0}
-.eat{overflow:hidden;transform-origin:50% 0!important}
-.bit{width:calc(var(--u)*1.5);height:calc(var(--u)*.9);border-radius:80% 10%;background:linear-gradient(120deg,#b6e05a,#5f9d1f)}
 .tw{left:50%!important;top:24%!important;width:calc(80*var(--u))}
 html[data-lang=en] .tw{width:calc(112*var(--u))}
-.deep{width:100%;background:linear-gradient(#83bba6,#6fae9b 60%)}
-.blue{width:100%;background:linear-gradient(#5fa9e6,#2f74d0 34%,#2668c6)}
-.ring{border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:inset 0 0 14px rgba(255,255,255,.35)}
-.drop{width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfeaf2 60%,#7cc6d6)}
 .sea{width:100px;height:100px;background:linear-gradient(#9fcdf2,#5a9fe2 16%,#2f74d0 52%,#245fb9)}
 .glint{width:calc(var(--u)*7);height:calc(var(--u)*.35);border-radius:50%;background:#fff}
 .view.shot{overflow:hidden;border-radius:10px;box-shadow:0 18px 60px rgba(4,8,30,.45)}

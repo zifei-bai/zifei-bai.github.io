@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=84304a0f', previews: 'previews.json?v=c95fc388' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=9f05c0ee', previews: 'previews.json?v=02f80c6a' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0 && !e.dataset.lo; // the picture itself is there, not its blurred preview
   // one part that fails must never stop the rest of the page
@@ -453,7 +453,7 @@
   const tibet = (() => {
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
-      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still, solid, kick }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
+      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
       draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
     };
   })();
