@@ -182,8 +182,9 @@
     const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
     // 30 frames in two sheets: arms at the sides -> arms up, laughing
     const N = 30, sheets = []; let asked = false, drawn = -1, S = 1, own = 0;
+    const first = [vista, $('img', stand)]; // the raised arms are two big sheets: the canyon and the lookout go before them
     const load = () => {
-      if (asked) return; asked = true;
+      if (asked || !first.every(e => e.complete && e.naturalWidth)) return; asked = true;
       for (let i = 0; i < 2; i++) { const im = new Image(); im.src = `img/arms_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => {}); }
     };
     const show = f => {
@@ -372,17 +373,19 @@
     // where May's scroll stands, in screens
     const at = p => p * by.may.span - .38;
     return {
-      load() {
-        if (asked) return; asked = true; legs[0].load();
+      load(v) {
+        if (v < 8 && !legs[0].asked) { legs[0].asked = true; legs[0].load(); }
+        if (asked) return; asked = true;
         cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import('./avenue.js').then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
       },
       size() { legs.forEach(l => l.size()); }, clouds: () => !!city,
       draw(p, dt, step, c) {
         const v = at(p); T += dt; let on = false; for (const l of legs) if (l.draw(v, T)) on = true;
-        if (v > 23 && !legs[2].asked) { legs[2].asked = true; legs[2].load(); } if (v > 27.5) legs[2].soft(city ? 1 : ease(seg(v, 27.95, 28.3)) * (1 - ease(seg(v, 33.1, 33.5)))); // without clouds it has to fade
-        if (v > 5.6 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 4.4) city.more();
+        if (v > 23 && v < 34.6 && !legs[2].asked) { legs[2].asked = true; legs[2].load(); } if (v > 27.5) legs[2].soft(city ? 1 : ease(seg(v, 27.95, 28.3)) * (1 - ease(seg(v, 33.1, 33.5)))); // without clouds it has to fade
+        if (v > 5.6 && v < 17 && !legs[1].asked) { legs[1].asked = true; legs[1].load(); } if (city && v > 4.4 && v < 22) city.more();
         const cloud = [[5.72, 7.6], [9.9, 11.3], [14.97, 16.85], [19.9, 21.5], [27.2, 28.8], [32.57, 34.45]].map(q => seg(v, ...q)).find(q => q > 0 && q < 1) || 0, street = v > 6.66 && v < 10.6 ? 1 : v > 15.91 && v < 20.7 ? 2 : 0, show = !!street || cloud > 0;
         // no WebGL, or still loading: a picture of the street stands in
+        if (!city && v > 3.5 && v < 21.4) flats[v < 11 ? 0 : 1].loading = 'eager';
         const one = !city && (never || v > 5.8) && v < 11, two = !(city && city.ready()) && (never || dull || v > 15) && v > 11 && v < 21.4, plain = one || two; ghost = plain ? 1 : Math.max(0, ghost - dt * 6); const pic = ghost > 0; if (root.classList.contains('flat') !== pic) root.classList.toggle('flat', pic); if (root.classList.contains('dry') !== (plain && !city)) root.classList.toggle('dry', plain && !city);
         if (pic) { const g = ease(ghost); flats[0].style.opacity = (g * seg(v, 6.1, 6.5) * (1 - seg(v, 10.2, 10.6))).toFixed(3); flats[1].style.opacity = (g * seg(v, 15.4, 15.85) * (1 - seg(v, 20.5, 20.9))).toFixed(3); }
         if (!city) { vis(cv, false); return on || show; }
@@ -395,11 +398,15 @@
   /* ---------- Yellowstone: the spring, the geyser and the animals stand side by side; scrolling moves the view along ---------- */
   const ys = (() => {
     const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), gnds = $$('.gnd', box).map(e => ({ e, n: +e.dataset.n })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), caps = $$('#may .ysc'), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
-    let asked = false, D = 0, on = null, T = 0, gw = 0, g0 = 0, up = 0; const make = (src, w) => { const e = new Image(); e.alt = ''; e.dataset.src = `img/${src}.webp`; e.style.width = `calc(${w}*var(--u))`; water.append(e); return e; };
+    let asked = false, first = false, D = 0, on = null, T = 0, gw = 0, g0 = 0, up = 0; const make = (src, w) => { const e = new Image(); e.alt = ''; e.dataset.src = `img/${src}.webp`; e.style.width = `calc(${w}*var(--u))`; water.append(e); return e; };
     const puffs = [...Array(16)].map((_, i) => ({ e: make('gy_puff' + (i % 3 + 1), 26), i })), jets = [2, 1, 0].map(i => ({ e: make('gy_jet', 1), i })), drops = [...Array(18)].map((_, i) => ({ e: make('gy_drop', 1.6 + 3 * hash(i)), i }));
     puffs.slice(0, 4).forEach(p => water.append(p.e)); // some steam in front of the water
     return {
-      load() { if (asked) return; asked = true; [...lays, ...gnds].forEach(l => { l.e.style.backgroundImage = `url(img/${l.e.dataset.img}.webp)`; }); $$('img[data-src]', box).forEach(e => { e.src = e.dataset.src; e.decode().catch(() => {}); }); },
+      load(v) { // the ground, then the set in front of the visitor, then the others
+        if (asked) return; asked = true; [...lays, ...gnds].forEach(l => { l.e.style.backgroundImage = `url(img/${l.e.dataset.img}.webp)`; }); const here = v < 22.9 ? 0 : v < 25.8 ? 1 : 2, turn = [[], [], [], []];
+        $$('img[data-src]', box).forEach(e => { const b = e.closest('.set'), a = e.closest('.water') ? 1 : b ? +b.dataset.at : 0; turn[Math.ceil(Math.abs(a - here))].push(e); });
+        turn.reduce((p, q) => p.then(() => Promise.all(q.map(e => { e.src = e.dataset.src; return e.decode().catch(() => {}); })).then(() => { if (q.length) { first = true; kick(); } })), Promise.resolve());
+      }, ready: () => first,
       size() {
         D = vw * (portrait ? 1.55 : 1.28); up = portrait ? vh * .075 : 0; const crest = vh * (portrait ? .43 : .455);
         // width of one tile, height over width, and where its top or its foot stands
@@ -456,17 +463,24 @@
 
   /* ---------- pictures: the nearest first, a few at a time; the rest of the year follows once the page has settled ---------- */
   files = (() => {
-    const Q = scenes.flatMap(s => $$('img[loading=lazy]', s.el).map(e => ({ e, s, it: s.items.filter(i => i.e.contains(e)), lang: e.closest('.zh') ? 'zh' : e.closest('.en') ? 'en' : '' }))), slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType)); let busy = 0, rest = false;
+    const slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType)), fly = new Set(); let rest = false;
+    const Q = still ? [] : scenes.flatMap(s => $$('img[loading=lazy]:not([data-src]):not(.ys-still):not(.av-still)', s.el).filter(e => !(e.complete && e.naturalWidth)).map(e => ({ e, s, src: e.getAttribute('src'), it: [...s.items.filter(i => i.e.contains(e)), ...(e.closest('[data-near]') ? [{ when: [e.closest('[data-near]').dataset.near.split(',').map(Number)] }] : [])], // data-near: from which to which screen of the chapter a set is on
+      lang: e.closest('.zh') ? 'zh' : e.closest('.en') ? 'en' : '' })));
+    // the browser would fetch a whole chapter at once when it opens; without an address it has to wait for its turn here
+    Q.forEach(q => { q.e.removeAttribute('src'); q.e.loading = 'eager'; });
     const cost = q => { // how many screens away
       const v = (y - q.s.top) / vh; let a = 0, b = q.s.screens + 1; for (const i of q.it) if (i.when) { if (!i.when.length) return 1e3; const w = i.when.find(w => w[1] > v) || i.when[i.when.length - 1]; a = Math.max(a, w[0]); b = Math.min(b, i.when[i.when.length - 1][1]); }
       return v < a ? a - v : v > b ? (v - b) * 2 + 1 : 0;
     };
     const pump = () => {
       if (!vh) return;
-      while (Q.length && busy < 8) {
+      for (const q of fly) if (!q.far && cost(q) > 12) { fly.delete(q); q.e.removeAttribute('src'); Q.push(q); } // left behind by a jump: make room for what is on the screen
+      while (Q.length && fly.size < 8) {
         let best = -1, min = 1e9; for (let i = 0; i < Q.length; i++) { if (Q[i].lang && Q[i].lang !== root.dataset.lang) continue; const c = cost(Q[i]); if (c < min) { min = c; best = i; } }
-        if (best < 0 || (min > 5 && (!rest || slow || busy > 2))) return;
-        const { e } = Q.splice(best, 1)[0]; if (e.complete && e.naturalWidth) continue; const done = () => { busy--; pump(); }; busy++; e.fetchPriority = min < 1.5 ? 'high' : 'low'; e.addEventListener('load', () => { if (min < 2.5) e.decode().catch(() => {}); done(); }, { once: true }); e.addEventListener('error', done, { once: true }); e.loading = 'eager';
+        if (best < 0 || (min > 1.3 && [...fly].some(q => cost(q) < .3)) || (min > 5 && (!rest || slow || fly.size > 2))) return; // what is on the screen has the line to itself
+        const q = Q.splice(best, 1)[0], { e } = q, near = min < 2.5; fly.add(q); q.far = min > 12;
+        const done = ok => { if (!fly.delete(q)) return; if (ok && near) e.decode().catch(() => {}); pump(); kick(); };
+        e.onload = () => done(true); e.onerror = () => done(false); e.fetchPriority = min < 1.5 ? 'high' : 'low'; e.src = q.src;
       }
     };
     addEventListener('load', () => setTimeout(() => { rest = true; pump(); }, 1500)); return { pump };
@@ -508,11 +522,11 @@
     // set pieces
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
-    if (y > by.feb.top - vh) march.load();
+    if (y > by.mar.top - 2.5 * vh && y < by.apr.top + vh) march.load();
     if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
-    if (y > by.mar.top) notes.load();
+    if (y > by.mar.top && y < by.may.top + vh) notes.load();
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
-    if (y > by.apr.top + vh) trip.load(); if (y > by.may.top) ys.load();
+    const mv = (y - by.may.top) / vh - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || mv > 26.5 || ys.ready())) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
     if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) lane.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
