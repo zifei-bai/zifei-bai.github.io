@@ -289,16 +289,16 @@
       size() { if (vw !== W) on = false; vl = ''; K = clamp(Math.min(vw, vh) / 850, .62, 1.5); W = vw; H = vh; D = Math.min(devicePixelRatio || 1, 1.6); cs.forEach(c => { c.width = W * D; c.height = H * D; }); }, // a phone's address bar changes only the height: keep them where they are
       draw(a, dt, dy) {
         if (a <= 0) { if (on) { on = false; gs.forEach(g => g.clearRect(0, 0, W * D, H * D)); } return false; }
-        if (!on) { on = true; fill(); } T += dt;
+        if (!on) { on = true; fill(); } T += dt; const push = Math.max(0, dy); // scrolling on makes them fall faster; they never go up
         gs.forEach(g => { g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); });
         for (const r of R) {
-          const loop = H + r.L + 50; r.y += r.v * dt - dy * r.z * .4; if (r.y > H + 30) { r.y -= loop; lane(r); } else if (r.y < -r.L - 20) { r.y += loop; lane(r); }
+          const loop = H + r.L + 50; r.y += r.v * dt + push * r.z * .35; if (r.y > H + 30) { r.y -= loop; lane(r); }
           const o = ease(clamp(a * 2 - r.late)); if (!o) continue; // they show up one after another
           const g = gs[+r.front]; g.save(); g.globalAlpha = o; g.translate(r.x + Math.sin(T * .55 + r.ph) * 22 * K, r.y); g.rotate(Math.sin(T * .7 + r.ph * 2) * .13); r.curl ? coil(g, r) : wave(g, r); g.restore();
         }
         if (vl !== root.dataset.lang) patch(); if (veil) gs.forEach((g, i) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = clamp(+words.style.opacity || 0); for (let k = 0; k <= i; k++) g.drawImage(veil, vx, vy); g.restore(); }); // twice in front
         for (const f of F) {
-          f.y += f.v * f.z * dt - dy * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y -= H + 26; f.x = Math.random() * W; } else if (f.y < -14) { f.y += H + 26; f.x = Math.random() * W; }
+          f.y += f.v * f.z * dt + push * f.z * .4; f.x += Math.sin(T * 1.3 + f.a) * 20 * dt; f.a += f.va * dt; f.b += f.vb * dt; if (f.y > H + 12) { f.y -= H + 26; f.x = Math.random() * W; }
           const g = gs[+f.front], c = Math.cos(f.b), k = Math.abs(c), s = f.s; g.save(); g.translate(f.x, f.y);
           if (k > .88) { const q = (k - .88) / .12; g.globalAlpha = a * q * .8; g.drawImage(glow, -s * 2.6, -s * 2.6, s * 5.2, s * 5.2); const l = s * (1.2 + 1.7 * q); g.globalAlpha = a * q; g.fillStyle = f.c[2]; g.beginPath(); for (let i = 0; i < 8; i++) { const th = i * Math.PI / 4, d = i % 2 ? l * .16 : l; g.lineTo(Math.cos(th) * d, Math.sin(th) * d); } g.closePath(); g.fill(); }
           g.globalAlpha = a; g.rotate(f.a); g.scale(1, .18 + .82 * k); g.fillStyle = k > .8 ? f.c[2] : c > 0 ? f.c[0] : f.c[1]; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
