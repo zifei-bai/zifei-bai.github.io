@@ -2,7 +2,14 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
+  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=e45c9844', previews: 'previews.json?v=bdd3963e' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const real = e => e.complete && e.naturalWidth > 0 && !e.dataset.lo; // the picture itself is there, not its blurred preview
+  // one part that fails must never stop the rest of the page
+  let told = false; const safe = f => { try { return f(); } catch (e) { if (!told) { told = true; console.warn('2026', e); } return false; } };
+  document.addEventListener('load', ev => { const e = ev.target; if (e.tagName === 'IMG' && e.dataset.lo && !e.src.startsWith('data:')) { delete e.dataset.lo; kick(); } }, true);
+  // a picture that did not arrive is asked for again
+  document.addEventListener('error', ev => { const e = ev.target, n = +(e.dataset && e.dataset.again || 0), u = e.tagName === 'IMG' && e.getAttribute('src'); if (!u || u.startsWith('data:') || n > 5) return; e.dataset.again = n + 1; setTimeout(() => { if (e.getAttribute('src') === u) e.src = u; }, 700 * 2 ** n); }, true);
   const ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 
   let files = null;
@@ -163,7 +170,7 @@
       L.body = cut(x => { x.rect(0, 0, W, H); path(x, shape.tail, 672); path(x, shape.scarf, 664); }, 'evenodd');
       c.width = W; c.height = H; box.append(c); box.classList.add('on');
     };
-    const wait = () => img.decode().then(build).catch(() => {}); if (img.complete) wait(); else img.addEventListener('load', wait, { once: true });
+    const wait = () => img.decode().then(build).catch(() => {}); if (real(img)) wait(); else { const on = () => { if (!real(img)) return; img.removeEventListener('load', on); wait(); }; img.addEventListener('load', on); }
     return t => {
       if (!L) return; g.clearRect(0, 0, W, H);
       for (let x = 640; x < 1010; x += 5) { const u = (x - 640) / 370; g.drawImage(L.tail, x, 440, 6, 360, x, 440 + 24 * u ** 1.3 * Math.sin(5.4 * u - t * 8), 6, 360); }
@@ -184,8 +191,8 @@
     const N = 30, sheets = []; let asked = false, drawn = -1, S = 1, own = 0;
     const first = [vista, $('img', stand)]; // the raised arms are two big sheets: the canyon and the lookout go before them
     const load = () => {
-      if (asked || !first.every(e => e.complete && e.naturalWidth)) return; asked = true;
-      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = `img/arms_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => {}); }
+      if (asked || !first.every(real)) return; asked = true;
+      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = `img/arms_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); }
     };
     const show = f => {
       const s = sheets[f / 15 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 15;
@@ -336,7 +343,7 @@
       if (path && lane) { const d = 'M' + path.map(q => (q[0] * 1600).toFixed(1) + ' ' + (q[1] * 900).toFixed(1)).join('L'); $$('path', lane).forEach(e => { e.setAttribute('d', d); if (!e.hasAttribute('mask')) { e.setAttribute('pathLength', 1); e.style.strokeDasharray = '1 2'; } }); }
       let W = 0, H = 0, Y = 0; if (!still) [box, plane, dim, lane, mcar].forEach(e => e && vis(e, false));
       return {
-        load() { map.src = map.dataset.src; map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {})); },
+        load() { map.loading = 'eager'; map.src = map.dataset.src; map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {})); },
         soft(o) { box.style.opacity = o; },
         size() { W = portrait ? Math.max((vh + over) * 1.34, vw * 1.2) : Math.max(vw * 1.1, vh * 1.6); H = W * RATIO; const low = Math.max(vh, box.offsetHeight) + over - H; Y = Math.max(low, Math.min(vh * .2 - H * .12, vh * .79 - H * B[1])); map.style.width = W + 'px'; if (lane) { lane.style.width = W + 'px'; lane.style.height = H + 'px'; } pins.forEach(q => { q.i.style.transform = `translate(${(q.tip[0] * W).toFixed(1)}px,${(-q.tip[1] * H).toFixed(1)}px)`; if ('side' in q.e.dataset) $('b', q.e).style.top = portrait ? (-q.tip[1] * H - U * 15).toFixed(1) + 'px' : ''; }); },
         draw(v, T) {
@@ -376,7 +383,7 @@
       load(v) {
         if (v < 8 && !legs[0].asked) { legs[0].asked = true; legs[0].load(); }
         if (asked) return; asked = true;
-        cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import('./avenue.js').then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
+        cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import(FILES.avenue).then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
       },
       size() { legs.forEach(l => l.size()); }, clouds: () => !!city,
       draw(p, dt, step, c) {
@@ -405,7 +412,7 @@
       load(v) { // the ground, then the set in front of the visitor, then the others
         if (asked) return; asked = true; [...lays, ...gnds].forEach(l => { l.e.style.backgroundImage = `url(img/${l.e.dataset.img}.webp)`; }); const here = v < 22.9 ? 0 : v < 25.8 ? 1 : 2, turn = [[], [], [], []];
         $$('img[data-src]', box).forEach(e => { const b = e.closest('.set'), a = e.closest('.water') ? 1 : b ? +b.dataset.at : 0; turn[Math.ceil(Math.abs(a - here))].push(e); });
-        turn.reduce((p, q) => p.then(() => Promise.all(q.map(e => { e.src = e.dataset.src; return e.decode().catch(() => {}); })).then(() => { if (q.length) { first = true; kick(); } })), Promise.resolve());
+        turn.reduce((p, q) => p.then(() => Promise.all(q.map(e => { e.loading = 'eager'; e.src = e.dataset.src; return e.decode().catch(() => {}); })).then(() => { if (q.length) { first = true; kick(); } })), Promise.resolve());
       }, ready: () => first,
       size() {
         D = vw * (portrait ? 1.55 : 1.28); up = portrait ? vh * .075 : 0; const crest = vh * (portrait ? .43 : .455);
@@ -442,9 +449,9 @@
 
   /* ---------- June and July: in a file of its own, fetched when the year gets near it ---------- */
   const tibet = (() => {
-    let it = null, asked = false; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
+    let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
-      size: fit, load() { if (asked) return; asked = true; import('./tibet.js').then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { asked = false; console.warn('tibet', e); }); },
+      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
       draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
     };
   })();
@@ -470,7 +477,7 @@
     }
   };
   // unpack the pictures of a sprite shortly before it comes in, not in the middle of a scroll
-  const warm = it => { (it.pics ??= $$('img', it.e)).forEach(e => { if (e.complete && e.naturalWidth && e.offsetParent) e.decode().catch(() => {}); }); };
+  const warm = it => { (it.pics ??= $$('img', it.e)).forEach(e => { if (real(e) && e.offsetParent) e.decode().catch(() => {}); }); };
 
   /* ---------- pictures: the nearest first, a few at a time; the rest of the year follows once the page has settled ---------- */
   files = (() => {
@@ -479,24 +486,31 @@
       lang: e.closest('.zh') ? 'zh' : e.closest('.en') ? 'en' : '' })));
     // the browser would fetch a whole chapter at once when it opens; without an address it has to wait for its turn here
     Q.forEach(q => { q.e.removeAttribute('src'); q.e.loading = 'eager'; });
+    // until then a tiny blurred copy stands in, so that no page is ever empty on a slow line
+    const blur = (e, src) => { const p = looks && looks[src.replace(/^img\/|\.webp$/g, '')]; if (!p || e.getAttribute('src')) return; e.dataset.lo = 1; e.src = 'data:image/webp;base64,' + p; };
+    let looks = null; const look = n => fetch(FILES.previews).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { looks = j; [...Q, ...fly].forEach(q => blur(q.e, q.src)); $$('img[data-src]').forEach(e => blur(e, e.dataset.src)); kick(); }).catch(() => { if (n < 5) setTimeout(look, 1000 * 2 ** n, n + 1); });
+    if (!still) addEventListener('load', () => { look(0); if (!slow) [FILES.tibet, FILES.avenue].forEach(m => import(m).catch(() => {})); });
     const cost = q => { // how many screens away
       const v = pos(q.s); let a = 0, b = q.s.screens + 1; for (const i of q.it) if (i.when) { if (!i.when.length) return 1e3; const w = i.when.find(w => w[1] > v) || i.when[i.when.length - 1]; a = Math.max(a, w[0]); b = Math.min(b, i.when[i.when.length - 1][1]); }
       return v < a ? a - v : v > b ? (v - b) * 2 + 1 : 0;
     };
     const pump = () => {
       if (!vh) return;
-      for (const q of fly) if (!q.far && cost(q) > 12) { fly.delete(q); q.e.removeAttribute('src'); Q.push(q); } // left behind by a jump: make room for what is on the screen
+      for (const q of fly) if (!q.far && cost(q) > 12) { q.stop(); Q.push(q); } // left behind by a jump: make room for what is on the screen
       while (Q.length && fly.size < 8) {
-        let best = -1, min = 1e9; for (let i = 0; i < Q.length; i++) { if (Q[i].lang && Q[i].lang !== root.dataset.lang) continue; const c = cost(Q[i]); if (c < min) { min = c; best = i; } }
+        const now = performance.now(); let best = -1, min = 1e9; for (let i = 0; i < Q.length; i++) { if (Q[i].wait > now) continue; if (Q[i].lang && Q[i].lang !== root.dataset.lang) continue; const c = cost(Q[i]); if (c < min) { min = c; best = i; } }
         if (best < 0 || (min > 1.3 && [...fly].some(q => cost(q) < .3)) || (min > 5 && (!rest || slow || fly.size > 2))) return; // what is on the screen has the line to itself
         const q = Q.splice(best, 1)[0], { e } = q, near = min < 2.5; fly.add(q); q.far = min > 12;
-        const done = ok => { if (!fly.delete(q)) return; if (ok && near) e.decode().catch(() => {}); pump(); kick(); };
-        e.onload = () => done(true); e.onerror = () => done(false); e.fetchPriority = min < 1.5 ? 'high' : 'low'; e.src = q.src;
+        // fetched beside the page and put in when it is complete: the preview stays until then. What fails or hangs is tried again
+        const im = new Image(), t = setTimeout(() => im.onerror(), 45e3); q.stop = () => { clearTimeout(t); fly.delete(q); im.onload = im.onerror = null; im.removeAttribute('src'); };
+        im.onload = () => { clearTimeout(t); if (!fly.delete(q)) return; delete e.dataset.lo; e.src = q.src; if (near) e.decode().catch(() => {}); e.decode().then(kick, kick); pump(); kick(); };
+        im.onerror = () => { q.stop(); const n = q.n = (q.n || 0) + 1, w = 600 * 2 ** Math.min(n, 6); q.wait = performance.now() + w; Q.push(q); setTimeout(pump, w + 20); pump(); };
+        im.fetchPriority = min < 1.5 ? 'high' : 'low'; im.src = q.src;
       }
     };
-    addEventListener('load', () => setTimeout(() => { rest = true; pump(); if (!still && !slow) ['./avenue.js', './tibet.js'].forEach(m => import(m).catch(() => {})); }, 1500)); return { pump };
+    addEventListener('load', () => setTimeout(() => { rest = true; pump(); }, 1500)); return { pump };
   })();
-  let asked = -9; const frame = t => {
+  let asked = -9; const paint = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const goal = scrollY, gap = goal - y; const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
     mx += (tmx - mx) * .07; my += (tmy - my) * .07;
@@ -532,15 +546,15 @@
     if (Math.abs(y - asked) > vh * .25) { asked = y; files.pump(); }
     // set pieces
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
-    if (by.feb.live) { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; }
+    if (by.feb.live) safe(() => { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; });
     if (y > by.mar.top - 2.5 * vh && y < by.apr.top + vh) march.load();
-    if (by.mar.live) { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); }
+    if (by.mar.live) safe(() => { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); });
     if (y > by.mar.top && y < by.may.top + vh) notes.load();
-    if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
+    if (by.apr.live) safe(() => { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; });
     const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
-    if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
-    const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && tibet.draw(jv, dt, c)) alive = true;
+    if (by.may.live) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
+    if (by.sep.live) safe(() => neet(clamp((prog(by.sep) - .64) / .17)));
+    const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
@@ -548,6 +562,7 @@
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
+  const frame = t => { try { paint(t); } catch (e) { run = false; safe(() => { throw e; }); } }; // the next scroll starts it again
   const kick = () => { if (!run && !still) { run = true; last = performance.now(); requestAnimationFrame(frame); } };
 
   // chapter links land a little way in, once the scene has settled

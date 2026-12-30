@@ -23,7 +23,7 @@ export default ({ stage, clamp, mix, ease, still }) => {
     return {
       size() { D = Math.min(devicePixelRatio || 1, tall ? 2 : 1.5); c.width = vw * D; c.height = (vh + 2 * over) * D; w = tall ? vw * .9 : Math.min(vw * .54, vh * .94); h = w / 1.7182; was = ''; },
       draw(v) {
-        if (!img.complete || !img.naturalWidth) return; const key = [v.toFixed(4), mx.toFixed(3), my.toFixed(3)].join(); if (key === was) return; was = key;
+        if (!img.complete || !img.naturalWidth) return; const key = [v.toFixed(4), mx.toFixed(3), my.toFixed(3), img.dataset.lo].join(); if (key === was) return; was = key;
         const cx = vw / 2, cy = vh * (tall ? .54 : .6), grow = go(v, .15, 1.45), open = go(v, 1.35, 1.8), dive = seg(v, 1.7, 2.8), Z = (tall ? .34 : .47) * grow, px = mx * U * 1.6, py = my * U;
         const at = (side, z) => { const k = 1 / (1 - z); return [cx + side * .1886 * w * k - px * (k - 1) * 2, cy - .1238 * h * k - py * (k - 1) * 2, .063 * w * k]; };
         const [X, Y, R] = at(1, Z), far = Math.hypot(vw, vh + 2 * over) * .56 / (R * .76), s = Math.exp(Math.log(far) * dive * dive * (1.6 - .6 * dive)), t = ease(dive);
@@ -265,7 +265,7 @@ export default ({ stage, clamp, mix, ease, still }) => {
       for (const s of stops) {
         const on = v > s.from && v < s.to; if (s.near && v > s.from - 4) s.near();
         if (s.on !== on) { s.on = on; s.box.style.display = on ? 'block' : 'none'; if (!on && s.bye) s.bye(); }
-        else if (!on && !s.warm && v > s.from - 1.6 && v < s.from) { s.warm = true; $$('img', s.box).forEach(e => { if (e.complete && e.naturalWidth) e.decode().catch(() => {}); else s.warm = false; }); }
+        else if (!on && !s.warm && v > s.from - 1.6 && v < s.from) { s.warm = true; $$('img', s.box).forEach(e => { if (e.complete && e.naturalWidth && !e.dataset.lo) e.decode().catch(() => {}); else s.warm = false; }); }
         if (on) { s.draw(v); if (s.live && s.live(v)) live = true; }
       }
       words(v); return live;

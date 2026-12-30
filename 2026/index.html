@@ -20,8 +20,8 @@ var l=(q==='zh'||q==='en')?q:(s||((navigator.language||'').toLowerCase().indexOf
 var h=document.documentElement;h.dataset.lang=l;h.lang=l==='zh'?'zh-CN':'en';h.classList.add('js');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');})();
 </script>
-<link rel="stylesheet" href="style.css">
-<link rel="preload" as="script" href="app.js" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=604863dd">
+<link rel="preload" as="script" href="app.js?v=56996fa9" fetchpriority="high">
 <link rel="preload" as="image" href="img/y2026.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/sbox.webp" fetchpriority="high">
 <script>/* the letters of the page, the same on every device; Chinese only where it is shown */
@@ -562,6 +562,6 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 
 <div class="proc" id="proc" aria-hidden="true"><span class="lbl">Google</span><div class="lane"><i style="--at:0">9</i><i style="--at:1">10</i><i style="--at:2">11</i><i style="--at:3">12</i><b id="ball"></b></div></div>
 <div class="over" aria-hidden="true"><canvas id="fx"></canvas></div>
-<script src="app.js"></script>
+<script src="app.js?v=56996fa9"></script>
 </body>
 </html>

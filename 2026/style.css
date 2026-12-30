@@ -64,6 +64,7 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 .rail a:hover em,.rail a:focus-visible em{opacity:1;transform:none}
 
 /* scenes */
+.js:not(.still) img[data-lo]{filter:blur(calc(var(--u)*1.1))} /* the tiny copy that stands in until the picture is there */
 .scene{position:relative;height:calc(var(--len,3)*100vh + 100vh)}
 .stage{position:sticky;top:0;height:var(--H)}
 /* With the script running the stage does not stick, it is fixed and the script moves it. iOS moves sticky boxes on one thread and applies our transforms on another, and the whole picture shook. */
