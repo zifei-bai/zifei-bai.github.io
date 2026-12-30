@@ -8,9 +8,11 @@
   --halo:rgba(255,248,240,.75); /* soft glow behind text, light or dark to suit the ink; set in app.js */
   --glow:0 1px 1px var(--halo),0 0 9px var(--halo),0 0 26px var(--halo);
   --gut:clamp(16px,2.4vw,36px);
+  --H:100vh; /* the height of the picture; the script sets it to the tallest the window gets on a phone */
 }
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;background:#f58bb0}
+body{position:relative}
 body{font-family:Nunito,"Yuanti SC","YouYuan","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{overflow-x:clip;position:relative;z-index:1}
 img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
@@ -21,17 +23,26 @@ a{color:inherit}
 /* language */
 html[data-lang=zh] .en,html[data-lang=en] .zh{display:none!important}
 
+/* Everything that stays on the screen is fixed, starts a fifth of a screen above it and ends a fifth below. Safari on phones paints the strips behind the clock and the
+   address bar in a colour it takes once from any fixed box that ends at the edge of the screen, and then keeps it. Boxes this tall are left alone, and the strips show the page behind. */
+.sky,.over,.fix,.bar{position:fixed;left:0;right:0;top:calc(var(--H)*-.2);height:calc(var(--H)*1.4)}
+.over,.fix{pointer-events:none}
+.over{z-index:3}
 /* seamless studio backdrop, colours come from data-bg */
-.sky{position:fixed;inset:0;bottom:auto;height:100vh;height:100lvh;background:radial-gradient(90% 60% at 55% 58%,var(--c1),transparent 75%),linear-gradient(var(--c0) 0%,var(--c1) 66%,var(--c2) 100%)}
-#fx{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;pointer-events:none;z-index:3}
+.sky{background:linear-gradient(var(--c0) 50%,var(--floor,var(--c2)) 50%)}
+.sky::before{content:"";position:absolute;left:0;right:0;top:calc(var(--H)*.2);height:var(--H);background:radial-gradient(90% 60% at 55% 58%,var(--c1),transparent 75%),linear-gradient(var(--c0) 0%,var(--c1) 66%,var(--c2) 100%)}
+/* the page behind the strip at the bottom: the colour at the foot of the picture, moved along by the script */
+.under{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.under i{position:absolute;left:0;top:0;width:100%;height:calc(var(--H)*2);background:var(--floor,transparent);will-change:transform}
+#fx{position:absolute;left:0;top:calc(var(--H)*.2);width:100%;height:var(--H)}
 
 /* top bar */
-.bar{position:fixed;z-index:10;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) var(--gut) 0;pointer-events:none}
+.bar{z-index:10;display:grid;grid-template-columns:auto 1fr auto;align-content:start;gap:10px;align-items:center;padding:calc(var(--H)*.2 + 14px + env(safe-area-inset-top)) var(--gut) 0;pointer-events:none}
 .chip{pointer-events:auto;font:inherit;font-size:15px;line-height:1;white-space:nowrap;color:inherit;background:none;border:0;border-radius:12px;padding:12px 8px;text-decoration:none;text-shadow:var(--glow);cursor:pointer;transition:transform .18s}
 a.chip:hover,button.chip:hover{transform:translateY(-1px);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 a.chip:active,button.chip:active{transform:translateY(1px)}
-.fin .bar::before{content:"";position:absolute;z-index:-1;inset:0 0 -34px;background:linear-gradient(var(--c0) 55%,transparent)} /* the shelf scrolls under the bar on phones: fade it into the sky */
-.inbox{margin-left:auto;cursor:default;font-size:14px}
+.fin .bar::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(var(--H)*.2 + 88px);background:linear-gradient(var(--c0) calc(100% - 40px),transparent)} /* the shelf scrolls under the bar on phones: fade it into the sky */
+.inbox{justify-self:end;cursor:default;font-size:14px}
 .inbox b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin:-6px -5px -6px 5px;border-radius:11px;background:#8b8298;color:#fff;font-weight:900;transition:background .3s}
 .inbox.hit b{background:#e5322b;animation:pop .6s cubic-bezier(.2,2.2,.4,1)}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
@@ -49,9 +60,11 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 
 /* scenes */
 .scene{position:relative;height:calc(var(--len,3)*100vh + 100vh)}
-.stage{position:sticky;top:0;height:100vh;height:100lvh}
+.stage{position:sticky;top:0;height:var(--H)}
 /* With the script running the stage does not stick, it is fixed and the script moves it. iOS moves sticky boxes on one thread and applies our transforms on another, and the whole picture shook. */
-html.js:not(.still) .scene:not(.last) .stage{position:fixed;left:0;width:100%;transform:translate3d(0,300%,0);will-change:transform}
+.fix{transform:translate3d(0,300%,0);will-change:transform}
+.fix .stage{position:absolute;left:0;top:calc(var(--H)*.2);width:100%;pointer-events:auto}
+@media (pointer:coarse){.fix .stage,.sky::before{transition:height .3s,top .3s}} /* the address bar folds away once: grow with it, do not jump */
 .scene.off .stage{visibility:hidden}
 .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%);transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
@@ -104,7 +117,7 @@ html[data-lang=en] .big{line-height:1.12;letter-spacing:-.01em}
 .fl img{scale:-1 1}
 .an::before{content:"";position:absolute;left:2%;right:2%;bottom:-3%;height:15%;background:radial-gradient(closest-side,rgba(38,74,14,.5),rgba(38,74,14,.32) 45%,transparent)}
 .slope .it{left:calc(var(--x)*1%);bottom:calc(var(--y)*1%);width:calc(var(--w)*1%)}
-.pool::before{content:"";position:absolute;inset:-5% -4% -7%;border-radius:50%;background:radial-gradient(closest-side,#eed9bf 80%,rgba(238,217,191,0))}
+.pool::before{content:"";position:absolute;inset:-5% -4% -7%;border-radius:50%;background:radial-gradient(closest-side,#e9cfae 80%,rgba(233,207,174,0))}
 .dry.an::before{background:radial-gradient(closest-side,rgba(96,62,34,.5),rgba(96,62,34,.3) 45%,transparent)}
 .geyser::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-9%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,80,46,.42) 55%,rgba(226,196,160,.55) 78%,rgba(226,196,160,0))}
 .water{position:absolute;left:48.65%;top:13.8%;width:0;height:0}
@@ -152,7 +165,7 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 .canyon{position:absolute;inset:0;pointer-events:none}
 .drift{animation:drift 11s ease-in-out infinite alternate}
 @keyframes drift{0%{transform:translateX(-2.2%)}100%{transform:translateX(2.2%)}}
-.stand,.vista{--vw:max(100vw,177.8vh);--vw:max(100vw,177.8lvh);position:absolute;left:clamp(calc(100vw - var(--vw)),calc(50vw - .473*var(--vw)),0px);width:var(--vw);will-change:transform}
+.stand,.vista{--vw:max(100vw,calc(var(--H)*1.778));position:absolute;left:clamp(calc(100vw - var(--vw)),calc(50vw - .473*var(--vw)),0px);width:var(--vw);will-change:transform}
 .vista{top:33%;max-width:none;transform-origin:47.3% 0} /* its top edge is the skyline: a third of the screen stays sky */
 .stand{top:50%;aspect-ratio:16/9;translate:0 -50%}
 .lookout{position:absolute;inset:0;width:100%;height:100%}
@@ -222,8 +235,8 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .ac.on{scale:1}
 
 /* Google process, Sep to Dec */
-.proc{position:fixed;z-index:8;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 2*var(--gut)));display:flex;align-items:center;gap:14px;padding:11px 22px 11px 18px;text-shadow:var(--glow);transform:translate(-50%,170%);transition:transform .5s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
-.proc.on{transform:translate(-50%,0)}
+.proc{position:fixed;z-index:8;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 2*var(--gut)));display:flex;align-items:center;gap:14px;padding:11px 22px 11px 18px;text-shadow:var(--glow);transform:translate(-50%,170%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s,visibility 0s .5s;pointer-events:none}
+.proc.on{opacity:1;visibility:visible;transition-delay:0s;transform:translate(-50%,0)}
 .proc .lbl{font-weight:900;font-size:15px}
 .lane{position:relative;flex:1;height:26px}
 .lane::before{content:"";position:absolute;left:0;right:0;top:3px;height:5px;border-radius:3px;background:currentColor;opacity:.38}
@@ -267,6 +280,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .belt .wide{display:none}
   .belt .sp{left:0;top:calc(var(--y)*1%);width:calc(var(--w)*var(--u))}
   .it{left:calc(50% + var(--mx)*var(--u));bottom:calc(var(--my)*1%);width:calc(var(--mw)*var(--u))}
+  .half{width:min(calc(var(--mw)*var(--u)),37vh)}
   .copy{left:calc(var(--mx,7)*1%);top:max(calc(var(--my,12)*1%),84px);width:auto;right:7%;max-width:32em}
   .gush{left:52%;top:86%}
   .copy.center{left:50%;right:auto;width:86vw}
@@ -301,7 +315,7 @@ html:not(.js) .av-still,.still .av-still,html:not(.js) .ys-still,.still .ys-stil
 html:not(.js) .stop figcaption,.still .stop figcaption{position:static;translate:none;margin-top:8px;text-align:center}
 html:not(.js) .ground,.still .ground,html:not(.js) .hint,.still .hint,.still #fx,html:not(.js) .proc,.still .proc{display:none}
 .still *{animation:none!important}
-html:not(.js) .bar,.still .bar{position:absolute}
+html:not(.js) .bar,.still .bar{position:absolute;top:0;height:auto;padding-top:14px}
 html:not(.js) .sink::before,.still .sink::before,html:not(.js) .extra,.still .extra,html:not(.js) .sun,.still .sun,html:not(.js) .walker,.still .walker,html:not(.js) .shade,.still .shade,html:not(.js) .hang::before,.still .hang::before,html:not(.js) .glow,.still .glow{display:none!important}
 html:not(.js) :is(.drive,.sink,.belt),.still :is(.drive,.sink,.belt){position:static;transform:none!important;width:auto;background:none;display:contents}
 .still #notes{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 30px;width:min(760px,86vw);margin:0 auto}

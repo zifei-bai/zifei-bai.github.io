@@ -47,7 +47,8 @@
   const scenes = $$('.scene').map(el => {
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
-    return { el, id: el.id, stage: $('.stage', el), last: el.classList.contains('last'), items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
+    const last = el.classList.contains('last'), stage = $('.stage', el), fix = document.createElement('div'); if (!last && !still) { fix.className = 'fix'; stage.before(fix); fix.append(stage); } // the stage is held by a fixed box
+    return { el, id: el.id, fix, last, screens: +el.dataset.len, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -61,11 +62,12 @@
 
   /* ---------- layout ---------- */
   let vw, vh, U, portrait, y = scrollY, mx = 0, my = 0, tmx = 0, tmy = 0;
-  // The height is the one with the browser's bars folded away. It stays the same while they fold, so nothing jumps then.
-  const tall = document.createElement('i'); tall.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none'; document.body.append(tall);
+  // One height for everything, in the styles (--H) and here. On a phone the window grows when the address bar folds away: take the tallest so far, so that it only ever grows once.
+  // (100vh and 100lvh cannot be trusted there: on current iPhones they differ from each other and from the window.)
+  const probe = document.createElement('i'), touch = matchMedia('(pointer:coarse)'); probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.body.append(probe);
   const measure = e => {
-    const w = innerWidth, h = tall.offsetHeight || innerHeight; if (e && e.type === 'resize' && w === vw && h === vh) return;
-    vw = w; vh = h; portrait = vh > vw;
+    const w = innerWidth, h = Math.max(innerHeight, touch.matches ? probe.offsetHeight : 0, touch.matches && w === vw ? vh : 0); if (e && e.type === 'resize' && w === vw && h === vh) return;
+    vw = w; vh = h; portrait = vh > vw; root.style.setProperty('--H', vh + 'px');
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
     scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size();
@@ -360,7 +362,7 @@
     let city = null, asked = false, T = 0, ghost = 0, never = false, dull = false; if (!still) vis(cv, false);
     const noGl = () => { city = null; never = true; };
     // where May's scroll stands, in screens
-    const at = p => p * by.may.len / vh - .38;
+    const at = p => p * by.may.screens - .38;
     return {
       load() {
         if (asked) return; asked = true; legs[0].load();
@@ -383,7 +385,7 @@
 
   /* ---------- Yellowstone: the spring, the geyser and the animals stand side by side; scrolling moves the view along ---------- */
   const ys = (() => {
-    const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), gnds = $$('.gnd', box).map(e => ({ e, wide: e.dataset.n, tall: e.dataset.m })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
+    const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), gnds = $$('.gnd', box).map(e => ({ e, n: +e.dataset.n })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), caps = $$('#may .ysc'), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
     let asked = false, D = 0, on = null, T = 0, gw = 0, g0 = 0; const make = (src, w) => { const e = new Image(); e.alt = ''; e.dataset.src = `img/${src}.webp`; e.style.width = `calc(${w}*var(--u))`; water.append(e); return e; };
     const puffs = [...Array(16)].map((_, i) => ({ e: make('gy_puff' + (i % 3 + 1), 26), i })), jets = [2, 1, 0].map(i => ({ e: make('gy_jet', 1), i })), drops = [...Array(18)].map((_, i) => ({ e: make('gy_drop', 1.6 + 3 * hash(i)), i }));
     puffs.slice(0, 4).forEach(p => water.append(p.e)); // some steam in front of the water
@@ -395,13 +397,14 @@
         [[clamp(vw * 1.3, vh * (portrait ? 1.2 : 1.9), vh * 2.1), 679 / 2800, w => crest - w * .165], [Math.max(vw * 1.02, vh * (portrait ? .92 : 1.5)), 577 / 2800, w => crest - w * .083]].forEach(([w, q, top], i) => {
           const l = lays[i]; l.w = w; l.e.style.cssText += `;width:${(vw + w).toFixed(0)}px;height:${(w * q).toFixed(0)}px;top:${top(w).toFixed(0)}px;background-size:${w.toFixed(1)}px auto`;
         });
-        gw = Math.ceil(Math.max(vw * 1.15, vh * 1.52)); g0 = D * (portrait ? 1.05 : 1.45) + vw / 2 - gw / 2; gnds.forEach(g => { const n = portrait ? g.tall : g.wide; g.n = n === undefined ? 99 : +n; g.e.style.cssText += `;width:${gw + 1}px;height:${(gw * 1100 / 2800).toFixed(0)}px;top:${(crest - gw * .0066).toFixed(0)}px`; }); // the shore lies between the geyser and the animals
+        gw = Math.ceil(Math.max(vw * 1.15, vh * 1.52)); g0 = D * (portrait ? 1.42 : 1.5) + vw / 2 - gw / 2; gnds.forEach(g => { g.e.style.cssText += `;width:${gw + 1}px;height:${(gw * 1100 / 2800).toFixed(0)}px;top:${(crest - gw * .0066).toFixed(0)}px`; }); // the shore lies between the geyser and the animals
       },
       // v: May's scroll in screens
       draw(v, dt, soft) {
         const show = v > 20.7 && v < 28; if (on !== show) { on = show; box.style.visibility = show ? 'visible' : 'hidden'; } if (!show) return false; T += dt;
         box.style.opacity = soft ? (ease(seg(v, 20.7, 21)) * (1 - ease(seg(v, 27.7, 28)))).toFixed(3) : 1; // without clouds it has to fade
-        const X = -.06 + .053 * (v - 20.7) + .86 * ease(seg(v, 22.5, 23.9)) + .8 * ease(seg(v, 25.1, 26.5)) + .35 * seg(v, 26.1, 28.2), e = ease(seg(v, 23.35, 24.45)), boom = ease(seg(v, 23.6, 24.1)) * (1 - ease(seg(v, 24.3, 25))), sx = boom * U * .3 * Math.sin(T * 47), sy = boom * U * .3 * Math.sin(T * 39 + 1);
+        const X = -.06 + .053 * (v - 20.7) + .86 * ease(seg(v, 22.5, 23.9)) + .8 * ease(seg(v, 25.1, 26.5)) + .16 * seg(v, 26.1, 28.2), e = ease(seg(v, 23.35, 24.45)), boom = ease(seg(v, 23.6, 24.1)) * (1 - ease(seg(v, 24.3, 25))), sx = boom * U * .3 * Math.sin(T * 47), sy = boom * U * .3 * Math.sin(T * 39 + 1);
+        caps.forEach((c, i) => { const go = i < 2 ? (i ? .8 * ease(seg(v, 25.1, 26.5)) : .86 * ease(seg(v, 22.5, 23.9))) * D : 0; if (c.go !== go) { c.go = go; c.style.translate = `${-go.toFixed(1)}px 0`; } }); // the words leave with the picture they belong to
         lays.forEach((l, i) => { const x = (X * D * l.k + mx * U * (.3 + i * .5)) % l.w; l.e.style.transform = `translate3d(${(-(x < 0 ? x + l.w : x)).toFixed(1)}px,0,0)`; });
         for (const g of gnds) { const x = g0 + g.n * gw - X * D - mx * U * 1.3, near = x < vw + 40 && x > -gw - 40; if (g.near !== near) { g.near = near; g.e.style.visibility = near ? '' : 'hidden'; } if (near) g.e.style.transform = `translate3d(${(x + sx).toFixed(1)}px,${sy.toFixed(1)}px,0)`; }
         for (const s of sets) { const x = (s.at - X) * s.k * D - mx * U * 1.3 * s.k, near = Math.abs(x) < vw * (s.at === 2 ? 2.2 : 1.45); if (s.near !== near) { s.near = near; s.e.style.visibility = near ? '' : 'hidden'; } if (near) s.e.style.transform = `translate3d(${(x + sx).toFixed(1)}px,${(sy - my * U * .5 * s.k).toFixed(1)}px,0)`; }
@@ -421,10 +424,31 @@
     };
   })();
 
+  const FLOOR = {
+    start: '0:f9aac5 283:f9aac4 330:f97f7c 378:f87d5d 472:f87758 661:f99477 708:f9aac4 991:d6d6df',
+    jan: '32:edf5fd 771:e1e8f2 889:cf747b 927:d4713e 966:d8563e',
+    feb: '4:aa171d 316:c12f23 814:ae1e1f 845:b42d2a 877:b47f65 970:a39082',
+    mar: '1:da7740 281:da7d40 297:e6a56f 312:d97d3d 328:9f776f 343:9d77a7 374:9d80a3 437:765b89 483:765b89 546:8c618a 561:b7998a 592:e4bda4 717:e6bea6 733:a98b8a 764:857090 826:916291 842:8785ac 873:8586ab 951:5a5d87 966:868cad 982:868cad 997:293054',
+    apr: '33:1d2346 344:202645 461:707a9a 539:7a94bf 695:9eb2d4 734:9eb2d4 773:5f5e70 812:5f545f 850:615e70 889:827172 967:cfbca7',
+    may: '1:f7cabc 20:f7cabc 30:cfcdc8 35:b6a19b 40:b69d53 45:ba9d53 50:d9b383 55:d9b393 109:d7b292 114:b1a462 119:ac8757 133:8eab44 163:8fae52 183:559c85 197:4b998e 202:4b9994 207:b5c8d4 212:f3f2f0 237:e6edf1 242:ac9e9e 247:ac9e9e 251:848796 256:7c7f8d 320:7a7d8c 325:b47b8b 330:b4b6bb 335:b4b6c6 340:f2f4f3 345:f2f4f5 355:e4ebf0 360:a2ccd0 364:78b191 369:459a91 374:459a94 379:479a94 404:b3a15c 423:9d956c 443:c2ad94 482:c2ad94 487:adb09f 492:949c71 497:adb0a2 502:f0efef 527:eef2f4 532:babcba 536:9e6161 541:565861 551:6a6e7b 566:6b6e7b 576:575963 595:72747a 649:6c6f7b 654:e9eaeb 674:e2eaf0 679:c3d0c3 684:8c8561 694:84785a 699:576241 733:555e40 738:5c7342 753:d7bb9a 758:dfbc9b 812:e2c09b 836:92c663 880:94ca64 885:f0efef 895:f2f5f6 905:e5ecf1 915:9ed3e1 920:93d0df 969:93cfdf 989:bba9a5 993:e19c81 998:fb9c81',
+    jun: '10:ff9e82 88:ff9e82 104:b98c78 135:b98a6c 151:d9c5b9 166:cbce6d 524:cbce6d 540:c9c16d 665:cbce6d 680:b6b66d 711:cbce6d 898:cbce6d 961:a6dbb4 992:bcdcc0',
+    aug: '17:92e4c5 300:92e4c5 335:9ac9ac 371:9ac9ac 406:92e4c5 795:92e3c5 831:93d2c6 866:a2d1c3 901:a2c588 937:b7ab88 972:b7abe4',
+    sep: '4:c1b2ff 433:c1b2ff 472:8a78a8 491:7166a4 549:211a52 783:211a52 803:302a59 881:221b52 900:4e4073 919:5f4174 939:8e738a 978:c684a3 997:ffa6c8',
+    nov: '24:ffa6c8 302:f5a6c6 330:ba7b8e 358:a97088 385:7d698e 413:686077 497:242158 886:1a1b46 970:3d383e 998:0f1234',
+    dec: '20:0f1234 243:0d102f 265:36212f 332:1b2538 354:3b2030 376:3b2030 399:0c0e2b 532:0a0c28 554:211e29 599:f8c53d 866:ffca3f 910:ffbf5a 933:dea96d 955:e7a989 999:ffb596',
+    end: '104:eeac92 210:f4ab8d'
+  };
+
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
   // Phone browsers paint the strip behind the clock in the page's own colour: keep it the colour at the top of the picture
-  const theme = $('meta[name=theme-color]'); let tint = '';
+  const theme = $('meta[name=theme-color]'), under = $('#under'); let tint = '', base = '';
+  // ... and the strip under the picture the colour at its foot. FLOOR: for each chapter "place:colour", place 0-1000 over the whole length of its section, measured from pictures of the page
+  const floors = Object.fromEntries(Object.entries(FLOOR).map(([k, l]) => [k, l.split(' ').map(q => { const [a, b] = q.split(':'), n = parseInt(b, 16); return [a / 1000, n >> 16, n >> 8 & 255, n & 255]; })]));
+  const floor = () => {
+    const a = scenes.findLastIndex(s => y >= s.top), s = scenes[Math.max(0, a)], l = floors[s.id]; if (!l) return; const f = clamp((y - s.top) / s.el.offsetHeight); let i = 0; while (i < l.length - 2 && l[i + 1][0] <= f) i++;
+    const A = l[i], B = l[i + 1] || A, k = B[0] > A[0] ? clamp((f - A[0]) / (B[0] - A[0])) : 0, q = `rgb(${[1, 2, 3].map(j => Math.round(mix(A[j], B[j], k)))})`; if (q !== base) { base = q; root.style.setProperty('--floor', q); }
+  };
   const edge = q => { const k = '#' + q.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); if (k !== tint) { tint = k; root.style.backgroundColor = k; theme.content = k; } };
   let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0, ahead = false;
   const prog = s => clamp((y - s.top) / s.len);
@@ -438,7 +462,7 @@
       if (s.live !== live) { s.live = live; s.el.classList.toggle('off', !live); }
       if (y >= s.top - vh * .5) cur = s;
       // a stage is still while its chapter runs, and is pushed up by the next one
-      const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.stage.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; }
+      const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.fix.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; }
       if (!live) continue;
       const p = prog(s), shift = e > 0 ? e : x > 0 ? -x : 0; s.p = p;
       for (const it of s.items) {
@@ -452,7 +476,7 @@
     const i = scenes.indexOf(cur), a = scenes.findLastIndex(s => y >= s.top), A = scenes[Math.max(0, a)], B = scenes[a + 1];
     let c = bgAt(A.bg, prog(A)); const over = B ? clamp((y - (B.top - vh)) / vh) : 0;
     if (over > 0) { const d = bgAt(B.bg, 0), k = ease(over); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], j === 3 ? snap(k) : k))); }
-    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3])); edge(c[0]);
+    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3])); edge(c[0]); floor(); under.style.transform = `translate3d(0,${(scrollY + vh * .5).toFixed(0)}px,0)`;
     // particles
     // each kind fades in as its chapter arrives and is gone half a screen after its part ends, however fast the scroll
     for (const s of scenes) if (s.live) s.fx.forEach((k, j) => {
@@ -469,7 +493,7 @@
     if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
     if (y > by.apr.top + vh) trip.load(); if (y > by.may.top) ys.load();
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.len / vh - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.screens - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
