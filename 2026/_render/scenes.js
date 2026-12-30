@@ -255,6 +255,9 @@ const GND=(sn)=>({...LAND,w:2800,h:1100,H:5.5,tgt:[0,-.42,0],el:20,def:{PP:'14.'
    float pool=smoothstep(.70,.80,sin(x*2.+p.z*1.0+4.)*sin(p.z*.9+x*3.))*smoothstep(.30,.36,f)*smoothstep(.80,.74,f); m.c=mix(m.c,vec3(.50,.47,.40),pool*.7); m.r=mix(m.r,.34,pool); m.c=mix(m.c,vec3(.74,.62,.36),.5*smoothstep(.80,.45,SN(p.xz))); }`});
 S.ys_ground=GND('0.'); S.ys_crust=GND('1.');
 S.ys_shore=GND('1.-smoothstep(-1.1,1.1,q.x+.9*sin(q.y*.8+.6)+.5*sin(q.y*1.9+2.)+.22*sin(q.y*4.3)+.12*sin(q.x*5.))');
+// the other bank (grass on the left, crust on the right), and for tall screens a tile with both banks
+S.ys_shore2=GND('smoothstep(-1.1,1.1,q.x+.8*sin(q.y*.9+2.1)+.45*sin(q.y*2.1+.4)+.22*sin(q.y*4.6+1.)+.12*sin(q.x*5.))');
+S.ys_isle=GND('smoothstep(-1.1,1.1,q.x+2.95+.7*(.8*sin(q.y*.9+2.1)+.45*sin(q.y*2.1+.4)+.22*sin(q.y*4.6+1.)+.12*sin(q.x*5.)))*(1.-smoothstep(-1.1,1.1,q.x-2.95+.7*(.9*sin(q.y*.8+.6)+.5*sin(q.y*1.9+2.)+.22*sin(q.y*4.3)+.12*sin(q.x*5.))))');
 // the hillside of the animals: thick wood on top, a creek, sage, boulders, fallen trees
 S.ys_slope={...LAND,w:3000,h:1500,H:4.9,tgt:[0,1.34,0],el:14,bound:9,def:{PP:'60.',CW:'.46',CB:'.34'},mats:{leaf:{c:'#4b8536',r:.62},wood:{c:'#8a5a37',r:.8},turf:{c:'#84bd4f',r:.9},blade:{c:'#5fa23c',r:.7},petal:{c:'#ffffff',r:.6},core:{c:'#ffc62e',r:.6},stone:{c:'#b3ada6',r:.8},sage:{c:'#7f9f78',r:.8},log:{c:'#a98660',r:.8},creek:{c:'#4aa7dc',r:.10}},
  code:PINE+`float CX(float z){ return 1.75+.62*sin(z*1.05+.4)+.24*sin(z*2.3+1.)-.30*(z+.5); }

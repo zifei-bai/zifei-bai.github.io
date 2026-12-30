@@ -47,7 +47,7 @@
   const scenes = $$('.scene').map(el => {
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
-    return { el, id: el.id, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
+    return { el, id: el.id, stage: $('.stage', el), last: el.classList.contains('last'), items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -61,8 +61,11 @@
 
   /* ---------- layout ---------- */
   let vw, vh, U, portrait, y = scrollY, mx = 0, my = 0, tmx = 0, tmy = 0;
-  const measure = () => {
-    vw = innerWidth; vh = innerHeight; portrait = vh > vw;
+  // The height is the one with the browser's bars folded away. It stays the same while they fold, so nothing jumps then.
+  const tall = document.createElement('i'); tall.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none'; document.body.append(tall);
+  const measure = e => {
+    const w = innerWidth, h = tall.offsetHeight || innerHeight; if (e && e.type === 'resize' && w === vw && h === vh) return;
+    vw = w; vh = h; portrait = vh > vw;
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
     scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size();
@@ -380,7 +383,7 @@
 
   /* ---------- Yellowstone: the spring, the geyser and the animals stand side by side; scrolling moves the view along ---------- */
   const ys = (() => {
-    const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), gnds = $$('.gnd', box).map(e => ({ e, n: +e.dataset.n })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
+    const box = $('#ys'), lays = $$('.lay', box).map(e => ({ e, k: +e.dataset.k, w: 0 })), gnds = $$('.gnd', box).map(e => ({ e, wide: e.dataset.n, tall: e.dataset.m })), sets = $$('.set', box).map(e => ({ e, at: +e.dataset.at, k: +e.dataset.k })), me = $$('.me', box), water = $('.water', box), seg = (v, a, b) => clamp((v - a) / (b - a)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
     let asked = false, D = 0, on = null, T = 0, gw = 0, g0 = 0; const make = (src, w) => { const e = new Image(); e.alt = ''; e.dataset.src = `img/${src}.webp`; e.style.width = `calc(${w}*var(--u))`; water.append(e); return e; };
     const puffs = [...Array(16)].map((_, i) => ({ e: make('gy_puff' + (i % 3 + 1), 26), i })), jets = [2, 1, 0].map(i => ({ e: make('gy_jet', 1), i })), drops = [...Array(18)].map((_, i) => ({ e: make('gy_drop', 1.6 + 3 * hash(i)), i }));
     puffs.slice(0, 4).forEach(p => water.append(p.e)); // some steam in front of the water
@@ -392,7 +395,7 @@
         [[clamp(vw * 1.3, vh * (portrait ? 1.2 : 1.9), vh * 2.1), 679 / 2800, w => crest - w * .165], [Math.max(vw * 1.02, vh * (portrait ? .92 : 1.5)), 577 / 2800, w => crest - w * .083]].forEach(([w, q, top], i) => {
           const l = lays[i]; l.w = w; l.e.style.cssText += `;width:${(vw + w).toFixed(0)}px;height:${(w * q).toFixed(0)}px;top:${top(w).toFixed(0)}px;background-size:${w.toFixed(1)}px auto`;
         });
-        gw = Math.ceil(Math.max(vw * 1.15, vh * 1.52)); g0 = D * (portrait ? 1.42 : 1.5) + vw / 2 - gw / 2; gnds.forEach(g => { g.e.style.cssText += `;width:${gw + 1}px;height:${(gw * 1100 / 2800).toFixed(0)}px;top:${(crest - gw * .0066).toFixed(0)}px`; }); // the shore lies between the geyser and the animals
+        gw = Math.ceil(Math.max(vw * 1.15, vh * 1.52)); g0 = D * (portrait ? 1.05 : 1.45) + vw / 2 - gw / 2; gnds.forEach(g => { const n = portrait ? g.tall : g.wide; g.n = n === undefined ? 99 : +n; g.e.style.cssText += `;width:${gw + 1}px;height:${(gw * 1100 / 2800).toFixed(0)}px;top:${(crest - gw * .0066).toFixed(0)}px`; }); // the shore lies between the geyser and the animals
       },
       // v: May's scroll in screens
       draw(v, dt, soft) {
@@ -404,7 +407,7 @@
         for (const s of sets) { const x = (s.at - X) * s.k * D - mx * U * 1.3 * s.k, near = Math.abs(x) < vw * (s.at === 2 ? 2.2 : 1.45); if (s.near !== near) { s.near = near; s.e.style.visibility = near ? '' : 'hidden'; } if (near) s.e.style.transform = `translate3d(${(x + sx).toFixed(1)}px,${(sy - my * U * .5 * s.k).toFixed(1)}px,0)`; }
         me[0].style.transform = `translate3d(0,${((1 - ease(seg(v, 21, 21.75))) * 112).toFixed(2)}%,0)`; me[1].style.transform = `translate3d(0,${(-Math.sin(Math.PI * seg(v, 23.95, 24.3)) * 7).toFixed(2)}%,0)`; // a start when it goes off
         if (Math.abs(1 - X) > 1.1) return true;
-        const jh = portrait ? vh * .69 - U * 38 : vh * .865 - U * 27, jw = jh * .66, foot = U * 2.2; // the water: three jets that push one after another, steam, drops
+        const jh = portrait ? vh * .69 - U * 38 : vh * 1.02 + U * 14, jw = jh * (portrait ? .66 : .49), foot = U * 2.2; // the water: three jets that push one after another, steam, drops
         for (const { e: o, i } of jets) { const beat = Math.sin(T * (5.1 + i * .9) + i * 2.1) * .035 + Math.sin(T * (8.3 + i) + i) * .02, h = jh * [1, .78, .62][i] * e * (1 + beat * (i ? 2.4 : 1)), w = jw * [1, 1.18, 1.3][i] * (.45 + .55 * e) * (1 - beat); o.style.width = jw.toFixed(1) + 'px'; o.style.opacity = e > .01 ? 1 : 0; o.style.transform = `translate(-50%,-100%) translate3d(0,${foot.toFixed(1)}px,0) scale(${(w / jw * (i === 1 ? -1 : 1)).toFixed(3)},${(h / (jw * 1700 / 834)).toFixed(3)})`; o.style.transformOrigin = '50% 100%'; }
         for (const { e: o, i } of puffs) {
           const calm = i % 5 === 0, life = 2.6 + 1.6 * hash(i + 3), q = T / life + hash(i), n = Math.floor(q), t = q - n, a = hash(i * 7 + n * 3.1), b = hash(i * 5 + n * 1.7 + 9), front = i < 4 && !calm;
@@ -420,6 +423,9 @@
 
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
+  // Phone browsers paint the strip behind the clock in the page's own colour: keep it the colour at the top of the picture
+  const theme = $('meta[name=theme-color]'); let tint = '';
+  const edge = q => { const k = '#' + q.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); if (k !== tint) { tint = k; root.style.backgroundColor = k; theme.content = k; } };
   let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0, ahead = false;
   const prog = s => clamp((y - s.top) / s.len);
   const frame = t => {
@@ -431,6 +437,8 @@
       const e = (s.top - y) / vh, x = (y - s.top - s.len) / vh, live = e < 1.15 && x < 1.15;
       if (s.live !== live) { s.live = live; s.el.classList.toggle('off', !live); }
       if (y >= s.top - vh * .5) cur = s;
+      // a stage is still while its chapter runs, and is pushed up by the next one
+      const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.stage.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; }
       if (!live) continue;
       const p = prog(s), shift = e > 0 ? e : x > 0 ? -x : 0; s.p = p;
       for (const it of s.items) {
@@ -444,7 +452,7 @@
     const i = scenes.indexOf(cur), a = scenes.findLastIndex(s => y >= s.top), A = scenes[Math.max(0, a)], B = scenes[a + 1];
     let c = bgAt(A.bg, prog(A)); const over = B ? clamp((y - (B.top - vh)) / vh) : 0;
     if (over > 0) { const d = bgAt(B.bg, 0), k = ease(over); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], j === 3 ? snap(k) : k))); }
-    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3]));
+    ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j].map(Math.round)})`)); root.style.setProperty('--halo', halo(c[3])); edge(c[0]);
     // particles
     // each kind fades in as its chapter arrives and is gone half a screen after its part ends, however fast the scroll
     for (const s of scenes) if (s.live) s.fx.forEach((k, j) => {
