@@ -48,7 +48,7 @@
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
     const last = el.classList.contains('last'), stage = $('.stage', el), fix = document.createElement('div'); if (!last && !still) { fix.className = 'fix'; stage.before(fix); fix.append(stage); } // the stage is held by a fixed box
-    return { el, id: el.id, fix, last, screens: +el.dataset.len, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
+    return { el, id: el.id, fix, last, screens: +el.dataset.len, span: +(el.dataset.span || el.dataset.len), warp: el.dataset.warp ? el.dataset.warp.split(',').map(k => k.split(':').map(Number)) : null, items, bg: parseBg(el.dataset.bg), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -63,13 +63,15 @@
   /* ---------- layout ---------- */
   let vw, vh, U, portrait, over = 0, pageH = 1e9, y = scrollY, mx = 0, my = 0, tmx = 0, tmy = 0;
   // One height for everything, in the styles (--H) and here. On a phone the window grows when the address bar folds away: take the tallest so far, so that it only ever grows once.
-  // (100vh and 100lvh cannot be trusted there: on current iPhones they differ from each other and from the window.)
+  // 100vh cannot be trusted there: on a real iPhone it can be the height of the whole screen, 120 more than what can be seen, and everything at the foot of a picture ended up behind the address bar.
+  // So the window is measured with a fixed box. 100vh only counts where it is a little more than that: then it is the window with the address bar folded away.
   const probe = document.createElement('i'), touch = matchMedia('(pointer:coarse)'); probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.body.append(probe);
+  const pane = document.createElement('i'); pane.style.cssText = 'position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none'; document.body.append(pane);
   const measure = e => {
-    const w = innerWidth, h = Math.max(innerHeight, touch.matches ? probe.offsetHeight : 0, touch.matches && w === vw ? vh : 0); if (e && e.type === 'resize' && w === vw && h === vh) return;
+    const w = innerWidth, win = touch.matches ? pane.offsetHeight || innerHeight : innerHeight, tall = probe.offsetHeight, h = Math.max(win, touch.matches && tall - win <= 64 ? tall : 0, touch.matches && w === vw ? vh : 0); if (e && e.type === 'resize' && w === vw && h === vh) return;
     vw = w; vh = h; portrait = vh > vw; root.style.setProperty('--H', vh + 'px');
     // the strips behind the clock and the address bar show whatever fixed content runs on past the window: pictures and canvases are this much taller, above and below
-    over = portrait && touch.matches ? 64 : 0; root.style.setProperty('--over', over + 'px');
+    over = portrait && touch.matches ? clamp(Math.max(screen.height, screen.width) - vh - 56, 64, 112) : 0; root.style.setProperty('--over', over + 'px');
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
     scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); pageH = root.scrollHeight;
@@ -369,7 +371,7 @@
     let city = null, asked = false, T = 0, ghost = 0, never = false, dull = false; if (!still) vis(cv, false);
     const noGl = () => { city = null; never = true; };
     // where May's scroll stands, in screens
-    const at = p => p * by.may.screens - .38;
+    const at = p => p * by.may.span - .38;
     return {
       load() {
         if (asked) return; asked = true; legs[0].load();
@@ -418,7 +420,7 @@
         for (const s of sets) { const x = (s.at - X) * s.k * D - mx * U * 1.3 * s.k, near = Math.abs(x) < vw * (s.at === 2 ? 2.2 : 1.45); if (s.near !== near) { s.near = near; s.e.style.visibility = near ? '' : 'hidden'; } if (near) s.e.style.transform = `translate3d(${(x + sx).toFixed(1)}px,${(sy - my * U * .5 * s.k).toFixed(1)}px,0)`; }
         me[0].style.transform = `translate3d(0,${((1 - ease(seg(v, 21, 21.75))) * 112).toFixed(2)}%,0)`; me[1].style.transform = `translate3d(0,${(-Math.sin(Math.PI * seg(v, 23.95, 24.3)) * 7).toFixed(2)}%,0)`; // a start when it goes off
         if (Math.abs(1 - X) > 1.1) return true;
-        const jh = portrait ? vh * .69 - U * 38 : vh * 1.02 + U * 14, jw = jh * (portrait ? .66 : .49), foot = U * 2.2; // the water: three jets that push one after another, steam, drops
+        const jh = portrait ? vh * .66 - U * 38 : vh * 1.02 + U * 14, jw = jh * (portrait ? .66 : .49), foot = U * 2.2; // the water: three jets that push one after another, steam, drops
         for (const { e: o, i } of jets) { const beat = Math.sin(T * (5.1 + i * .9) + i * 2.1) * .035 + Math.sin(T * (8.3 + i) + i) * .02, h = jh * [1, .78, .62][i] * e * (1 + beat * (i ? 2.4 : 1)), w = jw * [1, 1.18, 1.3][i] * (.45 + .55 * e) * (1 - beat); o.style.width = jw.toFixed(1) + 'px'; o.style.opacity = e > .01 ? 1 : 0; o.style.transform = `translate(-50%,-100%) translate3d(0,${foot.toFixed(1)}px,0) scale(${(w / jw * (i === 1 ? -1 : 1)).toFixed(3)},${(h / (jw * 1700 / 834)).toFixed(3)})`; o.style.transformOrigin = '50% 100%'; }
         for (const { e: o, i } of puffs) {
           const calm = i % 5 === 0, life = 2.6 + 1.6 * hash(i + 3), q = T / life + hash(i), n = Math.floor(q), t = q - n, a = hash(i * 7 + n * 3.1), b = hash(i * 5 + n * 1.7 + 9), front = i < 4 && !calm;
@@ -439,7 +441,8 @@
   // the page behind everything: phone browsers show it behind the clock where no picture runs on, when the page is pulled past its top, and behind the address bar once it has ended
   const edge = (top, mid, foot) => { const k = hex(top), h = innerHeight, b = y > pageH - h - 60 ? hex(mid.map((v, i) => mix(v, foot[i], clamp((h / vh - .66) / .34)))) : k; if (k + b !== tint) { tint = k + b; root.style.backgroundColor = b; theme.content = k; } };
   let run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0, ahead = false;
-  const prog = s => clamp((y - s.top) / s.len);
+  // data-warp="screens:time, ..." gives some parts of a chapter more scrolling than others; the timelines themselves keep their times
+  const prog = s => { const q = clamp((y - s.top) / s.len), w = s.warp; if (!w) return q; const k = q * s.screens; let i = 1; while (i < w.length - 1 && k > w[i][0]) i++; const [a, b] = [w[i - 1], w[i]]; return clamp(mix(a[1], b[1], (k - a[0]) / (b[0] - a[0]))); };
   const frame = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const goal = scrollY, gap = goal - y; const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
@@ -481,7 +484,7 @@
     if (y > by.apr.top && !ahead) { ahead = true; $$('.campus img, .bigm img, .balloons img').forEach(e => e.decode().catch(() => {})); }
     if (by.apr.live) { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; }
     if (y > by.apr.top + vh) trip.load(); if (y > by.may.top) ys.load();
-    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.screens - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
+    if (by.may.live) { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; }
     if (by.sep.live) neet(clamp((prog(by.sep) - .64) / .17));
     if (by.jun.live) root.style.setProperty('--roll', (-prog(by.jun) * U * 1500).toFixed(1) + 'px');
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);

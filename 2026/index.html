@@ -10,7 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zifei-bai.github.io/2026/">
 <meta property="og:image" content="https://zifei-bai.github.io/2026/img/secret.webp">
-<meta name="theme-color" content="#f58bb0">
+<meta name="theme-color" content="#2f9df2">
+<meta name="color-scheme" content="only light">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <script>
 /* Pick the language before first paint: ?lang= wins, then the last choice, then the browser. */
@@ -20,6 +21,10 @@ var h=document.documentElement;h.dataset.lang=l;h.lang=l==='zh'?'zh-CN':'en';h.c
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still');})();
 </script>
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="script" href="app.js" fetchpriority="high">
+<link rel="preload" as="image" href="img/y2026.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/xbox.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/ribbon.webp" fetchpriority="high">
 </head>
 <body>
 <!--
@@ -43,19 +48,57 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 
 <main>
 
-<!-- ============ OPENING ============ -->
-<section class="scene" id="start" data-len="2.3" data-name-zh="开始" data-name-en="Start" data-bg="0:#f58bb0,#ffd6e2,#f9a8c3,#4d1029">
+<!-- ============ OPENING ============ the whole year around the balloon; the box opens on the first scroll and everything flies apart -->
+<section class="scene" id="start" data-len="2.6" data-name-zh="开始" data-name-en="Start" data-bg="0:#2f9df2,#c9ecff,#eaf6ff,#4d1029; .7:#2f9df2,#c9ecff,#eaf6ff,#4d1029; 1:#7fb2e8,#dcebfb,#eef5fd,#16325a">
   <div class="stage">
     <h1 class="sr">2026</h1>
-    <div class="sp mid" style="--x:22;--y:40;--w:42;--mx:27;--my:31;--mw:42" data-d=".25" data-t="0:x=0,y=0,r=-6; 1:x=-60,y=-22,r=-40"><img class="bob b1" src="img/d2.webp" alt="" fetchpriority="high"></div>
-    <div class="sp mid" style="--x:41;--y:36;--w:42;--mx:73;--my:31;--mw:42" data-d=".4" data-t="0:x=0,y=0,r=5; 1:x=-24,y=-58,r=30"><img class="bob b2" src="img/d0.webp" alt="" fetchpriority="high"></div>
-    <div class="sp mid" style="--x:59;--y:40;--w:42;--mx:27;--my:53;--mw:42" data-d=".3" data-t="0:x=0,y=0,r=-4; 1:x=26,y=-60,r=-26"><img class="bob b3" src="img/d2.webp" alt=""></div>
-    <div class="sp mid" style="--x:78;--y:36;--w:42;--mx:73;--my:53;--mw:42" data-d=".2" data-t="0:x=0,y=0,r=7; 1:x=64,y=-20,r=44"><img class="bob b1" src="img/d6.webp" alt=""></div>
-    <div class="sp" style="--x:50;--y:97;--w:40;--mx:50;--my:93;--mw:50;z-index:4" data-d=".1" data-t="0:s=1; .35:s=1.05; 1:s=9,y=250,o=1"><img class="shake" src="img/box.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:74;--cw:30;--mx:7;--my:12;z-index:5" data-t="0:o=1; .25:o=0,y=-8">
-      <p class="big"><span class="zh">把这一年，<br>拆成十二个盲盒。</span><span class="en">A year, opened one blind box at a time.</span></p>
-    </div>
-    <p class="hint" data-t="0:o=1; .15:o=0"><span class="zh">往下滚，开始拆</span><span class="en">Scroll to open</span></p>
+    <div class="rays" aria-hidden="true"></div>
+    <div class="sp c" style="--x:82;--y:25;--w:25;--mx:85;--my:17.5;--mw:13;z-index:3" data-d="0.5" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=14,y=-12,r=4; .82:o=1; 1:x=55,y=-46,r=15,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=10,y=-14,r=5; .82:o=1; 1:x=38,y=-52,r=17,o=0"><img src="img/c_jet.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:14;--y:31;--w:27;--mx:15;--my:20;--mw:14.5;z-index:3" data-d="0.6" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-13,y=-10,r=-5; .82:o=1; 1:x=-50,y=-40,r=-17,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-10,y=-13,r=-5; .82:o=1; 1:x=-40,y=-50,r=-17,o=0"><img src="img/c_heli.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:31;--y:12;--w:8;z-index:2" data-d="0.2" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-15,y=-15,r=-3; .82:o=1; 1:x=-59,y=-57,r=-9,o=0"><img src="img/c_lantern_a.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:70;--y:13;--w:7;z-index:2" data-d="0.2" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=15,y=-15,r=3; .82:o=1; 1:x=56,y=-56,r=10,o=0"><img src="img/c_crackers.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:3.5;--y:58;--w:9.5;--mx:4;--my:47;--mw:5.6;z-index:2" data-d="0.3" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-4,y=-4,r=-7; .82:o=1; 1:x=-15,y=-16,r=-22,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-4,y=-7,r=-7; .82:o=1; 1:x=-14,y=-26,r=-22,o=0"><img src="img/c_balloons_l.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:93;--y:51;--w:9.5;--mx:96;--my:45;--mw:5.6;z-index:2" data-d="0.3" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=5,y=-6,r=6; .82:o=1; 1:x=21,y=-22,r=21,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=4,y=-7,r=7; .82:o=1; 1:x=14,y=-28,r=22,o=0"><img src="img/c_balloons_r.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:18;--y:67;--w:42;--mx:16;--my:60;--mw:23;z-index:1" data-d="0.15" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-19,y=4,r=-4; .82:o=1; 1:x=-72,y=14,r=-15,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-15,y=2,r=-5; .82:o=1; 1:x=-56,y=8,r=-16,o=0"><img src="img/c_peak.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:94;--y:69;--w:24;--mx:91;--my:57;--mw:13;z-index:1" data-d="0.15" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=9,y=4,r=6; .82:o=1; 1:x=34,y=16,r=21,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=8,y=-4,r=6; .82:o=1; 1:x=31,y=-17,r=20,o=0"><img src="img/c_nyc_night.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:83;--y:64;--w:19;--mx:75;--my:57;--mw:11.5;z-index:1" data-d="0.15" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=12,y=3,r=5; .82:o=1; 1:x=47,y=11,r=16,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=12,y=-4,r=4; .82:o=1; 1:x=46,y=-17,r=12,o=0"><img src="img/c_towers.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:3;--y:72;--w:21;z-index:1" data-d="0.2" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-7,y=5,r=-7; .82:o=1; 1:x=-26,y=19,r=-23,o=0"><img src="img/c_rk_arch.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:71;--y:68;--w:37;--mx:77;--my:68;--mw:22;z-index:1" data-d="0.2" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=22,y=4,r=3; .82:o=1; 1:x=85,y=15,r=10,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=16,y=4,r=4; .82:o=1; 1:x=61,y=15,r=13,o=0"><img src="img/c_bridge.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:30.5;--y:69;--w:14;--mx:33;--my:61;--mw:8.5;z-index:1" data-d="0.2" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-17,y=4,r=-3; .82:o=1; 1:x=-64,y=16,r=-9,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-13,y=2,r=-2; .82:o=1; 1:x=-49,y=9,r=-8,o=0"><img src="img/c_stupa.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:90;--y:79;--w:15;--mx:95;--my:72;--mw:10;z-index:2" data-d="0.25" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=8,y=6,r=6; .82:o=1; 1:x=31,y=25,r=19,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=6,y=5,r=7; .82:o=1; 1:x=22,y=19,r=22,o=0"><img src="img/c_xmas.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:37;--y:70;--w:12;z-index:1" data-d="0.25" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-19,y=4,r=-2; .82:o=1; 1:x=-73,y=17,r=-6,o=0"><img src="img/c_block_m.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:9;--y:84;--w:21;--mx:11.5;--my:77;--mw:14.5;z-index:2" data-d="0.35" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-9,y=8,r=-6; .82:o=1; 1:x=-36,y=29,r=-20,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-10,y=6,r=-5; .82:o=1; 1:x=-37,y=23,r=-18,o=0"><img src="img/c_fig_wait.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:22.5;--y:82;--w:18;--mx:33;--my:70;--mw:11.5;z-index:2" data-d="0.35" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-14,y=7,r=-4; .82:o=1; 1:x=-55,y=28,r=-13,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-14,y=4,r=-2; .82:o=1; 1:x=-54,y=17,r=-8,o=0"><img src="img/c_fig_yak.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:34.5;--y:81;--w:13;z-index:2" data-d="0.35" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-18,y=7,r=-2; .82:o=1; 1:x=-70,y=27,r=-7,o=0"><img src="img/c_an_bison.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:15.5;--y:93;--w:11.5;z-index:3" data-d="0.4" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-10,y=10,r=-5; .82:o=1; 1:x=-37,y=38,r=-17,o=0"><img src="img/c_fig_alt.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:74.5;--y:80;--w:18.5;z-index:2" data-d="0.35" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=16,y=7,r=4; .82:o=1; 1:x=60,y=26,r=12,o=0"><img src="img/c_fig_teach.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:64.5;--y:80;--w:9;--mx:68;--my:74;--mw:6.8;z-index:2" data-d="0.35" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=17,y=7,r=2; .82:o=1; 1:x=67,y=26,r=7,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=12,y=5,r=3; .82:o=1; 1:x=45,y=20,r=9,o=0"><img src="img/c_fig_changsha.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:83;--y:82.5;--w:12.5;z-index:3" data-d="0.4" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=10,y=7,r=5; .82:o=1; 1:x=40,y=28,r=16,o=0"><img src="img/c_fig_gym.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:95.5;--y:84;--w:14.5;--mx:89.5;--my:83;--mw:12.5;z-index:3" data-d="0.4" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=6,y=8,r=7; .82:o=1; 1:x=22,y=29,r=22,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=8,y=7,r=6; .82:o=1; 1:x=32,y=28,r=19,o=0"><img src="img/c_fig_canyon.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:5;--y:107;--w:23;--mx:6;--my:107;--mw:14;z-index:5" data-d="0.55" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-8,y=13,r=-7; .82:o=1; 1:x=-31,y=50,r=-22,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-8,y=13,r=-6; .82:o=1; 1:x=-30,y=50,r=-21,o=0"><img src="img/c_ys_selfie.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:20.5;--y:101;--w:26;z-index:6" data-d="0.65" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-16,y=12,r=-4; .82:o=1; 1:x=-60,y=45,r=-14,o=0"><img src="img/c_car_side.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:34;--y:99;--w:20.5;--mx:15;--my:91;--mw:15.5;z-index:5" data-d="0.55" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=-20,y=11,r=-2; .82:o=1; 1:x=-76,y=43,r=-8,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=-11,y=9,r=-5; .82:o=1; 1:x=-42,y=36,r=-17,o=0"><img src="img/c_horse.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:65.5;--y:99;--w:13;--mx:80;--my:95;--mw:9.2;z-index:5" data-d="0.55" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=18,y=11,r=2; .82:o=1; 1:x=70,y=43,r=7,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=9,y=10,r=4; .82:o=1; 1:x=36,y=39,r=14,o=0"><img src="img/c_fig_grad.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:75.5;--y:101;--w:20;z-index:5" data-d="0.55" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=16,y=12,r=4; .82:o=1; 1:x=60,y=45,r=12,o=0"><img src="img/c_fig_laptop.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:88;--y:100;--w:12;--mx:93.5;--my:99;--mw:8.4;z-index:5" data-d="0.6" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=8,y=11,r=5; .82:o=1; 1:x=32,y=44,r=18,o=0" data-t-m="0:x=0; .14:x=0,y=0,r=0; .5:x=5,y=11,r=6; .82:o=1; 1:x=21,y=43,r=21,o=0"><img src="img/c_fig_bday.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c flat" style="--x:97;--y:102;--w:15.5;z-index:5" data-d="0.6" data-t="0:x=0; .14:x=0,y=0,r=0; .5:x=5,y=12,r=7; .82:o=1; 1:x=20,y=46,r=23,o=0"><img src="img/c_fig_ny.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c" style="--x:1;--y:110;--w:18;--mx:27;--my:106;--mw:9;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=-46,y=16,o=0"><img src="img/cloud_c.webp" alt=""></div>
+    <div class="sp c" style="--x:13;--y:111;--w:25;--mx:8;--my:109;--mw:17;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=-46,y=16,o=0"><img src="img/cloud_a.webp" alt=""></div>
+    <div class="sp c" style="--x:28;--y:108;--w:26;--mx:38;--my:107;--mw:15;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=-46,y=16,o=0"><img src="img/cloud_b.webp" alt=""></div>
+    <div class="sp c" style="--x:42;--y:110;--w:15;--mx:64;--my:107;--mw:10;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=-46,y=16,o=0"><img src="img/cloud_c.webp" alt=""></div>
+    <div class="sp c" style="--x:58.5;--y:110;--w:15;--mx:98;--my:107;--mw:11;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=46,y=16,o=0"><img src="img/cloud_c.webp" alt=""></div>
+    <div class="sp c" style="--x:71;--y:108;--w:27;--mx:78;--my:107;--mw:18;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=46,y=16,o=0"><img src="img/cloud_b.webp" alt=""></div>
+    <div class="sp c flat" style="--x:89;--y:112;--w:26;--mx:89;--my:112;--mw:26;z-index:7" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=46,y=16,o=0"><img src="img/cloud_a.webp" alt=""></div>
+    <div class="sp c" style="--x:25;--y:56;--w:20;--mx:28;--my:51;--mw:13;z-index:1" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=-46,y=-10,o=0"><img src="img/cloud_b.webp" alt=""></div>
+    <div class="sp c" style="--x:74;--y:52;--w:17;--mx:66;--my:50;--mw:11;z-index:1" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=46,y=-10,o=0"><img src="img/cloud_c.webp" alt=""></div>
+    <div class="sp c" style="--x:56;--y:13;--w:12;--mx:50;--my:13.5;--mw:8;z-index:1" data-d=".3" data-t="0:x=0,o=1; .2:x=0; .75:o=1; 1:x=46,y=-10,o=0"><img src="img/cloud_c.webp" alt=""></div>
+    <div class="sp c mid0 extra" style="--x:50;--y:94;--w:35;--mx:50;--my:92.5;--mw:26;z-index:4" data-t="0:o=0,s=1; .045:o=0; .05:o=1; .12:s=1; .35:s=1.12; .6:s=1.75,y=20; .88:o=1; 1:s=4.4,y=69,o=0"><img class="shake" src="img/xbox_open.webp" alt="" fetchpriority="low"></div>
+    <div class="sp c mid0 beam extra" style="--x:50;--y:94;--w:35;--mx:50;--my:92.5;--mw:26;z-index:4" data-t="0:o=0,s=.6; .14:o=0,s=.7; .32:o=1,s=1.1; .6:o=1,s=1.9,y=20; .88:o=.95; 1:o=0,s=4.6,y=69" aria-hidden="true"><i></i></div>
+    <div class="sp c mid0 extra" style="--x:50;--y:94;--w:35;--mx:50;--my:92.5;--mw:26;z-index:7" data-t="0:s=1; .12:x=0,y=0,r=0; .2:x=2,y=-9,r=7; .55:x=46,y=-96,r=96; 1:x=60,y=-150,r=150"><img class="shake" src="img/xbox_lid.webp" alt="" fetchpriority="low"></div>
+    <div class="sp c mid0" style="--x:50;--y:94;--w:35;--mx:50;--my:92.5;--mw:26;z-index:7" data-t="0:o=1; .05:o=1; .11:o=0; 1:o=0"><img class="shake" src="img/xbox.webp" alt="" fetchpriority="high"></div>
+    <div class="sp c mid0" style="--x:50;--y:51.5;--w:83;--mx:50;--my:39.5;--mw:41.5;z-index:8" data-d=".25" data-t="0:y=0,s=1; .2:y=0,s=1; .6:y=-24,s=1.06,r=-2; 1:y=-125,s=1.12,r=-6"><img class="bob b1" src="img/y2026.webp" alt="2026" fetchpriority="high"></div>
+    <div class="sp c mid0 ribbon" style="--x:50;--y:61.5;--w:54;--mx:50;--my:49.5;--mw:41;z-index:8" data-d=".3" data-t="0:y=0,o=1; .1:y=0,o=1; .24:y=6,o=0; 1:o=0"><div class="bob b2"><img src="img/ribbon.webp" alt="" fetchpriority="high"><svg viewBox="0 0 1816 305"><path id="arc" d="M215 208Q908 92 1601 208" fill="none"/><text class="zh"><textPath href="#arc" startOffset="50%">把这一年，拆成十二个盲盒</textPath></text><text class="en"><textPath href="#arc" startOffset="50%">A year in twelve blind boxes</textPath></text></svg></div></div>
+    <p class="hint" data-t="0:o=1; .1:o=0"><span class="zh">往下滚，开始拆</span><span class="en">Scroll to open</span></p>
   </div>
 </section>
 
@@ -64,11 +107,11 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
   <div class="stage">
     <h2 class="sr"><span class="zh">1 月和 2 月：等待</span><span class="en">January and February: Waiting</span></h2>
     <div class="sp melt" style="--x:50;--y:106;--w:240;--mx:50;--my:100;--mw:260" data-d=".12" data-t="0:x=8; 1:x=-8"><img src="img/hills.webp" alt=""></div>
-    <div class="sp" style="--x:91;--y:76;--w:26;--mx:88;--my:80;--mw:28" data-d=".3" data-t="0:x=4; 1:x=-3"><img src="img/pine.webp" alt=""></div>
-    <div class="sp" style="--x:8;--y:80;--w:32;--mx:6;--my:82;--mw:32" data-d=".35" data-t="0:x=-6; 1:x=2"><img src="img/pine.webp" alt=""></div>
-    <div class="sp mid word" style="--x:66;--y:27;--w:84;--mx:50;--my:43;--mw:78" data-d=".5" data-t="0:y=0,s=1; 1:y=-5,s=1.05"><img class="zh" src="img/w_jan_zh.webp" alt=""><img class="en" src="img/w_jan_en.webp" alt=""></div>
-    <div class="sp" style="--x:66;--y:98;--w:72;--mx:52;--my:96;--mw:92;z-index:3" data-d=".22" data-t="0:s=.96; 1:s=1.04"><img src="img/fig_wait.webp" alt=""></div>
-    <div class="sp" style="--x:37;--y:97;--w:25;--mx:14;--my:99;--mw:30;z-index:4" data-d=".7" data-t="0:o=0,y=10; .45:o=0,y=10; .6:o=1,y=0; 1:o=1"><img src="img/mailbox.webp" alt=""></div>
+    <div class="sp" style="--x:91;--y:76;--w:26;--mx:88;--my:77;--mw:28" data-d=".3" data-t="0:x=4; 1:x=-3"><img src="img/pine.webp" alt=""></div>
+    <div class="sp" style="--x:8;--y:80;--w:32;--mx:6;--my:79;--mw:32" data-d=".35" data-t="0:x=-6; 1:x=2"><img src="img/pine.webp" alt=""></div>
+    <div class="sp mid word" style="--x:66;--y:27;--w:84;--mx:50;--my:35.5;--mw:78" data-d=".5" data-t="0:y=0,s=1; 1:y=-5,s=1.05"><img class="zh" src="img/w_jan_zh.webp" alt=""><img class="en" src="img/w_jan_en.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:98;--w:72;--mx:52;--my:92;--mw:84;z-index:3" data-d=".22" data-t="0:s=.96; 1:s=1.04"><img src="img/fig_wait.webp" alt=""></div>
+    <div class="sp" style="--x:37;--y:97;--w:25;--mx:14;--my:94;--mw:30;z-index:4" data-d=".7" data-t="0:o=0,y=10; .45:o=0,y=10; .6:o=1,y=0; 1:o=1"><img src="img/mailbox.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:18;--cw:32" data-t="0:o=1; .4:o=1; .5:o=0,y=-6">
       <p class="mo"><span class="zh">1–2 月</span><span class="en">Jan–Feb</span></p>
       <p><span class="zh">2026 Fall 的 PhD 申请已经全部交出去了。能做的都做完了，剩下的只有等。</span><span class="en">My Fall 2026 PhD applications were all in. Everything I could do was done. What was left was waiting.</span></p>
@@ -80,7 +123,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 </section>
 
 <!-- ============ FEBRUARY ============ -->
-<section class="scene" id="feb" data-len="4" data-fx="spring" data-name-zh="2 月" data-name-en="Feb" data-bg="0:#8c0f17,#d5332b,#a8161c,#ffeccb; .24:#8c0f17,#d5332b,#a8161c,#ffeccb; .34:#a3131a,#f0603a,#b81a1e,#fff0d2; 1:#8c0f17,#d5332b,#a8161c,#ffeccb">
+<section class="scene" id="feb" data-len="5.6" data-warp="0:0,1.1:.22,2.6:.46,4.9:.86,5.6:1" data-fx="spring" data-name-zh="2 月" data-name-en="Feb" data-bg="0:#8c0f17,#d5332b,#a8161c,#ffeccb; .24:#8c0f17,#d5332b,#a8161c,#ffeccb; .34:#a3131a,#f0603a,#b81a1e,#fff0d2; 1:#8c0f17,#d5332b,#a8161c,#ffeccb">
   <div class="stage">
     <h2 class="sr"><span class="zh">2 月：马年</span><span class="en">February: Year of the Horse</span></h2>
     <!-- lanterns -->
@@ -95,13 +138,13 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <div class="sp wide" style="--y:48;--w:16" data-px="215"><img src="img/cloud_a.webp" alt=""></div>
       <div class="sp" style="--y:100;--w:40" data-px="265"><img src="img/cloud_c.webp" alt=""></div>
     </div>
-    <div class="sp mid word" style="--x:25;--y:29;--w:46;--mx:48;--my:47;--mw:60" data-d=".45" data-t="0:s=1; .24:s=1.03; .3:s=1.1; .85:s=1.14,o=1,y=0; .92:o=0,y=-14,s=1.2; 1:o=0"><img class="zh" src="img/w_feb_zh.webp" alt=""><img class="en" src="img/w_feb_en.webp" alt=""></div>
-    <div class="sp mid glow" style="--x:66;--y:58;--w:150;--mx:50;--my:70;--mw:150" data-t="0:o=0,s=.3; .23:o=0,s=.3; .3:o=1,s=1; .42:o=.55,s=1.15; .86:o=.55; 1:o=0"></div>
+    <div class="sp mid word" style="--x:25;--y:29;--w:46;--mx:48;--my:47;--mw:60" data-d=".45" data-t="0:s=1; .24:s=1.03; .3:s=1.1; .85:s=1.14,o=1,y=0; .92:o=0,y=-14,s=1.2; 1:o=0" data-t-m="0:s=1; .24:s=1.03; .3:s=1.08,o=1,y=0; .37:o=0,y=-12,s=1.14; 1:o=0"><img class="zh" src="img/w_feb_zh.webp" alt=""><img class="en" src="img/w_feb_en.webp" alt=""></div>
+    <div class="sp mid glow" style="--x:66;--y:58;--w:150;--mx:50;--my:67;--mw:150" data-t="0:o=0,s=.3; .23:o=0,s=.3; .3:o=1,s=1; .42:o=.55,s=1.15; .86:o=.55; 1:o=0"></div>
     <!-- the box, in three layers so the horse can come out of it -->
-    <div class="sp" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:2" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_open.webp" alt=""></div>
-    <div class="sp" style="--x:65;--y:100;--w:82;--mx:50;--my:98;--mw:94;z-index:3" data-t="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.72,x=-5,y=-27,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:x=-1,y=-4,r=0; 1:x=-190,y=-34,r=8" data-t-m="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.74,x=-3,y=-34,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:y=-4; 1:x=-170,y=-34,r=8"><div class="gallop" id="horse"><img src="img/horse.webp" alt=""></div></div>
-    <div class="sp extra" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:4" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_front.webp" alt=""></div>
-    <div class="sp lid extra" style="--x:66;--y:98;--w:46;--mx:50;--my:94;--mw:58;z-index:5" data-t="0:y=0; .23:y=0; .27:x=9,y=-30,r=24; .4:x=62,y=-110,r=150; 1:x=62,y=-110" data-t-m="0:y=0; .23:y=0; .27:x=7,y=-34,r=24; .4:x=80,y=-150,r=150; 1:x=80,y=-150"><img class="shake" src="img/fbox_lid.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:98;--w:46;--mx:50;--my:91;--mw:58;z-index:2" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_open.webp" alt=""></div>
+    <div class="sp" style="--x:65;--y:100;--w:82;--mx:50;--my:94;--mw:94;z-index:3" data-t="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.72,x=-5,y=-27,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:x=-1,y=-4,r=0; 1:x=-190,y=-34,r=8" data-t-m="0:o=0,s=.24,x=1,y=-20; .24:o=0,s=.24,x=1,y=-20; .255:o=1,s=.26,y=-22; .35:s=.74,x=-3,y=-34,r=9; .46:s=1,x=0,y=-2,r=-4; .55:r=0; .87:y=-4; 1:x=-170,y=-34,r=8"><div class="gallop" id="horse"><img src="img/horse.webp" alt=""></div></div>
+    <div class="sp extra" style="--x:66;--y:98;--w:46;--mx:50;--my:91;--mw:58;z-index:4" data-t="0:y=0; .32:y=0; .46:y=85; 1:y=85"><img class="shake" src="img/fbox_front.webp" alt=""></div>
+    <div class="sp lid extra" style="--x:66;--y:98;--w:46;--mx:50;--my:91;--mw:58;z-index:5" data-t="0:y=0; .23:y=0; .27:x=9,y=-30,r=24; .4:x=62,y=-110,r=150; 1:x=62,y=-110" data-t-m="0:y=0; .23:y=0; .27:x=7,y=-34,r=24; .4:x=80,y=-150,r=150; 1:x=80,y=-150"><img class="shake" src="img/fbox_lid.webp" alt=""></div>
     <!-- clouds in front -->
     <div class="belt extra" data-belt="-1.15,320" style="z-index:6" data-t="0:o=1; .86:o=1,y=0; .985:o=0,y=-10; 1:o=0">
       <div class="sp" style="--y:98;--w:44" data-px="10"><img src="img/cloud_a.webp" alt=""></div>
@@ -122,6 +165,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 
 <!-- ============ MARCH ============ -->
 <!--
+  The times below are those of the timelines. data-warp says how much scrolling each stretch gets: "screens:time".
   0 – .26     the road: everything inside .drive streams past on its own (data-belt = "speed,loop length", data-px = place on the loop)
   .25 – .41   the car drives off to the right and the desert set sinks through the floor (data-s = "from,to" for each piece)
   .34 – .48   the whole canyon rises from below as one picture, the clouds come up behind it
@@ -129,7 +173,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
   .78 – .87   the lookout sinks again, the helicopter flies through
   .89 – 1     canyon and clouds sink away again, the empty mailbox
 -->
-<section class="scene" id="mar" data-len="9" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; 0.29:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; .34:#fab9ac,#ffeedd,#f8d6cc,#5a1c08; .368:#8fa6ee,#e3e6fb,#dcdff8,#fff3ea; .4:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .88:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .95:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
+<section class="scene" id="mar" data-len="12.5" data-warp="0:0,3.1:.34,5.1:.53,8.2:.78,9.6:.845,11.2:.885,12.5:1" data-name-zh="3 月" data-name-en="Mar" data-bg="0:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; 0.29:#ff9a4a,#ffe3b3,#f8c081,#5a1c08; .34:#fab9ac,#ffeedd,#f8d6cc,#5a1c08; .368:#8fa6ee,#e3e6fb,#dcdff8,#fff3ea; .4:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .5:#1f7fe0,#8fd2ff,#cfeaff,#fffaf0; .53:#1f7fe0,#8fd2ff,#4b4f97,#fffaf0; .88:#1f7fe0,#8fd2ff,#4b4f97,#fffaf0; .95:#6d6f98,#b9b9cf,#8f90b2,#1f2140; 1:#55588a,#9a9cc0,#6f719e,#14162e">
   <div class="stage">
     <h2 class="sr"><span class="zh">3 月：大峡谷和 Sedona</span><span class="en">March: Grand Canyon and Sedona</span></h2>
     <!-- behind the desert until the desert is gone -->
@@ -167,7 +211,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       </div></div>
     </div>
     <div class="sp mid word" style="--x:67;--y:21;--w:60;--mx:50;--my:38;--mw:84" data-d=".4" data-t="0:s=1; .13:s=1.03; .19:o=0,y=-14,s=1.08; 1:o=0"><img class="zh" src="img/w_road_zh.webp" alt=""><img class="en" src="img/w_road_en.webp" alt=""></div>
-    <div class="sp car" id="car" style="z-index:3;--x:50;--y:97;--w:62;--mx:52;--my:95;--mw:82"><i class="dust extra"><b></b><b></b><b></b><b></b></i><div class="purr"><img src="img/car_side.webp" alt=""><i class="rim" style="left:12.669%;top:50.634%;width:13.096%;--sx:.9336"><img src="img/rim_r.webp" alt=""></i><i class="rim" style="left:67.607%;top:53.604%;width:12.618%;--sx:.9517"><img src="img/rim_f.webp" alt=""></i></div></div>
+    <div class="sp car" id="car" style="z-index:3;--x:50;--y:97;--w:62;--mx:52;--my:91;--mw:82"><i class="dust extra"><b></b><b></b><b></b><b></b></i><div class="purr"><img src="img/car_side.webp" alt=""><i class="rim" style="left:12.669%;top:50.634%;width:13.096%;--sx:.9336"><img src="img/rim_r.webp" alt=""></i><i class="rim" style="left:67.607%;top:53.604%;width:12.618%;--sx:.9517"><img src="img/rim_f.webp" alt=""></i></div></div>
     <div class="belt extra" id="near" data-belt="1.7,560" style="z-index:4">
       <div class="sp" style="--y:113;--w:34" data-px="60"><img src="img/pl_agave.webp" alt=""></div>
       <div class="sp" style="--y:117;--w:40" data-px="205"><img src="img/rk_pile.webp" alt=""></div>
@@ -187,12 +231,12 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
     <div class="copy lit late" style="--x:7;--y:13;--cw:42;--my:14" data-t="0:o=0,y=8; .715:o=0,y=8; .74:o=1,y=0; .78:o=1; .8:o=0,y=-6">
       <p class="big"><span class="zh">站上观景台，<br>整个大峡谷都在身后。</span><span class="en">On the lookout, with the whole canyon behind me.</span></p>
     </div>
-    <div class="sp late" style="--x:58;--y:72;--w:58;--mx:52;--my:66;--mw:76;z-index:4" data-t="0:x=130,y=-6,r=-4; .785:x=130,y=-6,r=-4; .845:x=0,y=0,r=-8; .885:x=-10,y=-3,r=-2; .94:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
+    <div class="sp late" style="--x:58;--y:72;--w:58;--mx:52;--my:66;--mw:76;z-index:4" data-t="0:x=130,y=-6,r=-4; .785:x=130,y=-6,r=-4; .845:x=2,y=0,r=-8; .858:x=8,y=-5,r=-2; .873:x=-3,y=2,r=-6; .885:x=-10,y=-3,r=-2; .94:x=-150,y=-50,r=6; 1:x=-150,y=-50"><img class="bob b2" src="img/heli.webp" alt=""></div>
     <div class="copy lit late" style="--x:7;--y:13;--cw:36;--my:14" data-t="0:o=0,y=8; .8:o=0,y=8; .83:o=1,y=0; .87:o=1; .892:o=0,y=-6">
       <p class="big"><span class="zh">还坐直升机，<br>从天上看了一遍。</span><span class="en">Then a helicopter took us up to see it from above.</span></p>
     </div>
     <!-- the hook -->
-    <div class="sp late" style="--x:72;--y:92;--w:48;--mx:62;--my:92;--mw:60" data-t="0:y=95; .935:y=95; .975:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
+    <div class="sp late" style="--x:72;--y:92;--w:48;--mx:62;--my:89;--mw:60" data-t="0:y=95; .935:y=95; .975:y=0; 1:y=0"><img src="img/mailbox.webp" alt=""></div>
     <div class="copy late" style="--x:7;--y:32;--cw:38;--my:16" data-t="0:o=0,y=8; .95:o=0,y=8; .98:o=1,y=0; 1:o=1">
       <p><span class="zh">旅行结束，信箱还是空的。</span><span class="en">The trip ended. The mailbox was still empty.</span></p>
       <p><span class="zh">别人已经拿到了 PhD offer，我这边一个好消息都没有。</span><span class="en">Other people already had PhD offers. I had no good news at all.</span></p>
@@ -209,7 +253,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <div class="brk zh"><img class="below" src="img/w_apr_zh_b.webp" alt="" data-t="0:x=0; .058:x=0,y=0,r=0; .085:x=-.3,y=.3,r=-.4; .24:x=-.4,y=.45,r=-.7; .36:x=-.4; .5:x=-2,y=2,r=-4; 1:x=-2" data-t-m="0:x=0; .325:x=0,y=0,r=0; .35:x=-.4,y=.4,r=-.5; .42:x=-.7,y=.8,r=-1; .52:x=-2,y=3,r=-5; 1:x=-2"><img class="above" src="img/w_apr_zh_a.webp" alt="" data-t="0:x=0; .058:x=0,y=0,r=0; .085:x=.4,y=-.3,r=.4; .24:x=.6,y=-.4,r=.7; .36:x=.6; .5:x=3,y=0,r=5; 1:x=3" data-t-m="0:x=0; .325:x=0,y=0,r=0; .35:x=.5,y=-.4,r=.5; .42:x=1,y=-.7,r=1; .52:x=3,y=0,r=5; 1:x=3"><img class="whole" src="img/w_apr_zh.webp" alt="" data-t="0:o=1; .055:o=1; .062:o=0; 1:o=0" data-t-m="0:o=1; .322:o=1; .33:o=0; 1:o=0"></div>
       <div class="brk en"><img class="below" src="img/w_apr_en_b.webp" alt="" data-t="0:x=0; .058:x=0,y=0,r=0; .085:x=-.15,y=.15,r=-.15; .24:x=-.25,y=.3,r=-.35; .36:x=-.25; .5:x=-2,y=2,r=-4; 1:x=-2" data-t-m="0:x=0; .325:x=0,y=0,r=0; .35:x=-.2,y=.25,r=-.2; .42:x=-.4,y=.45,r=-.4; .52:x=-2,y=3,r=-5; 1:x=-2"><img class="above" src="img/w_apr_en_a.webp" alt="" data-t="0:x=0; .058:x=0,y=0,r=0; .085:x=.2,y=-.15,r=.15; .24:x=.4,y=-.25,r=.35; .36:x=.4; .5:x=3,y=0,r=5; 1:x=3" data-t-m="0:x=0; .325:x=0,y=0,r=0; .35:x=.3,y=-.2,r=.2; .42:x=.6,y=-.4,r=.4; .52:x=3,y=0,r=5; 1:x=3"><img class="whole" src="img/w_apr_en.webp" alt="" data-t="0:o=1; .055:o=1; .062:o=0; 1:o=0" data-t-m="0:o=1; .322:o=1; .33:o=0; 1:o=0"></div>
     </div>
-    <div class="sp" style="--x:66;--y:104;--w:84;--mx:50;--my:99;--mw:104;z-index:2;transform-origin:50% 55%" data-d=".2" data-t="0:s=.92; .35:s=.96; .75:s=1.45,y=10,x=11; 1:s=1.55,y=12,x=15" data-t-m="0:s=.92; .35:s=.96; .75:s=1.35,y=4; 1:s=1.42,y=5"><img src="img/bathroom.webp" alt=""><i class="buzz"></i></div>
+    <div class="sp" style="--x:66;--y:104;--w:84;--mx:50;--my:95;--mw:104;z-index:2;transform-origin:50% 55%" data-d=".2" data-t="0:s=.92; .35:s=.96; .75:s=1.45,y=10,x=11; 1:s=1.55,y=12,x=15" data-t-m="0:s=.92; .35:s=.96; .75:s=1.35,y=4; 1:s=1.42,y=5"><img src="img/bathroom.webp" alt=""><i class="buzz"></i></div>
     <div id="notes" aria-hidden="true"></div>
     <div class="copy" style="--x:7;--y:26;--cw:32" data-t="0:o=1; .38:o=1; .48:o=0,y=-6" data-t-m="0:o=1; .15:o=1; .22:o=0,y=-6">
       <p class="mo"><span class="zh">4 月</span><span class="en">April</span></p>
@@ -223,11 +267,11 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 </section>
 
 <!-- ============ MAY ============ -->
-<section class="scene" id="may" data-len="36.2" data-party="0.0379,0.0973" data-name-zh="5 月" data-name-en="May" data-bg="0:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .0193:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .0332:#3f97e6,#c9e7fb,#a6d6f4,#0c2a58; .9304:#3f97e6,#c9e7fb,#a6d6f4,#0c2a58; .9414:#79bfe4,#ffe9d6,#8fcfe0,#0c3350; 1:#6fb4df,#ffdcc4,#8fcfe0,#0c3350">
+<section class="scene" id="may" data-len="38" data-span="36.2" data-warp="0:0,33.86:.9354,38:1" data-party="0.0379,0.0973" data-name-zh="5 月" data-name-en="May" data-bg="0:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .0193:#f3b7a6,#fde3da,#f7c9bb,#5b2418; .0332:#3f97e6,#c9e7fb,#a6d6f4,#0c2a58; .9304:#3f97e6,#c9e7fb,#a6d6f4,#0c2a58; .9335:#2f92e8,#cdebff,#5ba4d2,#0b2f5e; .944:#2f92e8,#cdebff,#5ba4d2,#0b2f5e; .956:#2f92e8,#cdebff,#8fc35a,#0b2f5e; 1:#2f92e8,#cdebff,#8fc35a,#0b2f5e">
   <div class="stage">
     <h2 class="sr"><span class="zh">5 月：毕业</span><span class="en">May: Graduated</span></h2>
     <!-- side note: the fever -->
-    <div class="sp" style="--x:66;--y:90;--w:47;--mx:51;--my:88;--mw:67" data-d=".25" data-t="0:s=1; .0193:s=1; .0332:s=.5,x=70,o=0; 1:o=0"><img class="shiver" src="img/fig_sick.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:90;--w:47;--mx:51;--my:85;--mw:67" data-d=".25" data-t="0:s=1; .0193:s=1; .0332:s=.5,x=70,o=0; 1:o=0"><img class="shiver" src="img/fig_sick.webp" alt=""></div>
     <div class="copy" style="--x:12;--y:38;--cw:30;--mx:7;--my:16" data-t="0:o=1; .0166:o=1; .0263:o=0,y=-6">
       <p class="mo"><span class="zh">5 月</span><span class="en">May</span></p>
       <p><span class="zh">先来一个小插曲：月初发烧了。</span><span class="en">First, a small detour: I started the month with a fever.</span></p>
@@ -235,13 +279,13 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
     <!-- graduation: the Michigan Union, the block M, balloons and falling streamers -->
     <div class="sp" style="--x:88;--y:26;--w:22;--mx:92;--my:29;--mw:19" data-d=".05" data-t="0:o=0,y=40; .0261:o=0,y=40; .0395:o=1,y=0; .0967:o=1,y=0; .1125:o=0,y=40; 1:o=0"><img class="drift" src="img/sky_2.webp" alt=""></div>
     <div class="sp" style="--x:54;--y:15;--w:14;--mx:9;--my:46;--mw:18" data-d=".08" data-t="0:o=0,y=40; .0261:o=0,y=40; .0395:o=1,y=0; .0967:o=1,y=0; .1125:o=0,y=40; 1:o=0"><img class="drift" src="img/sky_5.webp" alt=""></div>
-    <div class="sp campus" style="--x:50;--y:100;--w:163;--mx:16;--my:100;--mw:232;z-index:1" data-d=".1" data-t="0:y=112; .0248:y=112; .0395:y=0; .0967:y=0; .1161:y=115; 1:y=115"><img src="img/campus.webp" alt=""></div>
+    <div class="sp campus" style="--x:50;--y:100;--w:163;--mx:16;--my:95;--mw:232;z-index:1" data-d=".1" data-t="0:y=112; .0248:y=112; .0395:y=0; .0967:y=0; .1161:y=115; 1:y=115"><img src="img/campus.webp" alt=""></div>
     <canvas class="party extra" id="party-b"></canvas>
     <div class="sp mid word grad" style="--x:24;--y:21;--w:40;--mx:47;--my:16.5;--mw:54" data-t="0:o=0,y=20,s=.8; .0359:o=0,y=20,s=.8; .0486:o=1,y=0,s=1; .0930:s=1.02; .1026:o=0,y=-16; 1:o=0"><img class="zh" src="img/w_may_zh.webp" alt=""><img class="en" src="img/w_may_en.webp" alt=""></div>
-    <div class="sp balloons" style="--x:40;--y:96;--w:18;--mx:10.5;--my:92;--mw:22.5;z-index:2" data-d=".18" data-t="0:y=125; .0319:y=125; .0480:y=0; .0936:y=0; .1142:y=-150; 1:y=-150"><img class="lean" src="img/balloons_l.webp" alt=""></div>
-    <div class="sp balloons" style="--x:89.8;--y:91;--w:18.5;--mx:88;--my:86.5;--mw:23;z-index:2" data-d=".14" data-t="0:y=130; .0340:y=130; .0511:y=0; .0948:y=0; .1154:y=-150; 1:y=-150"><img class="lean l2" src="img/balloons_r.webp" alt=""></div>
-    <div class="sp bigm" style="--x:71.3;--y:96;--w:37;--mx:63;--my:96.5;--mw:41;z-index:2" data-d=".22" data-t="0:y=100; .0276:y=100; .0419:y=0; .0455:y=-2; .0486:y=0; .0961:y=0; .1148:y=110; 1:y=110"><img src="img/block_m.webp" alt=""></div>
-    <div class="sp" style="--x:51.5;--y:98;--w:27;--mx:30;--my:98;--mw:36;z-index:3" data-t="0:y=110; .0304:y=110; .0447:y=0; .0967:y=0; .1154:y=115; 1:y=115"><img src="img/fig_grad.webp" alt=""></div>
+    <div class="sp balloons" style="--x:40;--y:96;--w:18;--mx:10.5;--my:87;--mw:22.5;z-index:2" data-d=".18" data-t="0:y=125; .0319:y=125; .0480:y=0; .0936:y=0; .1142:y=-150; 1:y=-150"><img class="lean" src="img/balloons_l.webp" alt=""></div>
+    <div class="sp balloons" style="--x:89.8;--y:91;--w:18.5;--mx:88;--my:81.5;--mw:23;z-index:2" data-d=".14" data-t="0:y=130; .0340:y=130; .0511:y=0; .0948:y=0; .1154:y=-150; 1:y=-150"><img class="lean l2" src="img/balloons_r.webp" alt=""></div>
+    <div class="sp bigm" style="--x:71.3;--y:96;--w:37;--mx:63;--my:91.5;--mw:41;z-index:2" data-d=".22" data-t="0:y=100; .0276:y=100; .0419:y=0; .0455:y=-2; .0486:y=0; .0961:y=0; .1148:y=110; 1:y=110"><img src="img/block_m.webp" alt=""></div>
+    <div class="sp" style="--x:51.5;--y:98;--w:27;--mx:30;--my:93;--mw:36;z-index:3" data-t="0:y=110; .0304:y=110; .0447:y=0; .0967:y=0; .1154:y=115; 1:y=115"><img src="img/fig_grad.webp" alt=""></div>
     <canvas class="party front extra" id="party-f"></canvas>
     <div class="copy gcopy" style="--x:7;--y:38;--cw:29;--my:25" data-t="0:o=0,y=8; .0413:o=0,y=8; .0511:o=1,y=0; .0930:o=1; .1012:o=0,y=-6">
       <p><span class="zh">然后，我终于参加了毕业典礼。</span><span class="en">Then, finally, commencement.</span></p>
@@ -291,7 +335,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <i class="gnd" data-n="0" data-img="ys_shore"></i>
       <i class="gnd" data-n="1" data-img="ys_ground"></i>
       <i class="gnd" data-n="2" data-img="ys_ground"></i>
-      <div class="set" data-at="0" data-k="1"><div class="it pool" style="--x:-15;--y:1.5;--w:134;--mx:-14;--my:21;--mw:160"><img data-src="img/ys_prism.webp" alt=""></div></div>
+      <div class="set" data-at="0" data-k="1"><div class="it pool" style="--x:-15;--y:1.5;--w:134;--mx:-14;--my:24;--mw:160"><img data-src="img/ys_prism.webp" alt=""></div></div>
       <div class="set" data-at="2" data-k=".94">
         <div class="it slope" style="--x:4;--y:-9;--w:204;--mx:12;--my:3;--mw:228"><img data-src="img/ys_slope.webp" alt="">
           <div class="it an" style="--x:37.5;--y:66.6;--w:3.2"><img data-src="img/an_bison.webp" alt=""></div>
@@ -322,18 +366,18 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
         </div>
       </div>
       <div class="set" data-at="1" data-k="1">
-        <div class="geyser it" style="--x:23;--y:8;--w:66;--mx:16;--my:19;--mw:80"><img data-src="img/gy_mound.webp" alt=""><i class="water"></i><img class="lip" data-src="img/gy_lip.webp" alt=""></div>
+        <div class="geyser it" style="--x:23;--y:8;--w:66;--mx:17;--my:23;--mw:78"><img data-src="img/gy_mound.webp" alt=""><i class="water"></i><img class="lip" data-src="img/gy_lip.webp" alt=""></div>
       </div>
       <div class="set" data-at="0" data-k="1.22"><div class="it" style="--x:-122;--y:-20;--w:46;--mx:-64;--my:-12;--mw:40"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:-98;--y:-26;--w:42;--mx:-44;--my:-10;--mw:36"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--x:-75;--y:-24;--w:44;--mx:-24;--my:-13;--mw:34"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:-53;--y:-25;--w:35;--mx:-4;--my:-14;--mw:32"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--x:-33;--y:-29;--w:37;--mx:16;--my:-13;--mw:34"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:-12;--y:-32;--w:34;--mx:38;--my:-11;--mw:36"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--x:9;--y:-29;--w:33;--mx:58;--my:-10;--mw:40"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:34;--y:-28;--w:36;--mx:80;--my:-12;--mw:38"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--x:58;--y:-25;--w:36;--mx:-64;--my:-12;--mw:40"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:79;--y:-19;--w:42;--mx:-44;--my:-10;--mw:36"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--x:102;--y:-25;--w:40;--mx:-24;--my:-13;--mw:34"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--x:126;--y:-21;--w:44;--mx:-4;--my:-14;--mw:32"><img data-src="img/ys_pine.webp" alt=""></div></div>
-      <div class="set" data-at="0" data-k="1.42"><div class="it" style="--x:-106.2;--y:-4;--w:110;--mx:-108.1;--my:-7.2;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it" style="--x:0;--y:-4;--w:110;--mx:0;--my:-7.2;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it" style="--x:106.2;--y:-4;--w:110;--mx:108.1;--my:-7.2;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it me half" style="--x:31;--y:-3;--w:46;--mx:9;--my:-8.3;--mw:78"><img data-src="img/ys_selfie.webp" alt=""></div></div>
+      <div class="set" data-at="0" data-k="1.42"><div class="it" style="--x:-106.2;--y:-4;--w:110;--mx:-108.1;--my:-2.6;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it" style="--x:0;--y:-4;--w:110;--mx:0;--my:-2.6;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it" style="--x:106.2;--y:-4;--w:110;--mx:108.1;--my:-2.6;--mw:112"><img data-src="img/ys_rail.webp" alt=""></div><div class="it me half" style="--x:31;--y:-3;--w:46;--mx:9;--my:-1;--mw:78"><img data-src="img/ys_selfie.webp" alt=""></div></div>
       <!-- phones only: tips of young pines in front, where the picture runs on behind the address bar -->
-      <div class="set tall" data-at="0" data-k="1.5"><div class="it" style="--mx:-47;--my:-24.5;--mw:28"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--mx:-24;--my:-26;--mw:25"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--mx:-3;--my:-25.4;--mw:26"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--mx:19;--my:-26.6;--mw:25"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--mx:42;--my:-24.6;--mw:29"><img data-src="img/ys_pine.webp" alt=""></div></div>
-      <div class="set" data-at="1" data-k="1.42"><div class="it me an dry" style="--x:-36;--y:4;--w:29;--mx:-25;--my:3;--mw:45"><img data-src="img/ys_shock.webp" alt=""></div></div>
+      <div class="set tall" data-at="0" data-k="1.5"><div class="it" style="--mx:-47;--my:-18.5;--mw:28"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--mx:-24;--my:-20;--mw:25"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--mx:-3;--my:-19.4;--mw:26"><img data-src="img/ys_pine.webp" alt=""></div><div class="it fl" style="--mx:19;--my:-20.6;--mw:25"><img data-src="img/ys_pine.webp" alt=""></div><div class="it" style="--mx:42;--my:-18.6;--mw:29"><img data-src="img/ys_pine.webp" alt=""></div></div>
+      <div class="set" data-at="1" data-k="1.42"><div class="it me an dry" style="--x:-36;--y:4;--w:29;--mx:-21;--my:10;--mw:44"><img data-src="img/ys_shock.webp" alt=""></div></div>
       <!-- in front: heads and hooves stay inside the screen while the view drifts -->
       <div class="set" data-at="2" data-k="1.38">
-        <div class="it an" style="--x:-53;--y:1;--w:42;--mx:-92;--my:4;--mw:50"><img data-src="img/an_bull.webp" alt=""></div>
-        <div class="it an" style="--x:1;--y:1.5;--w:52;--mx:19;--my:8;--mw:62"><img data-src="img/an_grizzly.webp" alt=""></div>
-        <div class="it an" style="--x:53;--y:1;--w:43;--mx:-20;--my:3;--mw:43"><img data-src="img/an_graze.webp" alt=""></div>
+        <div class="it an" style="--x:-53;--y:1;--w:42;--mx:-92;--my:7;--mw:50"><img data-src="img/an_bull.webp" alt=""></div>
+        <div class="it an" style="--x:1;--y:1.5;--w:52;--mx:19;--my:11;--mw:62"><img data-src="img/an_grizzly.webp" alt=""></div>
+        <div class="it an" style="--x:53;--y:1;--w:43;--mx:-20;--my:6;--mw:43"><img data-src="img/an_graze.webp" alt=""></div>
       </div>
       <div class="set" data-at=".5" data-k="1.3"><div class="it an dry" style="--x:-14;--y:6;--w:26;--mx:-12;--my:10;--mw:32"><img data-src="img/ys_pine.webp" alt=""></div><div class="it an dry" style="--x:16;--y:9;--w:22;--mx:18;--my:13;--mw:28"><img data-src="img/ys_pine.webp" alt=""></div><div class="it an dry" style="--x:3;--y:-3;--w:36;--mx:6;--my:2;--mw:44"><img data-src="img/ys_pine.webp" alt=""></div></div>
       <div class="set" data-at="1.5" data-k="1.3"><div class="it an" style="--x:-8;--y:5;--w:28;--mx:-6;--my:9;--mw:34"><img data-src="img/ys_pine.webp" alt=""></div><div class="it an" style="--x:12;--y:-4;--w:38;--mx:14;--my:1;--mw:46"><img data-src="img/ys_pine.webp" alt=""></div></div>
@@ -343,7 +387,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <p><span class="zh">进了黄石，先看大棱镜。</span><span class="en">Yellowstone, and first of all<br>the Grand Prismatic Spring.</span></p>
     </div>
     <div class="copy av ysc gush" style="--x:6;--y:7;--cw:40;--my:12" data-t="0:o=0,y=8; .6666:o=0,y=8; .6749:o=1,y=0; .7053:o=1; .7154:o=0">
-      <p><span class="zh">间歇泉突然喷了！</span><span class="en">Then a geyser went off!</span></p>
+      <p><span class="zh">间歇泉<br class="ph">突然喷了！</span><span class="en">Then a geyser<br class="ph"> went off!</span></p>
     </div>
     <div class="copy av ysc" style="--x:6;--y:7;--cw:40;--my:12" data-t="0:o=0,y=8; .7343:o=0,y=8; .7439:o=1,y=0; .7646:o=1; .7729:o=0,y=-6">
       <p><span class="zh">满山遍野都是野牛和鹿，<br>还有一头灰熊。</span><span class="en">Bison and elk all over the hills,<br>and a grizzly bear.</span></p>
@@ -365,15 +409,29 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
     <div class="copy av map" style="--x:7;--y:8;--cw:44;--my:11" data-t="0:o=0,y=8; .8599:o=0,y=8; .8682:o=1,y=0; .9041:o=1; .9124:o=0,y=-6">
       <p><span class="zh">再从盐湖城飞去旧金山。</span><span class="en">And from there, a flight<br>to San Francisco.</span></p>
     </div>
-    <!-- San Francisco: the box that waits until December -->
-    <div class="sp" style="--x:60;--y:88;--w:118;--mx:50;--my:80;--mw:124;z-index:1" data-d=".12" data-t="0:x=0,o=0; .9354:x=0,o=0; .9365:x=0,o=1; 1:x=-3"><img src="img/bridge.webp" alt=""></div>
-    <div class="sp" style="--x:76;--y:98;--w:39;--mx:70;--my:97;--mw:56;z-index:4" data-d=".35" data-t="0:x=190; .9414:x=190; .9649:x=0; 1:x=0"><img src="img/fig_sf.webp" alt=""></div>
-    <div class="sp" style="--x:45;--y:97;--w:18;--mx:24;--my:96;--mw:27;z-index:5" data-d=".45" data-t="0:x=170; .9442:x=170; .9690:x=0; 1:x=0"><img class="shake" src="img/box.webp" alt=""></div>
-    <div class="copy" style="--x:7;--y:17;--cw:29;--my:14" data-t="0:o=0,y=8; .9552:o=0,y=8; .9663:o=1,y=0; 1:o=1">
+    <!-- San Francisco: the bay, the city, the bridge, a steep street with a cable car; and the box that waits until December. The pieces come up one after the other -->
+    <div class="sp extra sfw" style="--x:50;--y:94;--w:252;--mx:36;--my:92;--mw:330;z-index:1" data-t="0:o=0; .9318:o=0; .9345:o=1; 1:o=1,x=-3"><img src="img/sf_far.webp" alt=""></div>
+    <div class="sp extra" style="--x:36;--y:21;--w:22;--mx:20;--my:42;--mw:26;z-index:1" data-t="0:o=0,x=-10; .9365:o=0,x=-10; .945:o=1; 1:x=8,o=1"><img src="img/sky_2.webp" alt=""></div>
+    <div class="sp extra" style="--x:88;--y:27;--w:26;--mx:86;--my:38;--mw:30;z-index:1" data-t="0:o=0,x=10; .9365:o=0,x=10; .945:o=1; 1:x=-8,o=1"><img src="img/sky_4.webp" alt=""></div>
+    <div class="sp extra" style="--x:61;--y:87;--w:150;--mx:52;--my:77;--mw:158;z-index:2" data-t="0:y=75; .9385:y=75; .9525:x=0,y=0; 1:x=0,y=0"><img src="img/sf_bridge.webp" alt=""></div>
+    <div class="sp extra" style="--x:58;--y:69;--w:6.5;--mx:52;--my:70;--mw:8;z-index:1" data-t="0:x=-30,o=0; .938:x=-30,o=0; .942:o=1; 1:x=14,o=1"><img class="sway" src="img/sf_boat.webp" alt=""></div>
+    <div class="sp extra flip" style="--x:45;--y:83;--w:13;--mx:44;--my:78;--mw:15;z-index:3" data-t="0:x=24,o=0; .944:x=24,o=0; .948:o=1; 1:x=-6,o=1"><img class="sway" src="img/sf_boat.webp" alt=""></div>
+    <div class="sp extra" style="--x:14;--y:97;--w:72;--mx:9;--my:86;--mw:74;z-index:3" data-t="0:x=-95; .9425:x=-95; .9555:x=0; 1:x=0" data-t-m="0:x=-85; .9425:x=-85; .9555:x=0; 1:x=0"><img src="img/sf_hill.webp" alt=""></div>
+    <div class="sp extra fog" style="--x:60;--y:64;--w:30;--mx:44;--my:65;--mw:34;z-index:1" data-t="0:o=0,x=-26; .943:o=0,x=-26; .953:o=.96,x=-14; 1:x=8,o=.96"><img src="img/sky_3.webp" alt=""></div>
+    <div class="sp extra fog" style="--x:97;--y:83;--w:34;--mx:97;--my:80;--mw:36;z-index:3" data-t="0:o=0,x=26; .948:o=0,x=26; .958:o=.94,x=12; 1:x=-8,o=.94"><img src="img/sky_5.webp" alt=""></div>
+    <div class="sp extra sfn" style="--x:50;--w:250;--mw:236;z-index:4" data-t="0:y=60; .944:y=60; .9565:x=0,y=0; 1:x=0,y=0"><img src="img/sf_near.webp" alt=""></div>
+    <div class="sp extra" style="--x:97.5;--y:99;--w:21;--mx:101;--my:86;--mw:22;z-index:4" data-t="0:y=75; .946:y=75; .9595:x=0,y=0; 1:x=0,y=0"><img src="img/ys_pine.webp" alt=""></div>
+    <div class="sp extra" style="--x:44;--y:93;--w:11.5;--mx:42;--my:85.5;--mw:13;z-index:5" data-t="0:y=80; .9475:y=80; .9605:x=0,y=0; 1:x=0,y=0"><img src="img/sf_scope.webp" alt=""></div>
+    <div class="sp extra" style="--x:75;--y:98;--w:36;--mx:71;--my:93;--mw:50;z-index:6" data-t="0:y=130; .9485:y=130; .9625:x=0,y=0; 1:x=0,y=0"><img src="img/fig_sf.webp" alt=""></div>
+    <div class="sp extra" style="--x:57;--y:98;--w:23;--mx:25;--my:94;--mw:35;z-index:7" data-t="0:y=-130,r=-14; .9625:y=-130,r=-14; .9695:y=0,r=0,s=1; .9715:y=-5,r=3; .974:y=0,r=0; 1:y=0" data-t-m="0:x=-72,y=-46,r=-50; .9625:x=-72,y=-46,r=-50; .9665:x=-20,y=-34,r=-20; .9695:x=0,y=0,r=0,s=1; .9715:y=-6,r=3; .974:y=0,r=0; 1:y=0"><img class="shake" src="img/xbox.webp" alt=""></div>
+    <div class="sp extra" style="--x:50;--y:23;--w:9;--mx:70;--my:36;--mw:13;z-index:2" data-t="0:x=-90,y=8,o=0; .95:x=-90,y=8,o=1; 1:x=26,y=-6,o=1"><img class="flap" src="img/sf_gull.webp" alt=""></div>
+    <div class="sp extra" style="--x:62;--y:16;--w:6;--mx:40;--my:32;--mw:9;z-index:2" data-t="0:x=-90,y=8,o=0; .954:x=-90,y=8,o=1; 1:x=22,y=-4,o=1"><img class="flap b2" src="img/sf_gull.webp" alt=""></div>
+    <img class="ys-still" src="img/sf_still.webp" alt="" loading="lazy">
+    <div class="copy bay" style="--x:7;--y:9;--cw:29;--my:12.5" data-t="0:o=0,y=8; .9500:o=0,y=8; .9570:o=1,y=0; 1:o=1">
       <p><span class="zh">最后一站，旧金山。</span><span class="en">Last stop, San Francisco.</span></p>
     </div>
-    <div class="copy" style="--x:7;--y:26;--cw:27;--my:20" data-t="0:o=0,y=6; .9746:o=0,y=6; .9857:o=1,y=0; 1:o=1">
-      <p><span class="zh">桥边有个盒子，当时没顾上拆。</span><span class="en">There was a box by the bridge. I didn’t get around to opening it.</span></p>
+    <div class="copy bay b" style="--x:7;--y:16;--cw:34;--my:17.5" data-t="0:o=0,y=6; .9710:o=0,y=6; .9790:o=1,y=0; 1:o=1">
+      <p><span class="zh">桥边有个盒子，当时没顾上拆。</span><span class="en">There was a box by the bridge.<br>I didn’t get around to opening it.</span></p>
     </div>
   </div>
 </section>
@@ -383,8 +441,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
   <div class="stage">
     <h2 class="sr"><span class="zh">6 月和 7 月：自驾西藏</span><span class="en">June and July: the road to Tibet</span></h2>
     <!-- Changsha -->
-    <div class="sp" style="--x:77;--y:97;--w:35;--mx:66;--my:93;--mw:48;z-index:3" data-d=".2" data-t="0:s=1; .09:s=1.02; .17:y=115; 1:y=115"><img src="img/fig_changsha.webp" alt=""></div>
-    <div class="sp" style="--x:51;--y:94;--w:48;--mx:32;--my:95;--mw:60;z-index:4" data-d=".35" data-t="0:s=1; .09:s=1.03; .17:y=80,r=-10; 1:y=80"><img src="img/tofu.webp" alt=""></div>
+    <div class="sp" style="--x:77;--y:97;--w:35;--mx:66;--my:91;--mw:48;z-index:3" data-d=".2" data-t="0:s=1; .09:s=1.02; .17:y=115; 1:y=115"><img src="img/fig_changsha.webp" alt=""></div>
+    <div class="sp" style="--x:51;--y:94;--w:48;--mx:32;--my:92;--mw:60;z-index:4" data-d=".35" data-t="0:s=1; .09:s=1.03; .17:y=80,r=-10; 1:y=80"><img src="img/tofu.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:34;--cw:28;--my:16" data-t="0:o=1; .08:o=1; .13:o=0,y=-6">
       <p class="mo"><span class="zh">6–7 月</span><span class="en">Jun–Jul</span></p>
       <p><span class="zh">5 月底到 6 月初，先去了一趟长沙。</span><span class="en">Late May into early June, a trip to Changsha came first.</span></p>
@@ -401,9 +459,9 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <div class="sp" style="--px:478;--y:80;--w:36"><img src="img/yak.webp" alt="" style="transform:scaleX(-1)"></div>
       <div class="sp" style="--px:590;--y:80;--w:120"><img src="img/peak.webp" alt="" style="transform:scaleX(-1)"></div>
     </div>
-    <div class="sp" style="--x:34;--y:94;--w:58;--mx:40;--my:94;--mw:66;z-index:4" data-t="0:x=-110; .15:x=-110; .25:x=0; .55:x=6; .62:x=-6; .76:x=-6; .86:x=-130; 1:x=-130"><img class="purr" src="img/suv.webp" alt="" style="transform:scaleX(-1)"></div>
-    <div class="sp" style="--x:74;--y:98;--w:40;--mx:66;--my:97;--mw:57;z-index:5" data-t="0:y=115; .57:y=115; .635:y=0; .66:y=-3; .685:y=0; .735:y=0; .79:y=115; 1:y=115"><img src="img/fig_alt.webp" alt=""></div>
-    <div class="sp" style="--x:69;--y:97;--w:60;--mx:58;--my:97;--mw:79;z-index:5" data-t="0:x=130; .8:x=130; .92:x=0; 1:x=-3"><img class="plod" src="img/fig_yak.webp" alt=""></div>
+    <div class="sp" style="--x:34;--y:94;--w:58;--mx:40;--my:90;--mw:66;z-index:4" data-t="0:x=-110; .15:x=-110; .25:x=0; .55:x=6; .62:x=-6; .76:x=-6; .86:x=-130; 1:x=-130"><img class="purr" src="img/suv.webp" alt="" style="transform:scaleX(-1)"></div>
+    <div class="sp" style="--x:74;--y:98;--w:40;--mx:66;--my:92;--mw:57;z-index:5" data-t="0:y=115; .57:y=115; .635:y=0; .66:y=-3; .685:y=0; .735:y=0; .79:y=115; 1:y=115"><img src="img/fig_alt.webp" alt=""></div>
+    <div class="sp" style="--x:69;--y:97;--w:60;--mx:58;--my:92;--mw:79;z-index:5" data-t="0:x=130; .8:x=130; .92:x=0; 1:x=-3"><img class="plod" src="img/fig_yak.webp" alt=""></div>
     <div class="pan front" data-t="0:x=220; .3:x=220; 1:x=-420"><div class="sp mid" style="--px:120;--y:13;--w:180"><img class="sway" src="img/flags.webp" alt=""></div><div class="sp mid" style="--px:330;--y:10;--w:180"><img class="sway" src="img/flags.webp" alt=""></div></div>
     <div class="copy lit" style="--x:7;--y:18;--cw:26;--my:15" data-t="0:o=0,y=8; .36:o=0,y=8; .41:o=1,y=0; .54:o=1; .58:o=0,y=-6">
       <p><span class="zh">然后，上路。开车去西藏。</span><span class="en">Then we hit the road, all the way to Tibet.</span></p>
@@ -421,13 +479,13 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 <section class="scene" id="aug" data-len="3.4" data-name-zh="8 月" data-name-en="Aug" data-bg="0:#4fcfa3,#d2f7e7,#8fe3c4,#06402f">
   <div class="stage">
     <h2 class="sr"><span class="zh">8 月：找工作</span><span class="en">August: Job hunt</span></h2>
-    <div class="sp" style="--x:68;--y:98;--w:62;--mx:52;--my:95;--mw:78" data-d=".3" data-t="0:s=1; .3:s=1.02; .46:x=95; 1:x=95"><img src="img/towers.webp" alt=""></div>
+    <div class="sp" style="--x:68;--y:98;--w:62;--mx:52;--my:91;--mw:78" data-d=".3" data-t="0:s=1; .3:s=1.02; .46:x=95; 1:x=95"><img src="img/towers.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:36;--cw:30;--my:15" data-t="0:o=1; .28:o=1; .38:o=0,y=-6">
       <p class="mo"><span class="zh">8 月</span><span class="en">August</span></p>
       <p><span class="zh">去了一趟广州和深圳。</span><span class="en">A trip to Guangzhou and Shenzhen.</span></p>
     </div>
-    <div class="sp mid word" style="--x:62;--y:22;--w:92;--mx:50;--my:37;--mw:88" data-t="0:o=0,y=22; .4:o=0,y=22; .54:o=1,y=0; 1:o=1,s=1.04"><img class="zh" src="img/w_aug_zh.webp" alt=""><img class="en" src="img/w_aug_en.webp" alt=""></div>
-    <div class="sp" style="--x:62;--y:98;--w:78;--mx:52;--my:96;--mw:96;z-index:3" data-t="0:y=110; .38:y=110; .54:y=0; 1:y=0"><img src="img/fig_laptop.webp" alt=""></div>
+    <div class="sp mid word" style="--x:62;--y:22;--w:92;--mx:50;--my:32;--mw:88" data-t="0:o=0,y=22; .4:o=0,y=22; .54:o=1,y=0; 1:o=1,s=1.04"><img class="zh" src="img/w_aug_zh.webp" alt=""><img class="en" src="img/w_aug_en.webp" alt=""></div>
+    <div class="sp" style="--x:62;--y:98;--w:78;--mx:52;--my:92;--mw:96;z-index:3" data-t="0:y=110; .38:y=110; .54:y=0; 1:y=0"><img src="img/fig_laptop.webp" alt=""></div>
     <div class="sp mid" style="--x:66;--y:65;--w:18;--mw:22;--mx:64;--my:76;z-index:2" data-t="0:o=0; .55:o=0,x=0,y=0,s=.3,r=10; .62:o=1; .84:x=-62,y=-52,s=1.1,r=24; 1:x=-80,y=-70,o=1"><img src="img/plane.webp" alt=""></div>
     <div class="sp mid" style="--x:66;--y:65;--w:16;--mw:20;--mx:64;--my:76;z-index:4" data-t="0:o=0; .62:o=0,x=0,y=0,s=.3,r=10; .7:o=1; .94:x=-46,y=-10,s=1.2,r=8; 1:x=-56,y=-14"><img src="img/plane.webp" alt=""></div>
     <div class="sp mid" style="--x:66;--y:65;--w:15;--mw:18;--mx:64;--my:76;z-index:2" data-t="0:o=0; .68:o=0,x=0,y=0,s=.3,r=20; .76:o=1; 1:x=-22,y=-52,s=1,r=40"><img src="img/plane.webp" alt=""></div>
@@ -441,20 +499,20 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 <section class="scene" id="sep" data-len="7" data-name-zh="9–10 月" data-name-en="Sep–Oct" data-bg="0:#9d86fb,#e7e0ff,#bfb0ff,#24165e; .5:#9d86fb,#e7e0ff,#bfb0ff,#24165e; .62:#2a2168,#4e42a6,#1f184f,#f2efff; 1:#2a2168,#4e42a6,#1f184f,#f2efff">
   <div class="stage">
     <h2 class="sr"><span class="zh">9 月和 10 月：继续</span><span class="en">September and October: Keep going</span></h2>
-    <div class="sp mid word" style="--x:50;--y:24;--w:92;--mx:50;--my:36;--mw:88" data-d=".5" data-t="0:s=1; .08:s=1.02; .15:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_sep_zh.webp" alt=""><img class="en" src="img/w_sep_en.webp" alt=""></div>
+    <div class="sp mid word" style="--x:50;--y:24;--w:92;--mx:50;--my:35;--mw:88" data-d=".5" data-t="0:s=1; .08:s=1.02; .15:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_sep_zh.webp" alt=""><img class="en" src="img/w_sep_en.webp" alt=""></div>
     <!-- teaching -->
-    <div class="sp" style="--x:66;--y:98;--w:92;--mx:52;--my:94;--mw:106;z-index:3" data-d=".2" data-t="0:s=.8,y=0; .1:s=.8; .18:s=1; .24:s=1; .31:x=-170; 1:x=-170"><img src="img/fig_teach.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:98;--w:92;--mx:52;--my:91;--mw:106;z-index:3" data-d=".2" data-t="0:s=.8,y=0; .1:s=.8; .18:s=1; .24:s=1; .31:x=-170; 1:x=-170"><img src="img/fig_teach.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:44;--cw:26;--my:13" data-t="0:o=1; .1:o=1; .14:o=1; .22:o=1; .27:o=0,y=-6">
       <p class="mo"><span class="zh">9–10 月</span><span class="en">Sep–Oct</span></p>
       <p><span class="zh">9 月给教授带了一个月的 discussion，一共四节课。</span><span class="en">In September I taught discussion for a professor: one month, four classes.</span></p>
     </div>
     <!-- lab -->
-    <div class="sp" style="--x:66;--y:92;--w:58;--mx:54;--my:90;--mw:72" data-t="0:x=150; .24:x=150; .32:x=0; .37:x=0; .44:x=-160; 1:x=-160"><img src="img/globe.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:92;--w:58;--mx:54;--my:88;--mw:72" data-t="0:x=150; .24:x=150; .32:x=0; .37:x=0; .44:x=-160; 1:x=-160"><img src="img/globe.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:36;--cw:28;--my:15" data-t="0:o=0,y=8; .27:o=0,y=8; .32:o=1,y=0; .37:o=1; .41:o=0,y=-6">
       <p><span class="zh">加入了新的 lab，开始和新同学一起做研究。</span><span class="en">I joined a new lab and started working with the people in it.</span></p>
     </div>
     <!-- gym -->
-    <div class="sp" style="--x:66;--y:97;--w:54;--mx:52;--my:95;--mw:71" data-t="0:x=150; .38:x=150; .45:x=0; .48:y=-2; .5:y=0,x=0; .57:y=115; 1:y=115,x=0"><img class="lift" src="img/fig_gym.webp" alt=""></div>
+    <div class="sp" style="--x:66;--y:97;--w:54;--mx:52;--my:91;--mw:71" data-t="0:x=150; .38:x=150; .45:x=0; .48:y=-2; .5:y=0,x=0; .57:y=115; 1:y=115,x=0"><img class="lift" src="img/fig_gym.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:38;--cw:26;--my:16" data-t="0:o=0,y=8; .41:o=0,y=8; .45:o=1,y=0; .51:o=1; .55:o=0,y=-6">
       <p><span class="zh">也开始去学校健身房锻炼。</span><span class="en">I started working out at the campus gym, too.</span></p>
     </div>
@@ -488,14 +546,14 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 <section class="scene" id="nov" data-len="4.6" data-fx="confetti" data-fx-range="0,.36" data-name-zh="11 月" data-name-en="Nov" data-bg="0:#ff7eb0,#ffdbe8,#ffa4c7,#5a0f33; .38:#ff7eb0,#ffdbe8,#ffa4c7,#5a0f33; .52:#2b2a72,#7a5bb0,#232058,#fff0fa; 1:#1d1f5c,#5f4ca0,#181a48,#fff0fa">
   <div class="stage">
     <h2 class="sr"><span class="zh">11 月：生日</span><span class="en">November: Birthday</span></h2>
-    <div class="sp mid word" style="--x:64;--y:22;--w:84;--mx:50;--my:36;--mw:90" data-d=".5" data-t="0:s=1; .3:s=1.04; .42:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_nov_zh.webp" alt=""><img class="en" src="img/w_nov_en.webp" alt=""></div>
-    <div class="sp" style="--x:64;--y:92;--w:34;--mx:52;--my:89;--mw:45;z-index:3" data-d=".2" data-t="0:s=1; .32:s=1.03; .46:y=115; 1:y=115"><img src="img/fig_bday.webp" alt=""></div>
+    <div class="sp mid word" style="--x:64;--y:22;--w:84;--mx:50;--my:31.5;--mw:90" data-d=".5" data-t="0:s=1; .3:s=1.04; .42:o=0,y=-14; 1:o=0"><img class="zh" src="img/w_nov_zh.webp" alt=""><img class="en" src="img/w_nov_en.webp" alt=""></div>
+    <div class="sp" style="--x:64;--y:92;--w:34;--mx:52;--my:87;--mw:39;z-index:3" data-d=".2" data-t="0:s=1; .32:s=1.03; .46:y=115; 1:y=115"><img src="img/fig_bday.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:36;--cw:28;--my:15" data-t="0:o=1; .3:o=1; .38:o=0,y=-6">
       <p class="mo"><span class="zh">11 月</span><span class="en">November</span></p>
       <p><span class="zh">过生日，又长大一岁。</span><span class="en">My birthday. One year older.</span></p>
     </div>
-    <div class="sp" style="--x:70;--y:97;--w:86;--mx:62;--my:86;--mw:110" data-t="0:y=115; .4:y=115; .56:y=0; 1:y=0,s=1.05"><img src="img/nyc_night.webp" alt=""></div>
-    <div class="sp" style="--x:46;--y:91;--w:29;--mx:26;--my:89;--mw:40;z-index:4" data-t="0:y=115; .48:y=115; .62:y=0; 1:y=0,s=1.03"><img src="img/fig_hi.webp" alt=""></div>
+    <div class="sp" style="--x:70;--y:97;--w:86;--mx:62;--my:84;--mw:110" data-t="0:y=115; .4:y=115; .56:y=0; 1:y=0,s=1.05"><img src="img/nyc_night.webp" alt=""></div>
+    <div class="sp" style="--x:46;--y:91;--w:29;--mx:26;--my:87;--mw:40;z-index:4" data-t="0:y=115; .48:y=115; .62:y=0; 1:y=0,s=1.03"><img src="img/fig_hi.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:18;--cw:30;--my:13" data-t="0:o=0,y=8; .54:o=0,y=8; .64:o=1,y=0; 1:o=1">
       <p><span class="zh">10 月、11 月、12 月，每个月去一趟纽约，见对象，也吃到了很多好吃的。</span><span class="en">October, November, December: one trip to New York each month, to see my partner and eat very well.</span></p>
     </div>
@@ -506,8 +564,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
 <section class="scene" id="dec" data-len="6" data-fx="snow,gold" data-fx-range="0,.4,.68,1" data-name-zh="12 月" data-name-en="Dec" data-bg="0:#10143c,#3a3f94,#0d1030,#ffffff; .64:#0b0e2c,#2b2f78,#090b24,#ffffff; .7:#ffb40f,#fff0b0,#ffc839,#452a00; 1:#ffb40f,#fff0b0,#ffc839,#452a00">
   <div class="stage">
     <h2 class="sr"><span class="zh">12 月：意想不到</span><span class="en">December: Unexpected</span></h2>
-    <div class="sp" style="--x:60;--y:93;--w:67;--mx:44;--my:86;--mw:84" data-d=".3" data-t="0:s=1; .26:s=1.03; .4:y=125; 1:y=125"><img src="img/xmas.webp" alt=""></div>
-    <div class="sp" style="--x:82;--y:97;--w:35;--mx:74;--my:93;--mw:46;z-index:3" data-d=".45" data-t="0:s=1; .26:s=1.02; .38:y=115; 1:y=115"><img src="img/fig_ny.webp" alt=""></div>
+    <div class="sp tree" style="--x:60;--y:93;--w:67;--mx:44;--my:84;--mw:84" data-d=".3" data-t="0:s=1; .26:s=1.03; .4:y=125; 1:y=125"><img src="img/xmas.webp" alt=""></div>
+    <div class="sp" style="--x:82;--y:97;--w:35;--mx:74;--my:89;--mw:46;z-index:3" data-d=".45" data-t="0:s=1; .26:s=1.02; .38:y=115; 1:y=115"><img src="img/fig_ny.webp" alt=""></div>
     <div class="copy" style="--x:7;--y:36;--cw:30;--my:14" data-t="0:o=1; .25:o=1; .33:o=0,y=-6">
       <p class="mo"><span class="zh">12 月</span><span class="en">December</span></p>
       <p><span class="zh">在纽约，看到了最大的那棵圣诞树。</span><span class="en">In New York, I saw the biggest Christmas tree.</span></p>
@@ -519,7 +577,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('still
       <p><span class="zh">是 5 月留在金门大桥边的那个。</span><span class="en">The one I left by the Golden Gate in May.</span></p>
     </div>
     <div class="sp mid word" style="--x:50;--y:20;--w:112;--mx:50;--my:18;--mw:94;z-index:2" data-t="0:o=0,s=.4,y=24; .67:o=0,s=.4,y=24; .75:o=1,s=1,y=0; 1:s=1.04"><img class="zh" src="img/w_dec_zh.webp" alt=""><img class="en" src="img/w_dec_en.webp" alt=""></div>
-    <div class="sp" style="--x:68;--y:97;--w:62;--mx:50;--my:91;--mw:82;z-index:4" data-t="0:o=0,s=.85,x=-28; .66:o=0,s=.85,x=-28; .672:o=1,s=1.12,x=-28; .69:s=1.16,x=-28; .74:s=1,x=0; 1:s=1.02" data-t-m="0:o=0,s=.85; .66:o=0,s=.85; .672:o=1,s=1.12; .69:s=1.14; .74:s=1; 1:s=1.02"><img src="img/secret.webp" alt=""></div>
+    <div class="sp secret" style="--x:68;--y:97;--w:62;--mx:50;--my:91.5;--mw:76;z-index:4" data-t="0:o=0,s=.85,x=-28; .66:o=0,s=.85,x=-28; .672:o=1,s=1.12,x=-28; .69:s=1.16,x=-28; .74:s=1,x=0; 1:s=1.02" data-t-m="0:o=0,s=.85; .66:o=0,s=.85; .672:o=1,s=1.12; .69:s=1.14; .74:s=1; 1:s=1.02"><img src="img/secret.webp" alt=""></div>
     <div class="copy" style="--x:9;--y:44;--cw:36;--my:26" data-t="0:o=0,y=8; .74:o=0,y=8; .8:o=1,y=0; 1:o=1">
       <p class="big"><span class="zh">隐藏款：<br>Google 实习</span><span class="en">The rare one: a Google internship</span></p>
       <p><span class="zh">12 月，结果终于定了。就在湾区，明年夏天，回到那座桥边。</span><span class="en">In December it was finally settled. It’s in the Bay Area, so next summer I’m going back to that bridge.</span></p>

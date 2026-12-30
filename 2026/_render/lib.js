@@ -195,9 +195,9 @@ void main(){
         o=vec4(0); return; }
       L+=T*env(rd,spec?1.:0.); break; }
     if(b==0) A=1.;
-    vec3 p=ro+rd*t; vec3 n=nrm(p,.0009); if(dot(n,rd)>0.) n=normalize(n-rd*dot(n,rd)*1.01);
+    vec3 p=ro+rd*t; vec3 n=nrm(p,NEPS); if(dot(n,rd)>0.) n=normalize(n-rd*dot(n,rd)*1.01);
     int iid=int(id+.5); Mat m=getM(iid); paint(iid,p,n,m); if(m.e>0.) L+=T*m.c*m.e;
-    float fr=m.s*(.04+.96*pow(1.-max(dot(n,-rd),0.),5.)*(1.-m.r*.75)); float ps=mix(clamp(fr*1.,.0,.9),1.,m.m);
+    float fr=m.s*.04+min(m.s,1.)*.96*pow(1.-max(dot(n,-rd),0.),5.)*(1.-m.r*.75); float ps=mix(clamp(fr*1.,.0,.9),1.,m.m);
     if(rnd()<ps){ T*=mix(vec3(1),m.c,m.m); vec3 rf=reflect(rd,n); rd=normalize(rf+m.r*m.r*1.1*normalize(vec3(rnd(),rnd(),rnd())-.5)*pow(rnd(),.5)); if(dot(rd,n)<0.) rd=reflect(rd,n); ro=p+n*.004; spec=true; }
     else { T*=m.c; vec3 l=coneD(uKeyD,uKeyA); float w=.22; float nl=max((dot(n,l)+w)/(1.+w),0.); if(nl>0.){ float x; vec3 so=p+n*.006; if(march(so,l,20.,70,x)<0.) L+=T*uKeyC*nl*1.05; } rd=cosH(n); ro=p+n*.004; spec=false; }
     if(b>1){ float q=max(T.x,max(T.y,T.z)); if(rnd()>q) break; T/=q; }

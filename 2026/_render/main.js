@@ -1,4 +1,4 @@
-import {TRACE} from './lib.js'; import {S,DEF} from './scenes.js';
+import {TRACE} from './lib.js'; import {S,DEF} from './scenes.js'; import {inflate,PUFF} from './inflate.js';
 const Q=new URLSearchParams(location.search); const list=(Q.get('s')||'').split(',').filter(Boolean); const SPP=+(Q.get('spp')||40), SC=+(Q.get('k')||1);
 const log=m=>{document.getElementById('l').textContent+=m+'\n';return fetch('/log',{method:'POST',body:m});};
 const cv=document.getElementById('c'); const gl=cv.getContext('webgl2',{antialias:false});
@@ -37,8 +37,9 @@ float cracked(float d,vec3 p){ ${part?`if(d>.12) return d; d=max(d,-max(hair(p.x
 `; }
 async function render(name){
   let s=S[name]; if(!s) return log('no scene '+name); s={...DEF,...s}; let tt=null; let W=Math.round(s.w*SC),H=Math.round(s.h*SC);
+  if(s.puff){ const q=inflate(s.puff,edt),tx=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tx); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.data); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v); tt={tex:tx,w:q.w,h:q.h}; s.code=PUFF+s.code; }
   if(s.text){ tt=await textTex(s.text); if(s.text.fit!==0&&!s.code){ s.H=tt.h*1.0; const asp=(tt.w)/(tt.h); W=Math.round(H*asp); s.tgt=[0,0,0]; s.bound=Math.hypot(tt.w,tt.h)/2; s.code=TEXTSCENE(s.text); if(s.text.side) s.paint=`if(p.z<${((t0=>(t0.dep||.15)-(t0.rnd||.075)*.55)(s.text)).toFixed(3)}) m.c=${f3(hex(s.text.side))};`; if(s.text.cols) s.paint=tt.cuts.map((q,i)=>`${i?'else ':''}if(p.x<${(i===tt.cuts.length-1?99:q).toFixed(4)}) m.c=${f3(hex(s.text.cols[i%s.text.cols.length]))};`).join(' ');} if(s.text.crack?.part){ s.step=.6; s.paint=`if(abs(brk(p))<.012) m=Mat(vec3(.37,.44,.65),.8,0.,0.,1.); if(hair(p.xy)<.003) m.c*=.6;`; } if(!s.mats) s.mats={t:s.text.mat}; }
-  const names=Object.keys(s.mats); const defs=names.map((k,i)=>`#define M_${k} ${i+1}`).join('\n')+'\n'+Object.entries(s.def||{}).map(([k,v])=>`#define ${k} ${v}`).join('\n')+`\n#define STEP ${(s.step||.9).toFixed(3)}`;
+  const names=Object.keys(s.mats); const defs=names.map((k,i)=>`#define M_${k} ${i+1}`).join('\n')+'\n'+Object.entries(s.def||{}).map(([k,v])=>`#define ${k} ${v}`).join('\n')+`\n#define STEP ${(s.step||.9).toFixed(3)}\n#define NEPS ${(s.eps||.0009).toFixed(5)}`;
   const mats=names.map((k,i)=>{const m=s.mats[k];return `if(id==${i+1}) return Mat(${f3(hex(m.c))},${(m.r??.5).toFixed(3)},${(m.m||0).toFixed(3)},${(m.e||0).toFixed(3)},${(m.s??1).toFixed(3)});`;}).join('\n');
   const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,TRACE(s.code,mats,s.paint,defs))); gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
   const t0=performance.now(); const acc=gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,acc); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,W,H); const fb=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,acc,0); gl.viewport(0,0,W,H); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);

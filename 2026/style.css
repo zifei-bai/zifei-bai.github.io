@@ -4,7 +4,7 @@
 
 :root{
   --u:1vh;                 /* scene unit, set in app.js so scenes fit any screen */
-  --c0:#f58bb0;--c1:#ffd6e2;--c2:#f9a8c3;--ink:#4d1029;
+  --c0:#2f9df2;--c1:#c9ecff;--c2:#eaf6ff;--ink:#4d1029;
   --halo:rgba(255,248,240,.75); /* soft glow behind text, light or dark to suit the ink; set in app.js */
   --glow:0 1px 1px var(--halo),0 0 9px var(--halo),0 0 26px var(--halo);
   --gut:clamp(16px,2.4vw,36px);
@@ -12,7 +12,7 @@
   --over:0px; /* how far pictures and canvases run on above and below that on a phone, behind the clock and the address bar */
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;background:#f58bb0}
+html{-webkit-text-size-adjust:100%;background:#2f9df2}
 body{position:relative}
 body{font-family:Nunito,"Yuanti SC","YouYuan","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{overflow-x:clip;position:relative;z-index:1}
@@ -70,6 +70,18 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 .scene.off .stage{visibility:hidden}
 .js:not(.still) .scene>.stage{visibility:hidden} .js .scene.last>.stage{visibility:visible} /* only the sky until app.js has laid out the scenes */
 .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%);transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
+/* San Francisco: the bay and the meadow are as wide as any window; the meadow hangs from its far edge */
+.sp.sfw{width:max(calc(var(--w)*var(--u)),104vw)}.sfn img{-webkit-mask:linear-gradient(#000 81%,transparent);mask:linear-gradient(#000 81%,transparent)}.sfw img{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
+#may .sfn{--sw:max(calc(var(--w)*var(--u)),104vw);width:var(--sw);top:calc(75% + var(--sw)/2.8)}.sp.flip img{scale:-1 1}
+.sway{animation:sway 4.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+.flap{animation:bob 2.6s ease-in-out infinite}
+/* the cover: positions in percent of the window, sizes in a unit between its width and its height, so that the pictures cover any window */
+#start{--cu:calc(.35vw + var(--H)*.0055)}
+.sp.c{width:calc(var(--w)*var(--cu))}.sp.mid0{width:calc(var(--w)*min(var(--cu),var(--H)*.0113))}.sp.tall{display:none}
+.rays{position:absolute;inset:calc(var(--over)*-1) 0 0;background:repeating-conic-gradient(from 3deg at 50% 36%,rgba(255,255,255,.34) 0 7.5deg,transparent 7.5deg 15deg);mask:radial-gradient(circle at 50% 36%,transparent 3%,#000 16%,transparent 72%);-webkit-mask:radial-gradient(circle at 50% 36%,transparent 3%,#000 16%,transparent 72%)}
+.beam i{display:block;aspect-ratio:1;background:conic-gradient(from -58deg at 50% 40%,transparent,rgba(255,226,120,.8) 20deg,rgba(255,250,214,.95) 58deg,rgba(255,226,120,.8) 96deg,transparent 116deg);mask:radial-gradient(circle at 50% 40%,#000 6%,transparent 40%);-webkit-mask:radial-gradient(circle at 50% 40%,#000 6%,transparent 40%)}
+#start .hint{z-index:9;color:#4d1029;font-weight:900}
+.ribbon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ribbon text{fill:#fff3da;font-weight:900;text-anchor:middle;font-size:104px;letter-spacing:.03em}.ribbon text.en{font-size:88px;letter-spacing:0}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
 .pan{position:absolute;inset:0;will-change:transform;pointer-events:none}
 .pan .sp{left:calc(var(--px)*var(--u));will-change:auto}
@@ -87,12 +99,13 @@ html[data-lang=en] .big{line-height:1.12;letter-spacing:-.01em}
 
 /* graduation trip */
 .stop{position:absolute;left:calc(50vw + var(--px)*var(--u));bottom:5%;width:calc(88*var(--u));translate:-50% 0}
-.stop img{max-height:74vh;object-fit:contain;object-position:50% 100%}
+.stop img{max-height:calc(var(--H)*.74);object-fit:contain;object-position:50% 100%}
 .stop figcaption{position:absolute;left:50%;bottom:-1%;translate:-50% 0;font-size:clamp(22px,2vw,34px);font-weight:900;line-height:1;white-space:nowrap;text-shadow:var(--glow)}
 
 /* road to Tibet */
-.ground{position:absolute;left:-5vw;right:-5vw;top:78%;bottom:-24vh;background:linear-gradient(#a9c65f,#c9d06c 40%,#d8c374);-webkit-mask:linear-gradient(#000 56%,transparent 96%);mask:linear-gradient(#000 56%,transparent 96%);border-radius:50% 50% 0 0/6vh 6vh 0 0;will-change:transform}
-.road{position:absolute;left:0;right:0;top:7.5vh;height:11vh;background:#5b5f70;box-shadow:inset 0 5px 0 #f3ead4,inset 0 -6px 0 #f3ead4}
+.ph{display:none}
+.ground{position:absolute;left:-5vw;right:-5vw;top:78%;bottom:calc(var(--H)*-.24);background:linear-gradient(#a9c65f,#c9d06c 40%,#d8c374);-webkit-mask:linear-gradient(#000 56%,transparent 96%);mask:linear-gradient(#000 56%,transparent 96%);border-radius:50% 50% 0 0/calc(var(--H)*.06) calc(var(--H)*.06) 0 0;will-change:transform}
+.road{position:absolute;left:0;right:0;top:calc(var(--H)*.075);height:calc(var(--H)*.11);background:#5b5f70;box-shadow:inset 0 5px 0 #f3ead4,inset 0 -6px 0 #f3ead4}
 .road::after{content:"";position:absolute;left:0;right:0;top:50%;height:7px;margin-top:-3px;border-radius:4px;background:repeating-linear-gradient(90deg,#ffd25a 0 calc(9*var(--u)),transparent 0 calc(16*var(--u)));background-position-x:var(--roll,0px)}
 
 .far{opacity:.92}
@@ -145,7 +158,7 @@ html.js:not(.still):not(.flat) .av-still,html.js:not(.still) .ys-still,.dry:not(
 .js:not(.still) #feb .stage{clip-path:inset(0 -100vw -100vh)} /* only the top: the lantern strings would hang into January */
 #mar .copy{top:max(calc(var(--y)*1%),62px)}
 html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!important}
-.hang::before{content:"";position:absolute;left:50%;bottom:97%;width:2px;height:120vh;margin-left:-1px;background:#f2b544}
+.hang::before{content:"";position:absolute;left:50%;bottom:97%;width:2px;height:calc(var(--H)*1.2);margin-left:-1px;background:#f2b544}
 .glow{aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,226,140,.95),rgba(255,170,60,.5) 38%,rgba(255,110,40,0) 100%);z-index:1}
 .lid{transform-origin:50% 25%}
 .gallop{position:relative;animation:gallop .92s ease-in-out infinite;transform-origin:50% 62%}
@@ -162,11 +175,11 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 /* March: the road, then the canyon */
 .drive,.sink{position:absolute;inset:0;pointer-events:none}
 .sink{will-change:transform}
-.sand::before,.rock::before{content:"";position:absolute;left:0;right:0;top:83.6%;height:60vh;background:linear-gradient(#d98a56,#c9743f)} /* what the hills and the range stand on, seen once the piece in front has dropped */
+.sand::before,.rock::before{content:"";position:absolute;left:0;right:0;top:83.6%;height:calc(var(--H)*.6);background:linear-gradient(#d98a56,#c9743f)} /* what the hills and the range stand on, seen once the piece in front has dropped */
 .rock::before{top:79.6%;background:linear-gradient(#a53a26,#7f2a26)}
 .sun{position:absolute;left:58%;top:34%;width:calc(44*var(--u));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 38%,#fffbe6,#ffe9a8 60%,#ffd685)}
 .ground.desert{top:81%;background:linear-gradient(#e9935a,#dc7a42 34%,#cc6637);border-radius:0;-webkit-mask:linear-gradient(#000 66%,transparent 96%);mask:linear-gradient(#000 66%,transparent 96%)}
-.desert .road{top:7vh;height:10.5vh;background:#5d5a68}
+.desert .road{top:calc(var(--H)*.07);height:calc(var(--H)*.105);background:#5d5a68}
 .canyon{position:absolute;inset:0;pointer-events:none}
 .drift{animation:drift 11s ease-in-out infinite alternate}
 @keyframes drift{0%{transform:translateX(-2.2%)}100%{transform:translateX(2.2%)}}
@@ -174,6 +187,7 @@ html[data-lang=en] #feb .word{--w:58!important;--x:27!important;--mw:80!importan
 .vista{top:33%;max-width:none;transform-origin:47.3% 0} /* its top edge is the skyline: a third of the screen stays sky */
 .stand{top:50%;aspect-ratio:16/9;translate:0 -50%}
 .lookout{position:absolute;inset:0;width:100%;height:100%}
+@media (orientation:portrait){.stand::after{content:"";position:absolute;left:0;top:calc(100% - 1px);width:100%;height:20%;background:url(img/lookout.webp) 0 100%/100% 500% no-repeat;transform:scaleY(-1)}} /* the path runs on behind the address bar */
 .walker{position:absolute;left:0;top:0;width:594px;height:640px;transform-origin:0 0}
 .hop{position:absolute;inset:0;transform-origin:50% 99%;will-change:transform}
 .walker canvas{position:absolute;inset:0}
@@ -189,7 +203,7 @@ html.js:not(.still) .look{display:none}
 #may .grad{z-index:2}
 html[data-lang=en] #may .grad{--w:62!important;--x:26!important;--y:16.5!important;--mw:80!important}
 html[data-lang=en] .gcopy{--y:31!important}
-.campus::after{content:"";position:absolute;left:0;top:calc(100% - 1px);width:100%;height:var(--over);background:url(img/campus.webp) 0 100%/100% calc(var(--over)*13.6);transform:scaleY(-1)} /* phones: more lawn behind the address bar */
+.campus::after{content:"";position:absolute;left:0;top:calc(100% - 1px);width:100%;height:calc(var(--over) + var(--H)*.06);background:url(img/campus.webp) 0 100%/100% calc((var(--over) + var(--H)*.06)*13.6);transform:scaleY(-1)} /* phones: more lawn behind the address bar */
 .campus::before{content:"";position:absolute;z-index:-1;top:0;right:98%;width:100%;height:100%;background:url(img/campus.webp) 0 0/100% 100%;transform:scaleX(-1)} /* very wide screens: the low wing carries on to the left */
 @media (orientation:landscape){.campus{left:max(50%,calc(100vw + 5px - var(--w)*var(--u)*.5))}}
 @media (orientation:landscape) and (max-height:500px){html[data-lang] #may .grad{--y:19!important}html[data-lang=zh] #may .grad{--w:32!important}html[data-lang=en] #may .grad{--w:56!important}#may .gcopy{--y:32!important;font-size:15px;line-height:1.4}}
@@ -251,8 +265,8 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 
 /* closing shelf */
 .scene.last{height:auto;min-height:100vh}
-.scene.last .stage{position:relative;height:auto;min-height:100vh}
-.finale{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:clamp(26px,5vh,60px);padding:104px max(var(--gut),5vw) 48px}
+.scene.last .stage{position:relative;height:auto;min-height:var(--H)}
+.finale{min-height:var(--H);display:grid;align-content:center;justify-items:center;gap:clamp(26px,5vh,60px);padding:104px max(var(--gut),5vw) 48px}
 .say{max-width:47rem;text-align:center;font-size:clamp(17px,.6vw + 11px,23px);line-height:1.62}
 .say p{margin-top:.8em;text-wrap:pretty}
 .shelf{list-style:none;padding:0;width:min(1240px,100%);display:grid;grid-template-columns:repeat(10,1fr);background:linear-gradient(#fff5e9,#fff5e9) 0 calc(100% - 34px)/100% 16px no-repeat}
@@ -281,19 +295,25 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 /* phones and portrait windows */
 @media (orientation:portrait){
   .sp{left:calc(var(--mx,var(--x))*1%);top:calc(var(--my,var(--y))*1%);width:calc(var(--mw,var(--w))*var(--u))}
+  #start{--cu:calc(1.14vw + var(--H)*.006)}.sp.c,.sp.mid0{width:calc(var(--mw,var(--w))*var(--cu))}.sp.tall{display:block}.sp.flat{display:none}
+  #may .sfn{--sw:calc(var(--mw)*var(--u));top:calc(77.5% + var(--sw)/2.8)}
   .pan .sp{top:calc(var(--y)*1%)}
   #mar .copy{top:calc(var(--my,12)*1%)}
   .belt .wide{display:none}
   .belt .sp{left:0;top:calc(var(--y)*1%);width:calc(var(--w)*var(--u))}
   .it{left:calc(50% + var(--mx)*var(--u));bottom:calc(var(--my)*1%);width:calc(var(--mw)*var(--u))}
-  .half{width:min(calc(var(--mw)*var(--u)),32.5vh)}
+  .half{width:min(calc(var(--mw)*var(--u)),calc(var(--H)*.29))}
+  .drive{translate:0 calc(var(--H)*-.035)}
   .hint{bottom:calc(18px + var(--over)*.32)} /* clear of the address bar while that is unfolded */
   .copy{left:calc(var(--mx,7)*1%);top:max(calc(var(--my,12)*1%),84px);width:auto;right:7%;max-width:32em}
-  .gush{left:52%;top:86%}
   .copy.center{left:50%;right:auto;width:86vw}
   .mo{margin-bottom:.1em}
+  .ph{display:inline}
+  html[data-lang=zh] #jan .word{--mw:50!important;--my:33.5!important}html[data-lang=zh] #aug .word{--mw:70!important;--my:31!important}html[data-lang=zh] #sep .word{--mw:58!important}html[data-lang=zh] #nov .word{--mw:46!important;--my:31!important}
+  .ground:not(.desert){top:75.5%}
+  #tibet .sp,.far .sp{top:calc(var(--y)*1% - 2.5%)}
   .stop{width:calc(96*var(--u));bottom:12%}
-  .stop img{max-height:62vh}
+  .stop img{max-height:calc(var(--H)*.62)}
   .neet{right:7%;left:7%;width:auto;bottom:13%}
   .neet pre{font-size:clamp(11px,3.2vw,18px)}
   .rail{right:0}.rail a{width:26px;height:27px}.rail i{width:11px;height:10px}
@@ -305,6 +325,8 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .shelf li:last-child img{height:40vw;max-height:240px}
 }
 @media (max-height:500px) and (orientation:landscape){#apr .copy{top:54px}#apr .word{top:83%}#apr .brk.zh{width:88%;margin:auto}}
+@media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#dec .tree{--mw:74!important}#dec .secret{--mw:64!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
+@media (max-height:500px) and (orientation:landscape){.copy.bay{top:52px}.copy.bay.b{top:80px}}
 @media (max-height:500px){.rail{top:calc(50% + 24px);gap:0}.rail a{height:26px}.copy{text-shadow:var(--glow)}}
 @media (max-width:420px){.bar{gap:6px}.chip{padding:10px 12px;font-size:13px}}
 
@@ -336,3 +358,9 @@ html:not(.js) .stand,.still .stand{top:56%}
 html:not(.js) #mar .cw,.still #mar .cw{order:2}
 html:not(.js) #mar .late,.still #mar .late{order:4}
 html:not(.js) .lid,.still .lid{display:none}
+/* the cover stays a picture as it is, only without the box opening */
+html:not(.js) #start .stage,.still #start .stage{display:block;height:var(--H);padding:0;overflow:clip;background:linear-gradient(#2f9df2,#c9ecff 66%,transparent)}
+html:not(.js) #start .sp,.still #start .sp{position:absolute;transform:translate(-50%,-100%)!important}
+html:not(.js) #start .sp.c:not(.mid0),.still #start .sp.c:not(.mid0){width:calc(var(--w)*var(--cu))}
+html:not(.js) #start .mid0,.still #start .mid0{width:calc(var(--w)*min(var(--cu),var(--H)*.0113))}
+@media (orientation:portrait){html:not(.js) #start .sp.c.c,.still #start .sp.c.c{width:calc(var(--mw,var(--w))*var(--cu))}}
