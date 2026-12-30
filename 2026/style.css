@@ -1,10 +1,13 @@
 /* 2026 recap. Standalone: shares nothing with the main site's theme. */
-@font-face{font-family:Nunito;src:url(fonts/Nunito-Bold.otf) format("opentype");font-weight:700;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/Nunito-Black.otf) format("opentype");font-weight:900;font-display:swap}
+/* The letters come with the page, so they look the same on every device. The Chinese font only holds the characters used here (see _render/subset.py). */
+@font-face{font-family:Nunito;src:url(fonts/nunito-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Rounded ZH";src:url(fonts/zh-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+2014,U+2018-201D,U+2026,U+3000-9FFF,U+FF00-FFEF}
+@font-face{font-family:"Rounded ZH";src:url(fonts/zh-900.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+2014,U+2018-201D,U+2026,U+3000-9FFF,U+FF00-FFEF}
 
 :root{
   --u:1vh;                 /* scene unit, set in app.js so scenes fit any screen */
-  --c0:#2f9df2;--c1:#c9ecff;--c2:#eaf6ff;--ink:#4d1029;
+  --c0:#f58bb0;--c1:#ffd6e2;--c2:#f9a8c3;--ink:#4d1029;
   --halo:rgba(255,248,240,.75); /* soft glow behind text, light or dark to suit the ink; set in app.js */
   --glow:0 1px 1px var(--halo),0 0 9px var(--halo),0 0 26px var(--halo);
   --gut:clamp(16px,2.4vw,36px);
@@ -12,9 +15,9 @@
   --over:0px; /* how far pictures and canvases run on above and below that on a phone, behind the clock and the address bar */
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;background:#2f9df2}
+html{-webkit-text-size-adjust:100%;background:#f58bb0}
 body{position:relative}
-body{font-family:Nunito,"Yuanti SC","YouYuan","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{font-family:Nunito,"Rounded ZH","Yuanti SC","YouYuan","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
 main{overflow-x:clip;position:relative;z-index:1}
 img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 a{color:inherit}
@@ -67,21 +70,21 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 .fix{transform:translate3d(0,300%,0);will-change:transform}
 .fix .stage{position:absolute;left:0;top:calc(var(--H)*.2);width:100%;pointer-events:auto}
 @media (pointer:coarse){.fix .stage,.sky::before{transition:height .3s,top .3s}} /* the address bar folds away once: grow with it, do not jump */
-.scene.off .stage{visibility:hidden}
+.js:not(.still) .scene.off:not(.last)>*{display:none} /* chapters out of sight cost nothing: no layers, no pictures in memory */
 .js:not(.still) .scene>.stage{visibility:hidden} .js .scene.last>.stage{visibility:visible} /* only the sky until app.js has laid out the scenes */
 .sp{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));transform:translate(-50%,-100%);transform-origin:50% 100%;will-change:transform,opacity;pointer-events:none}
-/* San Francisco: the bay and the meadow are as wide as any window; the meadow hangs from its far edge */
-.sp.sfw{width:max(calc(var(--w)*var(--u)),104vw)}.sfn img{-webkit-mask:linear-gradient(#000 81%,transparent);mask:linear-gradient(#000 81%,transparent)}.sfw img{-webkit-mask:linear-gradient(#000 90%,transparent);mask:linear-gradient(#000 90%,transparent)}
-#may .sfn{--sw:max(calc(var(--w)*var(--u)),104vw);width:var(--sw);top:calc(75% + var(--sw)/2.8)}.sp.flip img{scale:-1 1}
-.sway{animation:sway 4.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
-.flap{animation:bob 2.6s ease-in-out infinite}
-/* the cover: positions in percent of the window, sizes in a unit between its width and its height, so that the pictures cover any window */
-#start{--cu:calc(.35vw + var(--H)*.0055)}
-.sp.c{width:calc(var(--w)*var(--cu))}.sp.mid0{width:calc(var(--w)*min(var(--cu),var(--H)*.0113))}.sp.tall{display:none}
-.rays{position:absolute;inset:calc(var(--over)*-1) 0 0;background:repeating-conic-gradient(from 3deg at 50% 36%,rgba(255,255,255,.34) 0 7.5deg,transparent 7.5deg 15deg);mask:radial-gradient(circle at 50% 36%,transparent 3%,#000 16%,transparent 72%);-webkit-mask:radial-gradient(circle at 50% 36%,transparent 3%,#000 16%,transparent 72%)}
-.beam i{display:block;aspect-ratio:1;background:conic-gradient(from -58deg at 50% 40%,transparent,rgba(255,226,120,.8) 20deg,rgba(255,250,214,.95) 58deg,rgba(255,226,120,.8) 96deg,transparent 116deg);mask:radial-gradient(circle at 50% 40%,#000 6%,transparent 40%);-webkit-mask:radial-gradient(circle at 50% 40%,#000 6%,transparent 40%)}
-#start .hint{z-index:9;color:#4d1029;font-weight:900}
-.ribbon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ribbon text{fill:#fff3da;font-weight:900;text-anchor:middle;font-size:104px;letter-spacing:.03em}.ribbon text.en{font-size:88px;letter-spacing:0}
+/* San Francisco: the bay and the hill are as wide as any window; the bay hangs from its waterline, the hill from its far edge */
+#may .sfw{--sw:max(calc(var(--w)*var(--u)),104vw);width:var(--sw);top:calc(71% + var(--sw)*.19)}
+#may .sfn{--sw:max(calc(var(--w)*var(--u)),104vw);width:var(--sw);top:calc(61% + var(--sw)*.375)}
+#may .sfw img{--m:linear-gradient(#000 calc(var(--H)*.2 + var(--sw)*.1267),transparent calc(var(--H)*.34 + var(--sw)*.1267 + var(--over)));-webkit-mask:var(--m);mask:var(--m)}
+#may .sfn img{--m:linear-gradient(#000 calc(var(--H)*.31),transparent min(calc(var(--H)*.43 + var(--over)),calc(var(--sw)*.37)));-webkit-mask:var(--m);mask:var(--m)} /* both run out into the colour of the sky's foot, so nothing hangs down into June */
+@media (orientation:landscape){#jun .word{--w:88!important;--y:15!important}html[data-lang=zh] #jun .word{--w:78!important}}
+@media (orientation:portrait) and (min-aspect-ratio:60/100){#aug .word{--my:27.5!important;--mw:76!important}}
+@media (min-aspect-ratio:2/1){#jan .melt{--w:310!important;--y:112!important}} /* very wide windows: the snow has to reach both sides */
+@media (orientation:landscape){html[data-lang=en] #jan .word{--w:72!important;--y:15!important}}
+@media (orientation:landscape){html[data-lang=zh] #jan .word{--w:60!important;--y:15.5!important}html[data-lang=zh] #aug .word{--w:68!important;--y:12.5!important}html[data-lang=en] #aug .word{--w:84!important;--y:11.5!important}html[data-lang=zh] #sep .word{--w:80!important}}
+.squish{animation:squish 3.4s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes squish{0%,58%,100%{transform:none}64%{transform:scale(1.07,.9)}71%{transform:translateY(-3.5%) scale(.95,1.07)}78%{transform:scale(1.05,.94)}85%{transform:scale(.985,1.02)}92%{transform:scale(1.005,.995)}}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
 .pan{position:absolute;inset:0;will-change:transform;pointer-events:none}
 .pan .sp{left:calc(var(--px)*var(--u));will-change:auto}
@@ -295,8 +298,8 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 /* phones and portrait windows */
 @media (orientation:portrait){
   .sp{left:calc(var(--mx,var(--x))*1%);top:calc(var(--my,var(--y))*1%);width:calc(var(--mw,var(--w))*var(--u))}
-  #start{--cu:calc(1.14vw + var(--H)*.006)}.sp.c,.sp.mid0{width:calc(var(--mw,var(--w))*var(--cu))}.sp.tall{display:block}.sp.flat{display:none}
-  #may .sfn{--sw:calc(var(--mw)*var(--u));top:calc(77.5% + var(--sw)/2.8)}
+  #may .sfw{--sw:calc(var(--mw)*var(--u));top:calc(65% + var(--sw)*.19)}
+  #may .sfn{--sw:calc(var(--mw)*var(--u));top:calc(64% + var(--sw)*.375)}
   .pan .sp{top:calc(var(--y)*1%)}
   #mar .copy{top:calc(var(--my,12)*1%)}
   .belt .wide{display:none}
@@ -309,7 +312,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .copy.center{left:50%;right:auto;width:86vw}
   .mo{margin-bottom:.1em}
   .ph{display:inline}
-  html[data-lang=zh] #jan .word{--mw:50!important;--my:33.5!important}html[data-lang=zh] #aug .word{--mw:70!important;--my:31!important}html[data-lang=zh] #sep .word{--mw:58!important}html[data-lang=zh] #nov .word{--mw:46!important;--my:31!important}
+  html[data-lang=zh] #jan .word{--mw:50!important;--my:33.5!important}html[data-lang=zh] #aug .word{--mw:70!important}html[data-lang=zh] #sep .word{--mw:58!important}html[data-lang=zh] #nov .word{--mw:46!important;--my:31!important}
   .ground:not(.desert){top:75.5%}
   #tibet .sp,.far .sp{top:calc(var(--y)*1% - 2.5%)}
   .stop{width:calc(96*var(--u));bottom:12%}
@@ -325,8 +328,9 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .shelf li:last-child img{height:40vw;max-height:240px}
 }
 @media (max-height:500px) and (orientation:landscape){#apr .copy{top:54px}#apr .word{top:83%}#apr .brk.zh{width:88%;margin:auto}}
-@media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#dec .tree{--mw:74!important}#dec .secret{--mw:64!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
+@media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#dec .tree{--mw:74!important}#dec .secret{--mw:72!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
 @media (max-height:500px) and (orientation:landscape){.copy.bay{top:52px}.copy.bay.b{top:80px}}
+@media (max-height:500px) and (orientation:landscape){.hint{left:auto;right:84px;translate:none}}
 @media (max-height:500px){.rail{top:calc(50% + 24px);gap:0}.rail a{height:26px}.copy{text-shadow:var(--glow)}}
 @media (max-width:420px){.bar{gap:6px}.chip{padding:10px 12px;font-size:13px}}
 
@@ -358,9 +362,10 @@ html:not(.js) .stand,.still .stand{top:56%}
 html:not(.js) #mar .cw,.still #mar .cw{order:2}
 html:not(.js) #mar .late,.still #mar .late{order:4}
 html:not(.js) .lid,.still .lid{display:none}
-/* the cover stays a picture as it is, only without the box opening */
-html:not(.js) #start .stage,.still #start .stage{display:block;height:var(--H);padding:0;overflow:clip;background:linear-gradient(#2f9df2,#c9ecff 66%,transparent)}
-html:not(.js) #start .sp,.still #start .sp{position:absolute;transform:translate(-50%,-100%)!important}
-html:not(.js) #start .sp.c:not(.mid0),.still #start .sp.c:not(.mid0){width:calc(var(--w)*var(--cu))}
-html:not(.js) #start .mid0,.still #start .mid0{width:calc(var(--w)*min(var(--cu),var(--H)*.0113))}
-@media (orientation:portrait){html:not(.js) #start .sp.c.c,.still #start .sp.c.c{width:calc(var(--mw,var(--w))*var(--cu))}}
+/* the cover stays a picture as it is */
+html:not(.js) #start,.still #start{--u:min(1vh,.66vw)}
+html:not(.js) #start .stage,.still #start .stage{display:block;height:var(--H);padding:0;overflow:clip}
+html:not(.js) #start .sp,.still #start .sp{position:absolute;width:calc(var(--w)*var(--u));transform:translate(-50%,-100%)!important}
+html:not(.js) #start .sp.mid,.still #start .sp.mid{transform:translate(-50%,-50%)!important}
+html:not(.js) #start .copy,.still #start .copy{position:absolute;width:min(calc(var(--cw)*1vw),34em)}
+@media (orientation:portrait){html:not(.js) #start,.still #start{--u:min(1vw,.6vh)}html:not(.js) #start .sp,.still #start .sp{width:calc(var(--mw)*var(--u))}html:not(.js) #start .copy,.still #start .copy{width:auto}}
