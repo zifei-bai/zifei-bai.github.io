@@ -450,7 +450,7 @@
       if (s.live !== live) { s.live = live; s.el.classList.toggle('off', !live); }
       if (y >= s.top - vh * .5) cur = s;
       // a stage is still while its chapter runs, and is pushed up by the next one
-      const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.fix.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; }
+      const at = e > 0 ? Math.min(e, 3) : x > 0 ? -Math.min(x, 3) : 0; if (s.at !== at && !s.last) { s.at = at; s.fix.style.transform = `translate3d(0,${(at * vh).toFixed(1)}px,0)`; const o = over ? (1 - ease(clamp((x - .86) / .13))).toFixed(3) : ''; if (s.o !== o) { s.o = o; s.fix.style.opacity = o; } } // on phones the foot of a chapter would stay in view behind the clock: gone by the time the next one has arrived
       if (!live) continue;
       const p = prog(s), shift = e > 0 ? e : x > 0 ? -x : 0; s.p = p;
       for (const it of s.items) {
