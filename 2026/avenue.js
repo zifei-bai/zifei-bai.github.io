@@ -111,10 +111,11 @@ void main(){
 const FILL = [`#version 300 es
 in vec3 aPos; void main(){ gl_Position=vec4(aPos.xy,0.,1.); }`, HEAD + `uniform float uA; void main(){ o=vec4(mix(sky(),vec3(1.),.78),1.)*uA; }`];
 
-const picture = (src, o) => fetch(new URL(src, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => createImageBitmap(b, o));
+const file = (src, o) => fetch(new URL(src, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => createImageBitmap(b, o));
 const rest = () => new Promise(r => requestAnimationFrame(() => r()));
 
-export default async function avenue(canvas) {
+export default async function avenue(canvas, url = s => s) { // url: where a picture lies in memory
+  const picture = (src, o) => file(url(src), o).catch(() => file(src, o));
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) return null;
   const build = ([v, f]) => {
     const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); });

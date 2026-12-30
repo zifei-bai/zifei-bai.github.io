@@ -16,6 +16,19 @@ Safari on the iPhone shows a strip above and below the page, about 60 pixels eac
 
 `car_front` is the car of the avenue seen from the front, for the drive from Yellowstone to Salt Lake City. The small Golden Gate on the coast of `map_us` is `bridge.webp`, scaled down and pasted in with a soft shadow. Both car trips use the same road, listed as points in `PLAN` in `app.js`; the length of May and the places in `PLAN` are in screens.
 
-## The flight home to Beijing
+## Everything is loaded before the page opens
+The cover (`y2026`, `sbox`) stands there at once with a progress bar and does not scroll. `app.js` (`gate`) then fetches all pictures for the
+chosen language, about 5 MB, and opens the page when the last one is here; the lettering of the other language follows.
+`light.py` makes AVIF copies (kept in `_render/avif`, not in the repository), `pack.py` puts them one after the other into a few files in
+`pack/` and writes the list `#packs` into `index.html`. In the page they live in memory: `url('img/name.webp')` gives the address there.
+A picture that a script or a style asks for, not an `<img>`, has to be named in `MORE` in `pack.py`.
+A pack is resumed where the line broke. The single `.webp` files stay for browsers without AVIF, for the page without script or motion, and
+when packs do not arrive. After half a minute without a single byte the page opens anyway.
+`python _render/stamp.py` does all of this; run it before every publish.
 
-First stop of June (`t-home` in `../tibet.js`). `bj_map` was painted in ChatCut over an outline drawn from coordinates (no borders between countries). `bj_hall` is the Hall of Supreme Harmony from ChatCut, cut free of its surroundings: the same picture is the tiny mark on the map and the big palace, so it can grow without a cut. `bj_wall` is a piece of the palace wall that repeats sideways without a seam, `bj_floor` a stone court drawn in perspective, long enough for a phone held upright; both are measured in the same units as the palace (1279 wide). `me_home` is the figure with the suitcase. `bj_still` shows both moments to visitors without motion.
+## The flight home to Beijing
+The last part of May, `#home` in `index.html`, moved by `home.js`; `data-part="may"` gives it the box of May in the rail.
+`bj_map` is the globe over the Pacific, `bj_tiantan` a small Temple of Heaven that only marks the city. Behind the clouds lies the living room:
+`bj_room` (2192 x 1408, the last 64 added by hand to finish the leaves of the plant; `bj_side_l` and `bj_side_r` go on with plain wall and floor on very wide screens; `LAMP` and `PANE` in `home.js` say where its lamp and its window are, `LINE` where the wall meets the floor), `bj_sofa`
+in front of it. The evening before the lamp is lit is a dark layer with a hole at the window; wall and floor go on in plain colour on phones.
+`bj_still` is a screenshot of the room for the page without motion.

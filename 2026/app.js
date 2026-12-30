@@ -2,19 +2,22 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=2c3b540c', tibet: './tibet.js?v=a239a6d3', previews: 'previews.json?v=f9e6c0fb' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=967fae88', tibet: './tibet.js?v=cc1c2fcb' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const real = e => e.complete && e.naturalWidth > 0 && !e.dataset.lo; // the picture itself is there, not its blurred preview
+  const real = e => e.complete && e.naturalWidth > 0;
+  // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
+  const bag = {}, url = src => bag[src.replace(/^img\/|\.webp$/g, '')] || src;
   // one part that fails must never stop the rest of the page
   // now and then a browser draws a picture on a canvas as nothing although it has arrived: draw it very small first and look
   const solid = (() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d', { willReadFrequently: true }); return e => { g.clearRect(0, 0, 8, 8); g.drawImage(e, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; for (let i = 3; i < 256; i += 4) if (d[i] > 9) return true; return false; }; })();
   let told = false; const safe = f => { try { return f(); } catch (e) { if (!told) { told = true; console.warn('2026', e); } return false; } };
-  document.addEventListener('load', ev => { const e = ev.target; if (e.tagName === 'IMG' && e.dataset.lo && !e.src.startsWith('data:')) { delete e.dataset.lo; kick(); } }, true);
-  // a picture that did not arrive is asked for again
-  document.addEventListener('error', ev => { const e = ev.target, n = +(e.dataset && e.dataset.again || 0), u = e.tagName === 'IMG' && e.getAttribute('src'); if (!u || u.startsWith('data:') || n > 5) return; e.dataset.again = n + 1; setTimeout(() => { if (e.getAttribute('src') === u) e.src = u; }, 700 * 2 ** n); }, true);
+  // a picture that did not arrive is asked for again, one that cannot be read from memory is fetched as a file
+  document.addEventListener('error', ev => {
+    const e = ev.target, n = +(e.dataset && e.dataset.again || 0), u = e.tagName === 'IMG' && e.getAttribute('src'); if (!u || u.startsWith('data:') || n > 5) return; e.dataset.again = n + 1;
+    if (u.startsWith('blob:')) { const k = Object.keys(bag).find(k => bag[k] === u); if (k) e.src = `img/${k}.webp`; return; }
+    setTimeout(() => { if (e.getAttribute('src') === u) e.src = u; }, 700 * 2 ** n);
+  }, true);
   const ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
-
-  let files = null;
 
   /* ---------- language ---------- */
   // light glow behind dark text, dark glow behind light text
@@ -23,7 +26,7 @@
   const setLang = l => {
     root.dataset.lang = l; root.lang = l === 'zh' ? 'zh-CN' : 'en';
     try { localStorage.setItem('zb2026-lang', l); } catch (e) {}
-    $$('#rail a').forEach(a => a.setAttribute('aria-label', a.dataset[l])); if (files) files.pump();
+    $$('#rail a').forEach(a => a.setAttribute('aria-label', a.dataset[l])); dispatchEvent(new Event('lang'));
   };
   $('#lang').addEventListener('click', () => setLang(root.dataset.lang === 'zh' ? 'en' : 'zh'));
 
@@ -64,11 +67,12 @@
 
   /* ---------- chapter boxes ---------- */
   const rail = $('#rail'), dots = ['#ff5b8f', '#4a9be6', '#ffb62e', '#f2632b', '#5f74b8', '#ffc21a', '#e8392f', '#17b48a', '#7a5cf0', '#ff5f9e', '#ffb300', '#ff7a55'];
-  scenes.forEach((s, i) => {
+  scenes.filter(s => !s.el.dataset.part).forEach((s, i) => {
     const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.zh = s.el.dataset.nameZh; a.dataset.en = s.el.dataset.nameEn; a.style.setProperty('--dot', dots[i]);
     a.innerHTML = `<i></i><em aria-hidden="true"><span class="zh">${a.dataset.zh}</span><span class="en">${a.dataset.en}</span></em>`;
     rail.append(a); s.dot = a;
   });
+  scenes.forEach(s => { s.month = s.el.dataset.part || s.id; s.dot ??= scenes.find(q => q.id === s.month).dot; });
   setLang(root.dataset.lang);
 
   /* ---------- layout ---------- */
@@ -85,7 +89,7 @@
     over = portrait && touch.matches ? clamp(Math.max(screen.height, screen.width) - vh - 56, 64, 112) : 0; root.style.setProperty('--over', over + 'px');
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); tibet.size(); pageH = root.scrollHeight;
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); home.size(); tibet.size(); pageH = root.scrollHeight;
     scenes.forEach(plan); fx.size(); party.size(); kick();
   };
 
@@ -194,7 +198,7 @@
     const first = [vista, $('img', stand)]; // the raised arms are two big sheets: the canyon and the lookout go before them
     const load = () => {
       if (asked || !first.every(real)) return; asked = true;
-      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = `img/arms_${i + 1}.webp`; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); }
+      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = url(`img/arms_${i + 1}.webp`); im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); }
     };
     const show = f => {
       const s = sheets[f / 15 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 15;
@@ -234,7 +238,7 @@
     const size = [[601,132,74],[608,228,85],[701,233,85],[518,216,85],[559,230,85],[692,226,85],[566,134,74],[764,224,85],[449,217,85],[594,213,85],[633,230,85],[529,125,74]]; // width, height, letter height
     const N = size.length, GAP = 1.95, SEEN = 5.2; let T = GAP * 4.6, F = 0, loaded = false;
     const el = size.map(([w, , k]) => { const e = new Image(); e.alt = ''; e.decoding = 'async'; e.style.setProperty('--n', w / k); box.append(e); return e; });
-    const load = () => { if (!loaded) { loaded = true; el.forEach((e, i) => { e.src = `img/no_${i + 1}.webp`; }); } };
+    const load = () => { if (!loaded) { loaded = true; el.forEach((e, i) => { e.src = still ? `img/no_${i + 1}.webp` : url(`img/no_${i + 1}.webp`); }); } };
     const put = (i, x, y, s, r, o) => { const st = el[i].style; if (o < .004) { st.opacity = 0; return; } const [w, h, k] = size[i]; st.transform = `translate3d(${(x - w * F / k / 2).toFixed(1)}px,${(y - h * F / k / 2).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`; st.opacity = o.toFixed(3); };
     // from the phone (sx, sy) past the hair and to the right, to a place above the head (hx, hy): larger and fainter all the way
     const rise = (i, sx, sy, hx, hy) => {
@@ -345,7 +349,7 @@
       if (path && lane) { const d = 'M' + path.map(q => (q[0] * 1600).toFixed(1) + ' ' + (q[1] * 900).toFixed(1)).join('L'); $$('path', lane).forEach(e => { e.setAttribute('d', d); if (!e.hasAttribute('mask')) { e.setAttribute('pathLength', 1); e.style.strokeDasharray = '1 2'; } }); }
       let W = 0, H = 0, Y = 0; if (!still) [box, plane, dim, lane, mcar].forEach(e => e && vis(e, false));
       return {
-        load() { map.loading = 'eager'; map.src = map.dataset.src; map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {})); },
+        load() { map.loading = 'eager'; map.src = url(map.dataset.src); map.decode().catch(() => {}); [plane, dim].forEach(e => e.decode().catch(() => {})); },
         soft(o) { box.style.opacity = o; },
         size() { W = portrait ? Math.max((vh + over) * 1.34, vw * 1.2) : Math.max(vw * 1.1, vh * 1.6); H = W * RATIO; const low = Math.max(vh, box.offsetHeight) + over - H; Y = Math.max(low, Math.min(vh * .2 - H * .12, vh * .79 - H * B[1])); map.style.width = W + 'px'; if (lane) { lane.style.width = W + 'px'; lane.style.height = H + 'px'; } pins.forEach(q => { q.i.style.transform = `translate(${(q.tip[0] * W).toFixed(1)}px,${(-q.tip[1] * H).toFixed(1)}px)`; if ('side' in q.e.dataset) $('b', q.e).style.top = portrait ? (-q.tip[1] * H - U * 15).toFixed(1) + 'px' : ''; }); },
         draw(v, T) {
@@ -385,7 +389,7 @@
       load(v) {
         if (v < 8 && !legs[0].asked) { legs[0].asked = true; legs[0].load(); }
         if (asked) return; asked = true;
-        cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import(FILES.avenue).then(m => m.default(cv)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
+        cv.addEventListener('gone', noGl); cv.addEventListener('novalley', () => { dull = true; }); import(FILES.avenue).then(m => m.default(cv, url)).then(c => { if (c) { city = c; kick(); } else noGl(); }).catch(e => { console.warn('avenue', e); noGl(); });
       },
       size() { legs.forEach(l => l.size()); }, clouds: () => !!city,
       draw(p, dt, step, c) {
@@ -412,9 +416,9 @@
     puffs.slice(0, 4).forEach(p => water.append(p.e)); // some steam in front of the water
     return {
       load(v) { // the ground, then the set in front of the visitor, then the others
-        if (asked) return; asked = true; [...lays, ...gnds].forEach(l => { l.e.style.backgroundImage = `url(img/${l.e.dataset.img}.webp)`; }); const here = v < 22.9 ? 0 : v < 25.8 ? 1 : 2, turn = [[], [], [], []];
+        if (asked) return; asked = true; [...lays, ...gnds].forEach(l => { l.e.style.backgroundImage = `url(${url(`img/${l.e.dataset.img}.webp`)})`; }); const here = v < 22.9 ? 0 : v < 25.8 ? 1 : 2, turn = [[], [], [], []];
         $$('img[data-src]', box).forEach(e => { const b = e.closest('.set'), a = e.closest('.water') ? 1 : b ? +b.dataset.at : 0; turn[Math.ceil(Math.abs(a - here))].push(e); });
-        turn.reduce((p, q) => p.then(() => Promise.all(q.map(e => { e.loading = 'eager'; e.src = e.dataset.src; return e.decode().catch(() => {}); })).then(() => { if (q.length) { first = true; kick(); } })), Promise.resolve());
+        turn.reduce((p, q) => p.then(() => Promise.all(q.map(e => { e.loading = 'eager'; e.src = url(e.dataset.src); return e.decode().catch(() => {}); })).then(() => { if (q.length) { first = true; kick(); } })), Promise.resolve());
       }, ready: () => first,
       size() {
         D = vw * (portrait ? 1.55 : 1.28); up = portrait ? vh * .075 : 0; const crest = vh * (portrait ? .43 : .455);
@@ -449,14 +453,14 @@
     };
   })();
 
-  /* ---------- June and July: in a file of its own, fetched when the year gets near it ---------- */
-  const tibet = (() => {
+  /* ---------- the flight home and the summer: each in a file of its own ---------- */
+  const part = (file, id) => {
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
-      size: fit, load() { if (asked) return; asked = true; import(FILES.tibet + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $('#jun .stage'), clamp, mix, ease, still }); fit(); kick(); }).catch(e => { console.warn('tibet', e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
+      size: fit, load() { if (asked) return; asked = true; return import(FILES[file] + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $(`#${id} .stage`), clamp, mix, ease, still, url }); fit(); kick(); }).catch(e => { console.warn(file, e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
       draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
     };
-  })();
+  }, home = part('home', 'home'), tibet = part('tibet', 'jun');
 
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
@@ -481,38 +485,54 @@
   // unpack the pictures of a sprite shortly before it comes in, not in the middle of a scroll
   const warm = it => { (it.pics ??= $$('img', it.e)).forEach(e => { if (real(e) && e.offsetParent) e.decode().catch(() => {}); }); };
 
-  /* ---------- pictures: the nearest first, a few at a time; the rest of the year follows once the page has settled ---------- */
-  files = (() => {
-    const slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType)), fly = new Set(); let rest = false;
-    const Q = still ? [] : scenes.flatMap(s => $$('img[loading=lazy]:not([data-src]):not(.ys-still):not(.av-still)', s.el).filter(e => !(e.complete && e.naturalWidth)).map(e => ({ e, s, src: e.getAttribute('src'), it: [...s.items.filter(i => i.e.contains(e)), ...(e.closest('[data-near]') ? [{ when: [e.closest('[data-near]').dataset.near.split(',').map(Number)] }] : [])], // data-near: from which to which screen of the chapter a set is on
-      lang: e.closest('.zh') ? 'zh' : e.closest('.en') ? 'en' : '' })));
-    // the browser would fetch a whole chapter at once when it opens; without an address it has to wait for its turn here
-    Q.forEach(q => { q.e.removeAttribute('src'); q.e.loading = 'eager'; });
-    // until then a tiny blurred copy stands in, so that no page is ever empty on a slow line
-    const blur = (e, src) => { const p = looks && looks[src.replace(/^img\/|\.webp$/g, '')]; if (!p || e.getAttribute('src')) return; e.dataset.lo = 1; e.src = 'data:image/webp;base64,' + p; };
-    let looks = null; const look = n => fetch(FILES.previews).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { looks = j; [...Q, ...fly].forEach(q => blur(q.e, q.src)); $$('img[data-src]').forEach(e => blur(e, e.dataset.src)); kick(); }).catch(() => { if (n < 5) setTimeout(look, 1000 * 2 ** n, n + 1); });
-    if (!still) addEventListener('load', () => { look(0); if (!slow) [FILES.tibet, FILES.avenue].forEach(m => import(m).catch(() => {})); });
-    const cost = q => { // how many screens away
-      const v = pos(q.s); let a = 0, b = q.s.screens + 1; for (const i of q.it) if (i.when) { if (!i.when.length) return 1e3; const w = i.when.find(w => w[1] > v) || i.when[i.when.length - 1]; a = Math.max(a, w[0]); b = Math.min(b, i.when[i.when.length - 1][1]); }
-      return v < a ? a - v : v > b ? (v - b) * 2 + 1 : 0;
+  /* ---------- loading: everything first, then the page opens ---------- */
+  // the pictures travel in a few packs (_render/pack.py), read from the list #packs: [file, bytes, language, [[name, bytes], ...]]
+  const gate = still ? null : (() => {
+    const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, got: 0, done: false })), bar = $('#load'), fill = $('i i', bar), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
+    let shut = true, ready = false, full = 0, news = performance.now(), any = false, dry = false; // any: some pack has begun to arrive; dry: packs cannot be had here
+    const need = p => !p.l || p.l === root.dataset.lang, wait = ms => new Promise(r => setTimeout(r, ms)), rest = n => wait(Math.min(4000, 350 * 2 ** n));
+    // without an address the browser asks for nothing: each <img> gets the one in memory once its pack is here
+    const own = {}; $$('.scene img[loading=lazy]:not([data-src])').forEach(e => { const k = (e.getAttribute('src') || '').replace(/^img\/|\.webp$/g, ''); if (/^(y2026|sbox)$/.test(k)) e.loading = 'eager'; if (!names.has(k)) return; (own[k] ??= []).push(e); e.removeAttribute('src'); e.loading = 'eager'; });
+    const put = (k, blob) => { if (blob) bag[k] = URL.createObjectURL(blob); if (blob && /^(lookout|campus|tb_kdoor)$/.test(k)) root.style.setProperty('--i-' + k, `url(${bag[k]})`); (own[k] || []).forEach(e => { e.src = url(`img/${k}.webp`); }); };
+    const show = () => {
+      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; fill.style.transform = `scaleX(${k / 100})`; bar.setAttribute('aria-valuenow', k); }
     };
-    const pump = () => {
-      if (!vh || document.hidden) return; // a page in a background tab leaves the line to the one that is looked at
-      for (const q of fly) if (!q.far && cost(q) > 12) { q.stop(); Q.push(q); } // left behind by a jump: make room for what is on the screen
-      while (Q.length && fly.size < 8) {
-        const now = performance.now(); let best = -1, min = 1e9; for (let i = 0; i < Q.length; i++) { if (Q[i].wait > now) continue; if (Q[i].lang && Q[i].lang !== root.dataset.lang) continue; const c = cost(Q[i]); if (c < min) { min = c; best = i; } }
-        if (best < 0 || (min > 1.3 && [...fly].some(q => cost(q) < .3)) || (min > 5 && (!rest || slow || fly.size > 2))) return; // what is on the screen has the line to itself
-        const q = Q.splice(best, 1)[0], { e } = q, near = min < 2.5; fly.add(q); q.far = min > 12;
-        // fetched beside the page and put in when it is complete: the preview stays until then. What fails or hangs is tried again
-        const im = new Image(), t = setTimeout(() => im.onerror(), Math.min(9e4, 2e4 * 2 ** (q.n || 0))); q.stop = () => { clearTimeout(t); fly.delete(q); im.onload = im.onerror = null; im.removeAttribute('src'); };
-        im.onload = () => { clearTimeout(t); if (!fly.delete(q)) return; delete e.dataset.lo; e.src = q.src; if (near) e.decode().catch(() => {}); e.decode().then(kick, kick); pump(); kick(); };
-        im.onerror = () => { q.stop(); const n = q.n = (q.n || 0) + 1, w = 600 * 2 ** Math.min(n, 6); q.wait = performance.now() + w; Q.push(q); setTimeout(pump, w + 20); pump(); };
-        im.fetchPriority = min < 1.5 ? 'high' : 'low'; im.src = q.src;
+    // one pack. What has arrived is kept when the line breaks: only the rest is asked for again. A pack that cannot be had is replaced by its single files
+    const pack = async (p, avif) => {
+      if (avif) {
+        const buf = new Uint8Array(p.n); let at = 0;
+        for (let bad = 0; bad < 7 && at < p.n && !dry;) {
+          const from = at, stop = new AbortController(); let t; const calm = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 15000); }; calm();
+          try {
+            const r = await fetch('pack/' + p.f, { signal: stop.signal, cache: at ? 'no-store' : 'force-cache', headers: at ? { Range: `bytes=${at}-` } : {} }); if (!r.ok) throw r.status; if (at && r.status !== 206) at = 0;
+            const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; if (at + value.length > p.n) { at = 0; throw 'size'; } buf.set(value, at); at += value.length; p.got = Math.max(p.got, at); any = true; news = performance.now(); calm(); show(); }
+          } catch (e) { if (at < p.n) console.warn(p.f, String(e)); if (!any && (e > 399 || await fetch('img/pin.webp', { cache: 'no-store' }).then(r => r.ok, () => false))) dry = true; } finally { clearTimeout(t); }
+          if (at < p.n) { bad = at > from ? 0 : bad + 1; if (!dry) await rest(bad); }
+        }
+        if (at === p.n) { let o = 0; for (const [k, n] of p.list) { put(k, new Blob([buf.subarray(o, o + n)], { type: 'image/avif' })); o += n; } p.done = true; return; }
       }
+      p.got = 0; const L = [...p.list], one = async () => { for (let q; (q = L.shift());) { let b = null; for (let n = 0; n < 7 && !b; n++) { if (n) await rest(n); b = await fetch(`img/${q[0]}.webp`).then(r => r.ok ? r.blob() : null).catch(() => null); } put(q[0], b); p.got += q[1]; news = performance.now(); show(); } };
+      await Promise.all([one(), one(), one(), one()]); p.got = p.n; p.done = true;
     };
-    addEventListener('load', () => setTimeout(() => { rest = true; pump(); }, 1500)); return { pump };
+    const open = () => {
+      if (!shut) return; shut = false; ready = true; show(); root.classList.add('open'); root.classList.remove('wait'); measure(); const s = by[location.hash.slice(1)]; scrollTo({ top: s ? s.el.offsetTop + 2 : 0, behavior: 'instant' }); kick();
+    };
+    // the smallest picture there is, to see whether this browser can read AVIF
+    const can = () => { const i = new Image(); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGobWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAALGlsb2MAAAAARAAAAgABAAAAAQAAAdAAAAAbAAIAAAABAAAB6wAAABIAAABCaWluZgAAAAAAAgAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAGmluZmUCAAAAAAIAAGF2MDFBbHBoYQAAAAAaaXJlZgAAAAAAAAAOYXV4bAACAAEAAQAAANdpcHJwAAAAsWlwY28AAAAUaXNwZQAAAAAAAAACAAAAAgAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAATY29scm5jbHgAAgACAAGAAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAOcGl4aQAAAAABCAAAAAxhdjFDgQAcAAAAADhhdXhDAAAAAHVybjptcGVnOm1wZWdCOmNpY3A6c3lzdGVtczphdXhpbGlhcnk6YWxwaGEAAAAAHmlwbWEAAAAAAAAAAgABBAECgwQAAgQFBocIAAAANW1kYXQKCBgANsgQEAwgMg8cgAAAWAAAAACv7KrxS4AKBxgANtgQEA0yBxyAAAFgBA8='; return i.decode().then(() => i.naturalWidth > 0, () => false); };
+    const run = async () => {
+      const avif = await can(), L = [...packs.filter(need), ...packs.filter(p => !need(p))], first = packs.filter(need);
+      const next = async only => { for (;;) { const i = L.findIndex(p => !only || first.includes(p)); if (i < 0) return; await pack(L.splice(i, 1)[0], avif); } };
+      const code = Promise.all([home.load(), tibet.load(), import(FILES.avenue).catch(() => {})]);
+      await Promise.all([next(true), next(true), next(true), next(true)]); await code;
+      await Promise.race([Promise.all($$('#start img,#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
+      open(); next(false); // the lettering of the other language follows
+    };
+    addEventListener('lang', show); show(); run().catch(e => { console.warn('gate', e); open(); });
+    // a line that is dead must not lock the page for ever: it opens after half a minute without a single byte, and what is missing goes on loading
+    const dead = setInterval(() => { if (!shut) clearInterval(dead); else if (!document.hidden && performance.now() - news > 30000) open(); }, 2000); document.addEventListener('visibilitychange', () => { news = performance.now(); });
+    return { get shut() { return shut; } };
   })();
-  let asked = -9; const paint = t => {
+  const paint = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const goal = scrollY, gap = goal - y; const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
     mx += (tmx - mx) * .07; my += (tmy - my) * .07;
@@ -545,7 +565,6 @@
       if (a > fxA) { fxKind = k; fxA = a; fxAmt = .55 + .45 * ease(clamp((s.p - lo) / Math.max(.01, hi - lo) * 2)); }
     });
     fx.draw(fxKind, fxAmt, fxA, y - ly, dt); const ly0 = ly; ly = y;
-    if (Math.abs(y - asked) > vh * .25) { asked = y; files.pump(); }
     // set pieces
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) safe(() => { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; });
@@ -556,11 +575,12 @@
     const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
     if (by.may.live) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
     if (by.sep.live) safe(() => neet(clamp((prog(by.sep) - .64) / .17)));
+    const hv = pos(by.home); if (hv > -9 && hv < by.home.screens + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
     const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
-    if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', s === cur); if (s === cur) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
+    if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { if (s.id !== s.month) return; const on = s.id === cur.month; s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', on); if (on) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
@@ -582,8 +602,7 @@
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', measure); addEventListener('load', measure);
   // back in front: phones may have thrown away what was drawn on the canvases, and the downloads go on
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!still) { measure(); dispatchEvent(new Event('fresh')); files.pump(); } kick(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!still) { measure(); dispatchEvent(new Event('fresh')); } kick(); });
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { tmx = e.clientX / vw * 2 - 1; tmy = e.clientY / vh * 2 - 1; kick(); }, { passive: true });
   measure();
-  if (location.hash && by[location.hash.slice(1)]) { const s = by[location.hash.slice(1)]; scrollTo({ top: s.el.offsetTop + 2, behavior: 'instant' }); }
 })();
