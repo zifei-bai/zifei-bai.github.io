@@ -494,7 +494,7 @@
         e.onload = () => done(true); e.onerror = () => done(false); e.fetchPriority = min < 1.5 ? 'high' : 'low'; e.src = q.src;
       }
     };
-    addEventListener('load', () => setTimeout(() => { rest = true; pump(); }, 1500)); return { pump };
+    addEventListener('load', () => setTimeout(() => { rest = true; pump(); if (!still && !slow) ['./avenue.js', './tibet.js'].forEach(m => import(m).catch(() => {})); }, 1500)); return { pump };
   })();
   let asked = -9; const frame = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
