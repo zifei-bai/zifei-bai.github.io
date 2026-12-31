@@ -51,3 +51,11 @@ What once made the page stutter, so that it does not come back:
 ## Half-length figures
 
 `ys_selfie.webp` is the half-length figure with the trousers and shoes of the full-length one joined below the hem. Its box (`.half`) keeps the size of the upper 1092 x 1500 pixels and is placed by the hem; the legs hang out below it. On phones the hem stands well above the lower edge of the screen, so a figure that ends there must never be cut flat: either it has legs or it runs on past the screen and the strip behind the address bar.
+
+## The five peaks at sunset
+
+`tb_everest` is the range as seen from the Gawu La pass, from left to right Makalu, Lhotse, Everest, Cho Oyu, Shishapangma, in evening blue. `tb_gold1` to `tb_gold3` are the same picture in gold, faded out at the bottom, each one ending higher up. All of them start at the upper edge of `tb_everest` and are as wide. The light is a sunset: everything turns gold, then the shadow climbs (`tb_gold1` goes, then `tb_gold2`), and the summits glow last. The names hang on the summits: `data-p` on `.pk` in `index.html` is the place of a summit in the picture. On upright phones the whole range fits first, then the view goes closer to Everest.
+
+## The two pictures of August
+
+`fig_laptop` and `fig_laptop_mess` lie on each other to the pixel: same width, same lower edge, desk and laptop in the same place. A new one has to be lined up the same way, or the desk jumps when one fades into the other.

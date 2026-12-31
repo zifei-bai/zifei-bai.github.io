@@ -30,7 +30,7 @@ export default ({ stage, clamp, mix, ease, still, url, bits, heat }) => {
       size(w, h) { D = Math.min(devicePixelRatio || 1, 2, 1800 / w); W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + 'px'; cv.style.height = h + 'px'; },
       get heading() { return turn(p); },
       go(dt, dv, way = 1) { pace = mix(pace, still ? 0 : 11 + Math.min(60, dv / Math.max(dt, .008) * 26), 1 - Math.exp(-dt * 6)); p += way * (pace * dt + (still ? dv * 40 : 0)); },
-      at: (d, X) => spot(d, X), // a place on the road: x, y and the pixels of a metre there
+      at: (d, X) => spot ? spot(d, X) : [0, 0, 1], // a place on the road: x, y and the pixels of a metre there (nothing yet if we come in from further down)
       draw(hor, F, cx, eye) { // hor: height of the horizon, F: pixels of one metre at one metre, eye: how high we look from
         EYE = eye; if (!ok) ask(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const c0 = side(p), t0 = turn(p), h0 = up(p), r0 = rise(p) * .92, sx = d => side(p + d) - c0 - t0 * d - LANE, lift = d => up(p + d) - h0 - r0 * d, Y = d => hor + (EYE - lift(d)) * F / d;
         const things = [], add = (n, X, d, w, o = {}) => { if (d > 3.2) things.push({ n, X, d, w, ...o }); }, each = (step, to, f) => { for (let k = Math.ceil((p + 3) / step); k * step < p + to; k++) f(k, k * step - p, hash(k + step), hash(k * 1.7 + step), hash(k * 2.3 + step)); }; spot = (d, X) => [cx + (sx(d) + X) * F / d, Y(d), F / d];
@@ -133,15 +133,19 @@ export default ({ stage, clamp, mix, ease, still, url, bits, heat }) => {
     };
   });
 
-  /* ---------- Everest: the sun reaches the summit first ---------- */
+  /* ---------- Everest and four more peaks from the Gawu La pass, at sunset: evening blue, all gold, then the shadow climbs and only the summits glow ---------- */
   stop('t-everest', 10.4, 15.75, box => {
-    const land = pic($('.land', box), 2.3802, .5, 1), gold = $$('.gold', box).map((e, i) => ({ e, b: [[.2312, 0, .3865], [.0312, .0616, .9688], [0, .2129, 1]][i] })), stone = pic($('.stone', box), 1.7026), sh = $('.shd', box), foot = $('.foot', box);
+    const land = pic($('.land', box), 2560 / 948, .5, 0), gold = $$('.gold', box), stone = pic($('.stone', box), 1.7026), sh = $('.shd', box), foot = $('.foot', box), EV = .4966;
+    const tag = $$('.pk', box).map(e => { const [x, y] = e.dataset.p.split(',').map(Number); return { e, x, y, main: x === EV }; });
     return {
-      size() { wide(land, Math.max(vw * 1.06, (vh + over) * (tall ? 1.48 : 1.66))); gold.forEach(q => { q.e.style.width = q.b[2] * land.w + 'px'; }); wide(stone, tall ? vw * .95 : Math.min(vh * .86, vw * .6)); sh.style.width = stone.w * 1.02 + 'px'; foot.style.height = vh * .4 + 'px'; },
+      // upright phones: the whole range fits at first (z = far), then the view goes closer to Everest
+      size() { wide(land, tall ? Math.max(vw * 2.5, vh * 1.12) : Math.max(vw * 1.05, vh * 1.36)); gold.forEach(e => { e.style.width = land.w + 'px'; }); wide(stone, tall ? vw * .95 : Math.min(vh * (vh < 500 ? .64 : .77), vw * .5)); sh.style.width = stone.w * 1.02 + 'px'; foot.style.height = vh * .75 + over + 'px'; },
       draw(v) {
-        const out = go(v, 14.95, 15.7) * vh * 1.02, x = vw / 2 - mx * U * .8, y = vh + over - vh * (tall ? .07 : 0) + 4 + out + Math.max(0, land.h - vh * .86) - my * U * .3, z = 1 + .035 * seg(v, 10.4, 15); put(land, x, y, z); foot.style.transform = `translate3d(0,${(y - 6).toFixed(1)}px,0)`;
-        gold.forEach((q, i) => { const o = go(v, [12.15, 12.5, 12.85][i], [12.75, 13.1, 13.5][i]); fade(q.e, o); q.e.style.transform = `translate3d(${(x + (q.b[0] - .5) * land.w * z).toFixed(1)}px,${(y + (q.b[1] - 1) * land.h * z).toFixed(1)}px,0) scale(${z.toFixed(4)})`; });
-        const sx = vw * .5 - mx * U * 2, sy = vh * (tall ? .905 : .945) + (1 - go(v, 13.5, 14.25)) * (stone.h + vh * .15) + out * 1.1; put(stone, sx, sy); sh.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-58%)`;
+        const near = tall ? go(v, 12.9, 13.55) : 1, far = vw * 1.05 / land.w, z = (tall ? far * (1 / far) ** near : 1) * (1 + .03 * seg(v, 10.4, 15)), out = go(v, 14.95, 15.7) * vh * 1.05;
+        const x = vw / 2 - (tall ? 0 : (EV - .5) * land.w * .5) - mx * U * .8, top = (tall ? mix(vh * .565, (vh < 700 ? 306 : Math.max(vh * .42, 338)), near) : (vh < 500 ? vh * .45 : clamp(vh * 1.13 - land.h, vh * .3, vh * .42))) + out - my * U * .3; put(land, x, top, z); gold.forEach(e => { e.style.transform = `translate3d(${x.toFixed(1)}px,${top.toFixed(1)}px,0) scale(${z.toFixed(4)}) translate(${(-land.w / 2).toFixed(1)}px,0)`; }); foot.style.transform = `translate3d(0,${(top + land.h * z - 5).toFixed(1)}px,0)`;
+        const lit = go(v, 13.05, 13.65); fade(gold[0], lit * (1 - go(v, 14.05, 14.45))); fade(gold[1], lit * (1 - go(v, 14.35, 14.8))); fade(gold[2], lit);
+        tag.forEach((q, i) => { const o = go(v, 12.2 + i * .11, 12.42 + i * .11); fade(q.e, o * (q.main || !tall ? 1 : 1 - go(v, 12.85, 13.05)) * (1 - go(v, 14.9, 15.15))); q.e.style.transform = `translate3d(${(x + (q.x - .5) * land.w * z).toFixed(1)}px,${(top + q.y * land.h * z + (1 - o) * U * 2).toFixed(1)}px,0)`; });
+        const sx = vw * .5 - mx * U * 2, sy = vh * (tall ? .905 : .955) + (1 - (tall ? go(v, 12.75, 13.45) : go(v, 13.45, 14.15))) * (stone.h + vh * .15 + over) + out * 1.1; put(stone, sx, sy); sh.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-58%)`;
       }
     };
   });
@@ -238,7 +242,7 @@ export default ({ stage, clamp, mix, ease, still, url, bits, heat }) => {
   const HIGH = [[3.25, 500], [6.1, 4718], [8.9, 4718], [9.6, 3700], [11.9, 3700], [12.4, 5200], [15, 5200], [24.6, 1300], [32, 1300]], SEEN = [[2.95, 10.3], [12, 14.9], [24.75, 26.2]]; let was = '';
   const words = v => {
     for (const { e, at: [a, b] } of lines) { const i = go(v, a, a + .35), o = go(v, b - .3, b); fade(e, i * (1 - o)); if (i && o < 1) e.style.transform = `translate3d(0,${(((1 - i) * 1.2 - o * .8) * U * 4).toFixed(1)}px,0)`; }
-    fade(hud, Math.max(...SEEN.map(([a, b]) => go(v, a, a + .35) * (1 - go(v, b - .3, b))))); let i = 0; while (i < HIGH.length - 2 && v > HIGH[i + 1][0]) i++; const [a, b] = [HIGH[i], HIGH[i + 1]], n = String(Math.round(mix(a[1], b[1], i === 0 ? seg(v, a[0], b[0]) : go(v, a[0], b[0])))).replace(/(\d)(\d{3})$/, '$1,$2'); if (n !== was) big.textContent = was = n;
+    fade(hud, Math.max(...SEEN.map(([a, b]) => go(v, a, a + .35) * (1 - go(v, b - .3, b))))); let i = 0; while (i < HIGH.length - 2 && v > HIGH[i + 1][0]) i++; const [a, b] = [HIGH[i], HIGH[i + 1]], n = String(Math.round(mix(a[1], b[1], i === 0 ? seg(v, a[0], b[0]) : go(v, a[0], b[0])))).replace(/(\d)(\d{3})$/, '$1,$2'); if (n !== was) big.textContent = was = n; hud.classList.toggle('five', v > 11);
   };
 
   return {
