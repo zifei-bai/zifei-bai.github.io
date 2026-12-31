@@ -47,3 +47,7 @@ What once made the page stutter, so that it does not come back:
 - Nothing that changes in every frame may be set on the page itself (`:root`): the colours of the sky are set on the sky only. Otherwise every element is styled anew in every frame.
 - `scrollY`, `innerHeight` and sizes are read once at the start of a frame, before anything is written.
 - Big pictures are unpacked before they are seen: `bits` (away from the main thread) and `heat` (to the graphics card) in `app.js` for sheets drawn on a canvas, a hardly visible opacity (`HAZE` in `home.js`) for maps.
+
+## Half-length figures
+
+`ys_selfie.webp` is the half-length figure with the trousers and shoes of the full-length one joined below the hem. Its box (`.half`) keeps the size of the upper 1092 x 1500 pixels and is placed by the hem; the legs hang out below it. On phones the hem stands well above the lower edge of the screen, so a figure that ends there must never be cut flat: either it has legs or it runs on past the screen and the strip behind the address bar.

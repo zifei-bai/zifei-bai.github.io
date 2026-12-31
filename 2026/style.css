@@ -218,6 +218,7 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 @media (orientation:landscape){.set.tall{display:none}}
 .it img{position:relative;display:block;width:100%}
 .fl img{scale:-1 1}
+.half{aspect-ratio:1092/1500;min-height:0} /* the box ends at the hem of the jacket and is placed by it; the legs go on below, behind the young pines on phones and below the screen on computers */
 .an::before{content:"";position:absolute;left:2%;right:2%;bottom:-3%;height:15%;background:radial-gradient(closest-side,rgba(38,74,14,.5),rgba(38,74,14,.32) 45%,transparent)}
 .slope .it{left:calc(var(--x)*1%);bottom:calc(var(--y)*1%);width:calc(var(--w)*1%)}
 .pool::before{content:"";position:absolute;inset:-5% -4% -7%;border-radius:50%;background:radial-gradient(closest-side,#e9cfae 80%,rgba(233,207,174,0))}
