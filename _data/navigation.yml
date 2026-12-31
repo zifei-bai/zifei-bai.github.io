@@ -10,6 +10,7 @@
 main:
   - title: "2026 总结"
     url: /2026/
+    logo: true   # shows _includes/logo2026.html instead of the title
 
   # - title: "Projects"
   #   url: /publications/
