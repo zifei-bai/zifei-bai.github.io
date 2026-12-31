@@ -29,7 +29,8 @@ when packs do not arrive. After half a minute without a single byte the page ope
 ## The flight home, and on to Sichuan
 The last part of May, `#home` in `index.html`, moved by `home.js`; `data-part="may"` gives it the box of May in the rail.
 From San Francisco to Beijing, one more hop to Chengdu, then the car sets off for western Sichuan and the clouds open on June.
-`bj_map` is the globe over the Pacific, `bj_west` the same land carried on to the west (painted from pieces of `bj_map`), `bj_tiantan` a small Temple of Heaven that only marks Beijing, `bj_panda` marks Chengdu.
+`bj_map` is the globe over the Pacific. Clouds over Beijing lead to the map of China, `bj_china`; `bj_sichuan` is its west once more, twice as large, for the moment the camera is close to the car.
+Both are drawn by `python _render/china/scene.py` from real coordinates: coast, rivers, plateau, deserts and mountain ranges lie where they really are (no borders). `geo.py` has the coast and the rivers, `ground.py` the colours and the road, `scene.py` what stands where. The road in `ground.py` and in `home.js` must stay the same. `bj_tiantan` a small Temple of Heaven that only marks Beijing, `bj_panda` marks Chengdu.
 `bj_still` is a screenshot of the map for the page without motion.
 
 ## Kashgar
