@@ -23,8 +23,8 @@ else{h.classList.add('wait');if('scrollRestoration' in history)history.scrollRes
 /* the measures of the cover, so that it stands there before app.js has arrived */
 var w=innerWidth,v=innerHeight;h.style.setProperty('--H',v+'px');h.style.setProperty('--u',(v>w?Math.min(w/100,v/165):Math.min(v/100,w/150))+'px');})();
 </script>
-<link rel="stylesheet" href="style.css?v=4f109463">
-<link rel="preload" as="script" href="app.js?v=e5e09dcb" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=a1f81b69">
+<link rel="preload" as="script" href="app.js?v=d8521ebe" fetchpriority="high">
 <link rel="preload" as="image" href="img/y2026.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/cv_open.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/cv_front.webp" fetchpriority="high">
@@ -577,7 +577,7 @@ var w=innerWidth,v=innerHeight;h.style.setProperty('--H',v+'px');h.style.setProp
     </div>
     <!-- a note only the owner of the page can read. It is sent through formspree.io; data-form is the id of the form there (not a secret). Without an id this part is not shown -->
     <div class="wall" id="wall" hidden>
-      <div class="wsay"><h2 class="big"><span class="zh">新年到，留句话吧</span><span class="en">A note for the new year</span></h2><p><span class="zh">想说的话、新年祝福，都可以装进盲盒，<br>只有我能拆开。</span><span class="en">A few words or a New Year wish: it goes into a blind box that only I can open.</span></p></div>
+      <div class="wsay"><h2 class="big"><span class="zh">新年到，留句话吧</span><span class="en">A note for the new year</span></h2><p><span class="zh">想说的话、新年祝福，都可以装进盲盒，<br>只有我能拆开。写完送你一条祝福。</span><span class="en">A few words or a New Year wish: only I can open the box. You’ll get a wish in return.</span></p></div>
       <form class="slip" id="note" data-form="moewbnar" novalidate>
         <label class="sr" for="nmsg"><span class="zh">留言</span><span class="en">Your note</span></label>
         <textarea id="nmsg" name="message" maxlength="1000" rows="6" required data-zh="想说的话，或者一句新年祝福……" data-en="A few words, or a New Year wish…"></textarea>
@@ -590,7 +590,15 @@ var w=innerWidth,v=innerHeight;h.style.setProperty('--H',v+'px');h.style.setProp
         <button type="submit"><span class="zh">装进盲盒</span><span class="en">Put it in the box</span></button>
         <p class="oops" role="alert"></p>
       </form>
-      <div class="thx" id="thx" aria-live="polite"><p class="big"><span class="zh">收到啦，新年快乐！</span><span class="en">Got it.<br>Happy New Year!</span></p><button type="button" class="chip" id="more"><span class="zh">再写一张</span><span class="en">Write another one</span></button></div>
+      <div class="thx" id="thx" aria-live="polite"><p class="big"><span class="zh">收到啦，新年快乐！</span><span class="en">Got it.<br>Happy New Year!</span></p>
+      <!-- one of these comes out of the box after a note, each time another one -->
+      <div class="wish" id="wish"><b><span class="zh">送你一条祝福</span><span class="en">A wish for you</span></b>
+        <p hidden><span class="zh">愿你等的消息，都是好消息。</span><span class="en">May all the news you’re waiting for be good news.</span></p>
+        <p hidden><span class="zh">没等到的，会换个样子来找你。</span><span class="en">What never came will find you in another form.</span></p>
+        <p hidden><span class="zh">新的一年，愿你拆到自己的隐藏款。</span><span class="en">In the new year, may you unbox a rare one of your own.</span></p>
+        <p hidden><span class="zh">想去的地方，新的一年都去成！</span><span class="en">This new year, may you make it to every place you want to go!</span></p>
+        <p hidden><span class="zh">愿你走到哪儿，都赶上好天气。</span><span class="en">Wherever you go, may you arrive in good weather.</span></p>
+      </div><button type="button" class="chip" id="more"><span class="zh">再写一张</span><span class="en">Write another one</span></button></div>
       <div class="wbox" id="wbox" aria-hidden="true"><img loading="lazy" src="img/cv_open.webp" alt=""><i></i><img loading="lazy" class="cfr" src="img/cv_front.webp" alt=""><img loading="lazy" class="clid" src="img/cv_lid.webp" alt=""></div>
     </div>
     <p class="bye"><a class="chip" href="#start"><span class="zh">再拆一遍</span><span class="en">Open it again</span></a> <a class="chip" href="/"><span class="zh">回到主页</span><span class="en">Back to my site</span></a></p>
@@ -611,6 +619,6 @@ var w=innerWidth,v=innerHeight;h.style.setProperty('--H',v+'px');h.style.setProp
   if(!code||me||navigator.webdriver||!navigator.sendBeacon||self!==top||/^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname))return;
   function count(){navigator.sendBeacon('https://'+code+'.goatcounter.com/count?p=/2026/&t=2026&rnd='+Math.random().toString(36).slice(2,8))}
   if(document.hidden)document.addEventListener('visibilitychange',count,{once:true});else count()})()</script>
-<script src="app.js?v=e5e09dcb" onerror="document.documentElement.classList.remove('js','wait')"></script>
+<script src="app.js?v=d8521ebe" onerror="document.documentElement.classList.remove('js','wait')"></script>
 </body>
 </html>

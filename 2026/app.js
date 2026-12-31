@@ -615,6 +615,7 @@
   (() => {
     const box = $('#wall'), form = $('#note'), msg = $('#nmsg'), name = $('#nname'), oops = $('.oops', form), send = $('button', form), demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), key = form.dataset.form; if (!key && !demo) return; box.hidden = false;
     const zh = () => root.dataset.lang === 'zh', words = () => [msg, name].forEach(e => { e.placeholder = e.dataset[root.dataset.lang]; }), signed = () => form.who.value === '1'; words(); addEventListener('lang', words);
+    const wishes = [...$('#wish').querySelectorAll('p')].map(e => [Math.random(), e]).sort((a, b) => a[0] - b[0]).map(a => a[1]); let turn = 0; // shuffled once: nobody gets the same one twice in a row
     form.addEventListener('change', () => { name.hidden = !signed(); if (signed() && !name.value) name.focus(); }); form.addEventListener('input', () => { oops.textContent = ''; });
     const say = (z, e, at) => { oops.textContent = zh() ? z : e; if (at) at.focus(); };
     form.addEventListener('submit', async ev => {
@@ -622,7 +623,7 @@
       try {
         if (key) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000), r = await fetch('https://formspree.io/f/' + key, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `2026 留言：${who || '匿名'}`, name: who || '匿名', message: text, _gotcha: form._gotcha.checked ? '1' : '' }) }); clearTimeout(t); if (!r.ok) throw r.status + ' ' + (await r.text().catch(() => '')).slice(0, 200); }
         else { await new Promise(r => setTimeout(r, 500)); if (/fail/.test(text)) throw 'demo'; }
-        box.classList.add('sent'); msg.value = '';
+        wishes.forEach((e, i) => { e.hidden = i !== turn % wishes.length; }); turn++; box.classList.add('sent'); msg.value = '';
       } catch (e) { console.warn('note', e); say('没发出去，再试一次吧，你写的还在。', 'That did not go through. Your note is still here, please try again.'); }
       send.disabled = false;
     });

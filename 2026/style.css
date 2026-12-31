@@ -432,6 +432,11 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .slip button{font:inherit;font-weight:900;font-size:18px;line-height:1;margin-top:16px;padding:15px 26px;border:0;border-radius:26px;background:#e8512f;color:#fff;cursor:pointer;box-shadow:0 5px 0 #b63518;transition:transform .12s,box-shadow .12s}.slip button:hover{transform:translateY(-1px);box-shadow:0 6px 0 #b63518}.slip button:active{transform:translateY(4px);box-shadow:0 1px 0 #b63518}.slip button:focus-visible{outline:3px solid #4a2a10;outline-offset:3px}.slip button:disabled{opacity:.6;cursor:default}
 .oops{margin-top:12px;font-size:16px;color:#a31515}.oops:empty{display:none}
 .thx{grid-area:slip;visibility:hidden;opacity:0;text-align:center;transition:opacity .4s}.thx .chip{margin-top:12px;font-size:17px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.wish{position:relative;width:min(100%,440px);margin:34px auto 12px;padding:34px 26px 26px;border-radius:22px;background:linear-gradient(#fffaf0,#ffeec4);color:#4a2a10;rotate:1.4deg;box-shadow:0 18px 34px -16px rgba(120,40,10,.55),inset 0 0 0 3px #fff,inset 0 -6px 0 3px rgba(240,170,60,.22);transform-origin:50% 60%}
+.wish b{position:absolute;left:50%;top:0;translate:-50% -50%;white-space:nowrap;padding:8px 18px 9px;border-radius:20px;background:#e8512f;color:#fff;font-size:16px;font-weight:900;line-height:1.2;box-shadow:0 3px 0 #b63518}
+.wish p{font-weight:900;font-size:clamp(21px,.7vw + 14px,27px);line-height:1.45;text-wrap:balance}.wish p[hidden]{display:none}.wsay .zh,.wish .zh{word-break:keep-all;overflow-wrap:anywhere}
+.sent .wish{animation:unwrap .9s 1.35s cubic-bezier(.2,1.2,.4,1) both}@keyframes unwrap{from{transform:translate(var(--fromx,86%),var(--fromy,0)) scale(.12) rotate(24deg);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+.still :is(.wish,.wbox,.wbox i){animation:none!important}
 .wbox{grid-area:box;position:relative;width:min(100%,max(430px,27vw));justify-self:center;transform-origin:50% 92%}.wbox>img{display:block;width:100%}.wbox>img+img,.wbox>.cfr,.wbox>.clid{position:absolute;left:0;top:0}
 .wbox .clid{transform:translate(38%,2%) rotate(41deg);transform-origin:50% 40%;transition:transform .5s .5s cubic-bezier(.5,0,.6,1)}
 .wbox i{position:absolute;left:34%;top:14%;width:30%;aspect-ratio:1.25;border-radius:5px 5px 14px 5px;background:linear-gradient(#ffefa6,#ffdf78);box-shadow:0 6px 12px -6px rgba(120,40,10,.5);opacity:0}
@@ -489,7 +494,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .shelf li:last-child{grid-column:1/-1}
   .shelf img{height:29vw;max-height:180px}
   .shelf li:last-child img{height:66vw;max-height:380px}.shelf li:last-child a::before{width:92%}
-  .wall{grid-template-columns:1fr;grid-template-areas:"say" "slip" "box";gap:20px;padding:40px max(34px,6vw) 30px;min-height:0;max-width:600px;scroll-margin-top:70px}.wsay{text-align:center}.wbox{width:min(56vw,300px);margin-top:26px}
+  .wall{grid-template-columns:1fr;grid-template-areas:"say" "slip" "box";gap:20px;padding:40px max(34px,6vw) 30px;min-height:0;max-width:600px;scroll-margin-top:70px}.wsay{text-align:center}.wbox{width:min(56vw,300px);margin-top:26px}.wish{--fromx:0%;--fromy:120%}
 }
 @media (max-height:500px) and (orientation:landscape){#start .hi .big{font-size:20px}#apr .copy{top:54px}#apr .word{top:83%}#apr .brk.zh{width:88%;margin:auto}}
 @media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#start .mid{--my:31.5!important}#jan .word{margin-top:14px}#dec .secret{--mw:72!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
