@@ -122,20 +122,13 @@ html.wait{overflow:hidden;overscroll-behavior:none;touch-action:none}
 .ts,.view,.bk,.frame{top:0;height:100%}
 .ts{display:none;overflow:hidden}
 .in{position:absolute;left:0;top:var(--over);width:100%;height:calc(100% - 2*var(--over))}
-.in>*,.all>*,.wall>*{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
-.in>img,.in>i,.in>div,.all>canvas,.all>i,.view{will-change:transform}
+.in>*{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+.in>img,.in>i,.in>div,.in>canvas,.view{will-change:transform}
 .in>.src{width:1px;opacity:0;will-change:auto}
 .shd{height:auto;aspect-ratio:5/1;background:radial-gradient(closest-side,rgba(20,22,30,.5),rgba(20,22,30,.24) 50%,transparent)}
-/* the living room at the end of May, moved by home.js */
-.room{inset:calc(var(--over)*-1) 0;width:auto!important;transform-origin:50% 50%!important}
-.room>*{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
-.room>.tile,.room>.sofa,.room>i{translate:0 var(--over)}
-.room .wl{width:100%;background:#f7ccaf}
-.room .flr{width:100%;background:linear-gradient(#eda768,#d98f50)}
-.room .lamp{border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,150,.5),rgba(255,208,120,.2) 42%,rgba(255,200,110,0))}
-.room .steam{aspect-ratio:1/2.1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));transform-origin:50% 100%}
-.hw{left:50%!important;top:15.5%!important;width:min(48vh,36vw)}html[data-lang=en] .hw{width:min(56vh,40vw)}
-.hw img{display:block;width:100%}
+/* the flight home and on to Chengdu, moved by home.js */
+.hm>.tnk{aspect-ratio:620/398}
+.tnk>img{position:absolute;left:0;top:0;width:100%;max-width:none}.tnk>.wh{width:20%;left:17.5%;top:68%}.tnk>.wh.r{left:72%}
 .tw{left:50%!important;top:24%!important;width:calc(80*var(--u))}
 html[data-lang=en] .tw{width:calc(112*var(--u))}
 .sea{width:100px;height:100px;background:linear-gradient(#9fcdf2,#5a9fe2 16%,#2f74d0 52%,#245fb9)}
@@ -165,7 +158,7 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .cab>.sides{transform-origin:0 0}
 .incar{text-align:center;right:auto}.incar p{text-wrap:balance;margin:0}
 .dune{width:100%;background:linear-gradient(#d5a875,#c79a62)}
-.dark{background:radial-gradient(circle,rgba(7,9,26,0) 0 3.6%,rgba(7,9,26,.5) 5.2%,rgba(7,9,26,.93) 7.4%)}
+.in>.dark{top:calc(var(--over)*-1);width:100%;height:calc(100% + 2*var(--over))}
 .beam{width:100px;height:100px;filter:blur(2px)}
 .beam::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,240,190,.95),rgba(255,236,176,.4) 50%,rgba(255,236,176,0) 94%);clip-path:polygon(0 46%,100% 4%,100% 96%,0 54%)}
 .fl2{left:-6%!important;top:33%!important;width:112%}
@@ -176,26 +169,21 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .txt b{font-size:3.6em;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:.95}.txt small{font-size:1.25em;opacity:.85}
 .wing{background:var(--i-tb_kdoor,url(img/tb_kdoor.webp)) 0 0/200% 100%;backface-visibility:visible}
 .wing.r{background-position:100% 0;transform-origin:100% 0!important}
-.all{width:100%;height:100%;transform-origin:50% 50%!important}
-.wall{width:100%;height:100%}
-.wall>.plaster,.wall>.floor{left:-100%;width:300%}
-.plaster{background:#ea9a70;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent)}
-.floor{background:linear-gradient(#b9743f,#e9b67c 9%,#d79f66)}
-.hole{visibility:hidden;overflow:hidden;background:#5a2a14}
-.hole::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 16px 2px rgba(50,16,4,.55),inset 0 10px 14px -4px rgba(40,12,4,.5)}
-.shut{background-image:var(--kwall);background-repeat:no-repeat}
-.all>canvas{z-index:4}.all>.ft{z-index:3}.all>.shd{z-index:2}
-.food{position:absolute;inset:0;background:var(--food) 0 0/400% 300% no-repeat}
+.inn{background:radial-gradient(62% 52% at 50% 44%,#fff8e6,#ffecca 45%,#f8cd97 100%)}
+.sand{width:100%;background:#f6c48c}
 .words .tl p{text-wrap:balance}
 .words .zh{word-break:keep-all;overflow-wrap:anywhere}
 .words .tl{position:absolute;left:0;top:0;width:100%}
 .words .tl.h{top:2.55em}
+.one{white-space:nowrap}html[data-lang=zh] .words .tl.kl{white-space:nowrap}
+@media (orientation:landscape) and (max-height:500px){.words .tl.kl{top:-4vh;font-size:14px;line-height:1.4;white-space:nowrap}}
 .words .tl{text-shadow:var(--glow),0 0 3px var(--halo),0 0 12px var(--halo)}
 @media (orientation:landscape){.words .tl.w{top:-7vh;width:64vw}}
 @media (orientation:landscape) and (max-height:500px){.words .tl.w{top:-3.4vh}}
-@media (orientation:landscape) and (max-height:500px){#home .words{top:46px;width:auto;font-size:14px}html[data-lang=en] .hw{width:46vh!important}#home .words .tl{width:max-content;max-width:none}}
+@media (orientation:landscape) and (max-height:500px){#home .words{top:46px;width:auto;font-size:14px}#home .words .tl{width:max-content;max-width:none}}
 @media (orientation:landscape){.words .nar{max-width:11em}}
 @media (min-aspect-ratio:19/10){.words .sea1{color:#fff;text-shadow:0 0 .22em rgba(14,42,92,.9),0 0 .8em rgba(14,42,92,.95),0 0 1.8em rgba(14,42,92,.55)}} /* on wide screens these words stand on the map */
+@media (orientation:portrait){.words .sea2{color:#fff;text-shadow:0 0 .22em rgba(14,42,92,.9),0 0 .8em rgba(14,42,92,.95),0 0 1.8em rgba(14,42,92,.55)}}
 .words .pl{font-size:1.42em;font-weight:900;line-height:1.3}
 .words .mo{margin-bottom:.12em}
 .hud{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;font-weight:800}
@@ -437,7 +425,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .shelf li:last-child img{height:40vw;max-height:240px}
 }
 @media (max-height:500px) and (orientation:landscape){#apr .copy{top:54px}#apr .word{top:83%}#apr .brk.zh{width:88%;margin:auto}}
-@media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#dec .secret{--mw:72!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
+@media (orientation:portrait) and (max-height:700px){.copy{font-size:16.5px}#jan .word{margin-top:14px}#dec .secret{--mw:72!important}#feb .copy{--my:14!important}} /* small phones: the words stay clear of the heads */
 @media (max-height:500px) and (orientation:landscape){.copy.bay{top:52px}.copy.bay.b{top:80px}}
 @media (max-height:500px) and (orientation:landscape){.hint{left:auto;right:84px;translate:none}.load{left:auto;right:max(24px,env(safe-area-inset-right));translate:none}}
 @media (max-height:500px){.rail{top:calc(50% + 24px);gap:0}.rail a{height:26px}.copy{text-shadow:var(--glow)}}

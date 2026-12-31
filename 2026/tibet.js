@@ -161,14 +161,16 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
 
   /* ---------- Guge: a dark ruin and one torch; it follows the scroll and the pointer ---------- */
   stop('t-guge', 18.05, 22.5, box => {
-    const land = pic($('.land', box), 1.9974), me = pic($('.me', box), .6481), dark = $('.dark', box), beam = $('.beam', box), sand = $('.dune', box), way = [[.4, .56], [.56, .5], [.66, .36], [.505, .15]], wayT = [[.76, .62], [.78, .5], [.6, .44], [.5, .37]]; let R = 1;
+    const land = pic($('.land', box), 1.9974), me = pic($('.me', box), .6481), dark = $('.dark', box), beam = $('.beam', box), sand = $('.dune', box), way = [[.4, .56], [.56, .5], [.66, .36], [.505, .15]], wayT = [[.76, .62], [.78, .5], [.6, .44], [.5, .37]]; let R = 1, dg = null, DS = 1, seen = '';
+    // the night is a canvas of the size of the screen with a hole in it, small and stretched: one big gradient that is scaled up loses pieces when the page is scrolled back (Brave, Chrome)
+    const dusk = (x, y, r) => { const k = [x, y, r].map(n => n.toFixed(1)).join(); if (k === seen) return; seen = k; const w = dark.width, h = dark.height, g = dg.createRadialGradient(x * DS, (y + over) * DS, 0, x * DS, (y + over) * DS, r * .952 * DS); dg.clearRect(0, 0, w, h); [[0, 0], [.487, 0], [.703, .5], [1, .93]].forEach(([a, o]) => g.addColorStop(a, `rgba(7,9,26,${o})`)); dg.fillStyle = g; dg.fillRect(0, 0, w, h); };
     return {
-      size() { wide(land, tall ? vw * 1.95 : Math.max(vw * 1.04, Math.min(vh * 1.7, vw * 1.1))); wide(me, (tall ? vh * .36 : vh * .53) * .6481); R = tall ? vw * .25 : vh * .2; dark.style.width = dark.style.height = '400px'; sand.style.height = vh * .5 + over + 'px'; },
+      size() { DS = Math.min(1, 480 / Math.max(vw, vh)); dark.width = Math.ceil(vw * DS); dark.height = Math.ceil((vh + 2 * over) * DS); dg = dark.getContext('2d'); seen = ''; wide(land, tall ? vw * 1.95 : Math.max(vw * 1.04, Math.min(vh * 1.7, vw * 1.1))); wide(me, (tall ? vh * .36 : vh * .53) * .6481); R = tall ? vw * .25 : vh * .2; sand.style.height = vh * .5 + over + 'px'; },
       draw(v) {
         const dy = (1 - go(v, 18.05, 18.85) + go(v, 21.75, 22.45)) * vh * 1.02, base = vh * (tall ? .84 : 1) + dy + (tall ? 0 : Math.max(0, land.h - vh * .86)), x = vw / 2 - mx * U * .6; put(land, x, base); sand.style.transform = `translate3d(0,${(base - land.h * .035).toFixed(1)}px,0)`;
         const mxp = vw * (tall ? .3 : .17) - mx * U * 1.5, myp = vh * (tall ? .915 : .965) + dy; put(me, mxp, myp); const lx = mxp + (.925 - .5) * me.w, ly = myp - (1 - .165) * me.h;
         const night = go(v, 18.5, 19.15) * (1 - go(v, 21.05, 21.6)), P = tall ? wayT : way, q = seg(v, 19.05, 20.95) * (P.length - 1), i = Math.min(P.length - 2, q | 0), f = ease(q - i), sx = mix(P[i][0], P[i + 1][0], f) * vw + mx * vw * .07, sy = mix(P[i][1], P[i + 1][1], f) * vh + my * vh * .07 + dy, big = 1 + 5 * go(v, 20.95, 21.6), r = R * big * (1 + .012 * Math.sin(T * 9));
-        fade(dark, night * .97); dark.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${(r / 22).toFixed(3)}) translate(-50%,-50%)`; const a = Math.atan2(sy - ly, sx - lx), len = Math.hypot(sx - lx, sy - ly);
+        fade(dark, night * .97); if (night) dusk(sx, sy, r); const a = Math.atan2(sy - ly, sx - lx), len = Math.hypot(sx - lx, sy - ly);
         fade(beam, night * .62 * (1 - go(v, 20.95, 21.4))); beam.style.transform = `translate3d(${lx.toFixed(1)}px,${ly.toFixed(1)}px,0) rotate(${(a * 180 / Math.PI).toFixed(2)}deg) scale(${(len / 100).toFixed(3)},${(R * 1.7 / 100).toFixed(3)}) translate(0,-50%)`;
       }, live: v => v > 18.7 && v < 21.6
     };
@@ -189,31 +191,28 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     };
   });
 
-  /* ---------- Kashgar: the gate opens, a window with every bit of scrolling, and the long dress ---------- */
-  const door = { x: 0, y: 0, w: 0, h: 0, t: 0 };
-  stop('t-gate', 24.4, 27.15, box => {
-    const land = pic($('.land', box), 1.7778, .493, .66), next = $$('.next', box).map((e, i) => pic(e, 1.7778, i, .66)), wing = $$('.wing', box); let far = 5; const D = [.365, .4043, .2561, .5023];
+  /* ---------- Kashgar: the gate opens, she comes out of it with two platters, and we end in front of the blue arch: warm, plain walls, nothing else ---------- */
+  const gate = { x: 0, y: 0, w: 1, s: 1, from: 0, to: 0, h: 1 }, END = 29.2; // the opening on the screen: middle, lower edge, width; from, to: the gap between the two wings
+  stop('t-gate', 24.4, 31, box => {
+    const land = pic($('.land', box), 1.7778, .4965, .66), next = $$('.next', box).map((e, i) => pic(e, 1.7778, i, .66)), wing = $$('.wing', box), arch = $('.arch', box), inn = $('.inn', box), sand = $('.sand', box); let far = 1.4, y1 = 0;
+    const D = [.3663, .4066, .2604, .4977], C = [290 / 2304, 340 / 1296, 1700 / 2304]; // in the picture of the gate: the opening (left, top, width, height); the middle part that comes once more, larger
     return {
-      size() { wide(land, tall ? Math.max(vw * 1.04, (vh + over) * 1.24) : Math.max((vh + over) * 1.5, Math.min(vw * 1.04, vh * 1.6))); next.forEach(q => wide(q, land.w)); wing.forEach(e => { e.style.width = land.w * D[2] / 2 + 1 + 'px'; e.style.height = land.h * D[3] + 'px'; }); far = Math.max(vw * .56 / (land.w * .124), (vh * .5 + over) / (land.h * .13)); },
+      size() {
+        wide(land, tall ? Math.max(vw * 1.04, (vh + over) * 1.24) : Math.max((vh + over) * 1.5, Math.min(vw * 1.04, vh * 1.6))); next.forEach(q => wide(q, land.w)); wing.forEach(e => { e.style.width = land.w * D[2] / 2 + 1 + 'px'; e.style.height = land.h * D[3] + 'px'; });
+        arch.style.width = land.w * C[2] + 'px'; sand.style.height = vh * .3 + over + 'px'; inn.style.width = land.w * D[2] * 1.04 + 'px'; inn.style.height = land.h * D[3] * 1.01 + 'px'; far = tall ? Math.min(vw * .75, vh * .38) / (land.w * D[2]) : Math.min(vh * .83 / (land.h * D[3]), vw * .48 / (land.w * D[2])); y1 = vh * (tall ? .9 : .945) - (D[1] + D[3] - .66) * land.h * far;
+      },
       draw(v) {
-        const t = seg(v, 26.05, 27.15), s = Math.exp(Math.log(far) * t * t * (1.5 - .5 * t)), y0 = vh + over + 2 - land.h * .34 + (1 - go(v, 24.45, 25.25)) * vh * 1.05, x = mix(vw * (tall ? .5 : .58), vw / 2, ease(t)) - mx * U * (1 - t), y = mix(y0, vh * .5, ease(t)); put(land, x, y, s); const o = 1 - seg(t, .82, 1); fade(land.e, o); next.forEach((q, i) => { fade(q.e, tall ? 0 : o); if (!tall) put(q, x + (i ? .507 * land.w * s - 1 : 1 - .493 * land.w * s), y, s, 0, -1, 1); }); // the wall goes on to both sides, mirrored
-        const L = x + (D[0] - .493) * land.w * s, Tp = y + (D[1] - .66) * land.h * s, w = D[2] * land.w * s, h = D[3] * land.h * s, a = 84 * go(v, 25.45, 26.15); Object.assign(door, { x: L, y: Tp, w, h, t: v < 24.4 ? 0 : t });
-        wing.forEach((e, i) => { fade(e, t < .5 ? 1 : 1 - seg(t, .5, .7)); e.style.transform = `translate3d(${(i ? L + w - land.w * D[2] / 2 : L).toFixed(1)}px,${Tp.toFixed(1)}px,0) scale(${s.toFixed(4)}) perspective(${(land.w * .7).toFixed(0)}px) rotateY(${(i ? -a : a).toFixed(2)}deg)`; });
+        const t = ease(seg(v, 26, 27.1)), s = Math.exp(Math.log(far) * t), y0 = vh + over + 2 - land.h * .34 + (1 - go(v, 24.45, 25.25)) * vh * 1.05, x = mix(vw * (tall ? .5 : .58), vw / 2, t) - mx * U * (1 - .5 * t), y = mix(y0, y1, t), k = land.w * s, h = land.h * s;
+        fade(box, 1 - go(v, END - .12, END + .2)); put(land, x, y, s); next.forEach((q, i) => { fade(q.e, tall ? 0 : 1); if (!tall) put(q, x + (i ? .5035 * k - 1 : 1 - .4965 * k), y, s, 0, -1, 1); }); // the wall goes on to both sides, mirrored
+        fade(arch, t > .03 ? 1 : 0); arch.style.transform = `translate3d(${(x + (C[0] - .4965) * k).toFixed(2)}px,${(y + (C[1] - .66) * h).toFixed(2)}px,0) scale(${s.toFixed(4)})`; const L = x + (D[0] - .4965) * k, Tp = y + (D[1] - .66) * h, w = D[2] * k, foot = y + .34 * h - 2; fade(sand, foot < vh + over ? 1 : 0); sand.style.transform = `translate3d(0,${foot.toFixed(1)}px,0)`;
+        inn.style.transform = `translate3d(${(L - .02 * w).toFixed(1)}px,${Tp.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+        const a = 84 * go(v, 25.4, 26.1), P = land.w * .7, half = w / 2, q = half * Math.cos(a * Math.PI / 180) * P / (P + half / s * Math.sin(a * Math.PI / 180)); Object.assign(gate, { x: L + w / 2, y: Tp + D[3] * h, w, s, h, from: L + q, to: L + w - q });
+        wing.forEach((e, i) => { fade(e, 1 - seg(t, .3, .65)); e.style.transform = `translate3d(${(i ? L + w - land.w * D[2] / 2 : L).toFixed(1)}px,${Tp.toFixed(1)}px,0) scale(${s.toFixed(4)}) perspective(${P.toFixed(0)}px) rotateY(${(i ? -a : a).toFixed(2)}deg)`; });
       }
     };
   });
-
-  // the shutters of each window in the picture: left, middle, right, top, bottom; then what stands in which window
-  const WIN = [[69, 158, 248, 176, 349], [350, 438, 525, 178, 349], [578, 661, 742, 176, 349], [807, 891, 976, 174, 348], [1038, 1122, 1206, 176, 349], [1272, 1359, 1446, 176, 349], [65, 155, 246, 576, 741], [316, 402, 491, 577, 741], [556, 643, 730, 577, 741], [805, 886, 967, 576, 741], [1034, 1119, 1204, 577, 741], [1271, 1358, 1444, 577, 741]].map(q => q.map((n, i) => n / (i < 3 ? 1500 : 845)));
-  // tb_niches, 4 x 3: 0 skewers, 1 naan, 2 Hami melon, 3 green grapes, 4 leg of lamb, 5 pomegranates, 6 purple grapes, 7 dried fruit, 8 pilaf, 9 tea, 10 samsa, 11 watermelon. [window, what], in the order they open
-  const SHOW = [[0, 0], [3, 3], [8, 10], [5, 5], [1, 1], [10, 6], [6, 8], [2, 2], [11, 7], [4, 4], [7, 9], [9, 11]];
-  const SHOWT = [[2, 0], [3, 3], [8, 2], [9, 4], [1, 1], [10, 6], [4, 5], [7, 10]];
-  stop('t-wall', 25.3, 31.6, box => {
-    const all = $('.all', box), wall = $('.wall', box), top = $('.plaster', box), floor = $('.floor', box), tiles = $$('.tile', box), me = pic($('canvas', box), .9991), src = $('.src', box), feet = $('.ft', box), sh = $('.shd', box), g = me.e.getContext('2d'); let W = 1, H = 1, X0 = 0, Y0 = 0, wins = [], list = null, clip = '', drawn = -9;
-    const build = () => { // windows and food for this shape of screen
-      const L = tall ? SHOWT : SHOW; if (list === L) return; list = L; wins.forEach(o => [o.hole, ...o.wing].forEach(e => e.remove()));
-      wins = L.map(([n, f]) => { const mk = (c, to) => { const e = document.createElement('i'); e.className = c; to.append(e); return e; }, hole = mk('hole', wall), food = mk('food', hole), wing = [mk('shut', wall), mk('shut', wall)]; food.style.backgroundPosition = `${f % 4 * 100 / 3}% ${(f / 4 | 0) * 50}%`; return { n, hole, wing, food }; });
-    };
+  stop('t-dress', 25.3, 32, box => {
+    const me = pic($('canvas', box), .9991), src = $('.src', box), feet = $('.ft', box), sh = $('.shd', box), g = me.e.getContext('2d'); let drawn = -9, clip = '', small = .5;
     // the skirt: every row of the picture from the waist down gets wider, and it swings; the feet are a picture of their own and stand still
     const dress = (k, t) => {
       if (!src.complete || !src.naturalWidth) return; const w = me.e.width, h = me.e.height, waist = .53, iw = src.naturalWidth, ih = src.naturalHeight, n = 190; g.clearRect(0, 0, w, h);
@@ -221,23 +220,13 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
       for (let i = 0; i < n; i++) { const a = waist + (1 - waist) * i / n, q = i / n, b = (1 - waist) / n, s = mix(1, mix(.5, 1, k), Math.min(1, q * 2.2)) * (1 + .014 * q * Math.sin(t * 2.2 + q * 3)), dx = q * w * .007 * Math.sin(t * 1.7 + q * 2.4), lift = (1 - k) * .06 * q * (1 - q) * h, dw = w * s; g.drawImage(src, 0, a * ih, iw, b * ih + 1.5, (w - dw) / 2 + dx, a * h - lift, dw, b * h + 2); }
     };
     return {
-      size() {
-        build(); W = tall ? Math.max(vw * 2.15, vh * 1.15) : clamp(vw * 1.03, vh * 1.62, vh * 1.74); H = W / 1.7747; X0 = tall ? vw / 2 - .515 * W : (vw - W) / 2; Y0 = vh * (tall ? .2 : .125); tiles.forEach((e, i) => { e.style.width = W + 1 + 'px'; e.style.display = i && (tall || X0 < 0) ? 'none' : ''; e.style.transform = `translate3d(${(i ? X0 + (i > 1 ? 2 : 0) * W + 1 - (i > 1 ? 2 : 0) : X0).toFixed(1)}px,${Y0.toFixed(1)}px,0) scaleX(${i ? -1 : 1})`; }); // on a wide screen the wall goes on to both sides, mirrored
-        band(top, -over - 4, Y0 + over + 14);
-        const fl = tall ? Y0 + H - 6 : Y0 + H * .884; band(floor, fl, vh * 1.9);
-        wins.forEach(o => { const q = WIN[o.n], y0 = Y0, [a, m, b, c, d] = [X0 + q[0] * W, X0 + q[1] * W, X0 + q[2] * W, y0 + q[3] * H, y0 + q[4] * H]; o.w = b - a; o.hole.style.cssText = `left:${a.toFixed(1)}px;top:${c.toFixed(1)}px;width:${(b - a).toFixed(1)}px;height:${(d - c).toFixed(1)}px`; o.wing.forEach((e, i) => { const l = i ? m : a, r = i ? b : m; e.style.cssText = `left:${l.toFixed(1)}px;top:${c.toFixed(1)}px;width:${(r - l + .6).toFixed(1)}px;height:${(d - c + .6).toFixed(1)}px;background-size:${W.toFixed(1)}px ${H.toFixed(1)}px;background-position:${(X0 - l).toFixed(1)}px ${(y0 - c).toFixed(1)}px;transform-origin:${i ? 100 : 0}% 50%`; }); o.was = null; });
-        const h = tall ? Math.min(vw * 1.0, vh * .56) : vh * .74; wide(me, h * .9991); feet.style.width = me.w * .1974 + 'px'; const D = Math.min(devicePixelRatio || 1, 2); me.e.width = Math.min(1050, me.w * D); me.e.height = Math.round(me.e.width / .9991); sh.style.width = me.w * .62 + 'px'; drawn = -9;
-      },
-      near() { if (this.lit) return; this.lit = true; const im = this.im = new Image(); im.fetchPriority = 'low'; im.src = url('img/tb_niches.webp'); /* a background is only fetched once its box shows: too late here */ box.style.setProperty('--food', `url(${im.src})`); box.style.setProperty('--kwall', `url(${url('img/tb_kwall.webp')})`); },
+      size() { const h = tall ? Math.min(vw * .87, vh * .46) : Math.min(vh * .74, vw * .51); wide(me, h * .9991); feet.style.width = me.w * .1974 + 'px'; const D = Math.min(devicePixelRatio || 1, 2); me.e.width = Math.min(1150, me.w * D); me.e.height = Math.round(me.e.width / .9991); sh.style.width = me.w * .62 + 'px'; drawn = -9; clip = ''; box.style.clipPath = ''; },
       draw(v) {
-        const t = v > 27.15 ? 1 : door.t, k = t >= .8 ? '' : `inset(${(door.y + over - door.h * .035).toFixed(1)}px ${(vw - door.x - door.w * 1.03).toFixed(1)}px ${(vh + over - door.y - door.h * .995).toFixed(1)}px ${(door.x - door.w * .03).toFixed(1)}px)`; if (clip !== k) { clip = k; box.style.clipPath = k; }
-        const z = t >= 1 ? 1 : mix(.55, 1, ease(t)), cx = vw / 2, cy = vh / 2, dx = t >= 1 ? 0 : (door.x + door.w / 2 - cx) * (1 - ease(t)), dy = t >= 1 ? 0 : (door.y + door.h * .45 - cy) * (1 - ease(t)); all.style.transform = z === 1 ? 'none' : `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${z.toFixed(4)})`; fade(wall, 1 - go(v, 30.62, 31)); const n = wins.length, step = 1.55 / n, bye = go(v, 30.62, 31.05);
-        wins.forEach((o, i) => {
-          const a = go(v, 26.95 + i * step, 26.95 + i * step + .26); if (o.was !== a) { o.was = a; o.wing.forEach((e, j) => { e.style.transform = `perspective(${(o.w * 3).toFixed(0)}px) rotateY(${((j ? 1 : -1) * 128 * a).toFixed(1)}deg)`; }); o.hole.style.visibility = a ? 'visible' : 'hidden'; }
-          if (a) o.food.style.transform = `translate3d(${(-mx * o.w * .022).toFixed(1)}px,${(-my * o.w * .012).toFixed(1)}px,0) scale(${(1.06 + .16 * (1 - a)).toFixed(4)})`; // it comes a little nearer as the shutters open
-        });
-        const up = go(v, 28.4, 29.1), here = up > 0; fade(me.e, here ? 1 : 0); fade(feet, here ? 1 : 0); fade(sh, up * (1 - bye)); if (!here) return; put(me, vw / 2 - mx * U * 2, vh * (tall ? .925 : .965) + (1 - up) * (me.h + vh * .1)); feet.style.transform = `translate3d(${(vw / 2 - mx * U * 2 + (.3855 - .5) * me.w).toFixed(1)}px,${(vh * (tall ? .925 : .965) + (1 - up) * (me.h + vh * .1) - .089 * me.h).toFixed(1)}px,0)`; sh.style.transform = `translate3d(${(vw / 2 - mx * U * 2).toFixed(1)}px,${(vh * (tall ? .925 : .965)).toFixed(1)}px,0) translate(-50%,-62%)`; if (Math.abs(T - drawn) > .03) { drawn = T; dress(go(v, 28.65, 29.5), T); }
-      }, live: v => v > 28.3
+        // first she stands behind the opening gate, small and between the wings; then she steps out in front of it
+        const step = go(v, 26.35, 27.3), open = v > 25.42, k = v > 26.1 ? '' : `inset(0 ${(vw - gate.to).toFixed(1)}px 0 ${gate.from.toFixed(1)}px)`; if (clip !== k) box.style.clipPath = clip = k; small = .8 * gate.w / me.w;
+        const s = mix(small, 1, step), X = mix(gate.x, vw / 2, step) - mx * U * 2 * step, Y = mix(gate.y + .012 * gate.h, vh * (tall ? .925 : .965), step), o = open ? 1 : 0, bye = go(v, END - .12, END + .2); fade(me.e, o); fade(feet, o); fade(sh, o * (1 - bye)); if (!open) return;
+        put(me, X, Y, s); feet.style.transform = `translate3d(${(X + (.3855 - .5) * me.w * s).toFixed(1)}px,${(Y - .089 * me.h * s).toFixed(1)}px,0) scale(${s.toFixed(4)})`; sh.style.transform = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${s.toFixed(4)}) translate(-50%,-62%)`; if (Math.abs(T - drawn) > .03) { drawn = T; dress(go(v, 26.6, 27.6), T); }
+      }, live: v => v > 25.4
     };
   });
 

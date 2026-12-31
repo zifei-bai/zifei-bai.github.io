@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=a91eec13', autumn: './autumn.js?v=44203807' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=282e7168', home: './home.js?v=d4cd93fa', tibet: './tibet.js?v=26cf53fb', autumn: './autumn.js?v=0f8aff25' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
@@ -569,8 +569,8 @@
     for (const s of late) { const v = clock(s.at); if (v > -4 && v < s.at.span + 3) { s.load(); if (s.warm()) alive = true; } if (s.at.live && safe(() => s.draw(v, dt, c))) alive = true; }
     const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
     const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
-    const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
-    { const at = (s, k) => s.top + s.len * k, Q = [[at(by.sep, .9), 0], [at(by.sep, .925), .12], [at(by.sep, .98), .31], [by.nov.top, .425], [at(by.nov, .3), .54], [at(by.nov, .72), .73], [by.dec.top, .845], [at(by.dec, .68), 1]]; let g = 0; for (let k = 1; k < Q.length; k++) g += clamp((y - Q[k - 1][0]) / (Q[k][0] - Q[k - 1][0])) * (Q[k][1] - Q[k - 1][1]); proc.style.setProperty('--go', g.toFixed(4)); const n = [.12, .31, .54, .73, 1].filter(p => g > p - .012).length; if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
+    const inProc = y > by.sep.top + by.sep.len * .6 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
+    { const at = (s, k) => s.top + s.len * k, Q = [[at(by.sep, .6), 0], [at(by.sep, .7), .12], [at(by.sep, .88), .31], [by.nov.top, .425], [at(by.nov, .3), .54], [at(by.nov, .72), .73], [by.dec.top, .845], [at(by.dec, .68), 1]]; let g = 0; for (let k = 1; k < Q.length; k++) g += clamp((y - Q[k - 1][0]) / (Q[k][0] - Q[k - 1][0])) * (Q[k][1] - Q[k - 1][1]); proc.style.setProperty('--go', g.toFixed(4)); const n = [.12, .31, .54, .73, 1].filter(p => g > p - .012).length; if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { if (s.id !== s.month) return; const on = s.id === cur.month; s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', on); if (on) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;

@@ -272,7 +272,7 @@ export default async function avenue(canvas, url = s => s) { // url: where a pic
     if (s.gate == null) gate = null; else if (gate == null) gate = 168; // the gate stands on the road from here on
     const go = pace(s, gate == null ? 0 : Math.max(0, gate - s.gate)); if (gate != null) gate -= go;
     along += go; const S = ((along % TRIP) + TRIP) % TRIP, r = s.rise, near = s.portrait ? 3.7 : 6, sway = (Math.sin(T * .33) * .3 + Math.sin(T * .21 + 2) * .18) * (s.portrait ? .6 : 1), eye = EYE + .3 + 15 * r * r, cx = sway * .6 + s.mx * .22;
-    const k = .0013 * Math.sin(along * .0105) + .0005 * Math.sin(along * .023 + 1), cam = { p: [2 * FOCAL * s.U / s.vw, 2 * FOCAL * s.U / s.vh, s.portrait ? .11 : .02, 0], x: cx, y: eye, k, hz: 330 };
+    const k = .0013 * Math.sin(along * .0105) + .0005 * Math.sin(along * .023 + 1), cam = { p: [2 * FOCAL * s.U / s.vw, 2 * FOCAL * s.U / s.vh, s.portrait ? .11 : .18, 0], x: cx, y: eye, k, hz: 330 };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     const tall = s.portrait ? 1.35 : 1, rocks = (m, far) => { use(hills, s, cam); gl.uniform1f(hills.u.uFar, far); gl.uniform2f(hills.u.uHi, s.portrait ? .84 : 1, tall); gl.bindVertexArray(m.a); };
     n = 0; [['c1', -250, 146, 270, .3], ['c3', 110, 140, 130, .22], ['c2', 330, 142, 200, .3], ['c5', 470, 160, 110, .2]].forEach(([c, x, y, w, f], i) => { const q = CELL[c], h = w * q[3] / q[2], X = ((x + T * (1.2 + i * .5) + 520) % 1040) - 520 + bend(k, 420), a = sm(-520, -400, X) * (1 - sm(400, 520, X)); put([[X - w / 2, y - h / 2, 600], [X + w / 2, y - h / 2, 600], [X + w / 2, y + h / 2, 600], [X - w / 2, y + h / 2, 600]], uvs[c][0], a * .94, f); }); // fair-weather clouds

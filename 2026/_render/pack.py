@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from light impor
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); BIG = 800_000
 # asked for by the scripts and the styles, not by an <img>
-MORE = {'mar': ['arms_1', 'arms_2', 'lookout'], 'apr': [f'no_{i}' for i in range(1, 13)], 'may': ['campus', 'avenue_a', 'avenue_b', 'valley_b', 'gy_puff1', 'gy_puff2', 'gy_puff3', 'gy_jet', 'gy_drop'], 'jun': ['tb_niches', 'tb_kwall', 'tb_kdoor'], 'nov': ['au_float']}
+MORE = {'mar': ['arms_1', 'arms_2', 'lookout'], 'apr': [f'no_{i}' for i in range(1, 13)], 'may': ['campus', 'avenue_a', 'avenue_b', 'valley_b', 'gy_puff1', 'gy_puff2', 'gy_puff3', 'gy_jet', 'gy_drop'], 'jun': ['tb_kdoor'], 'nov': ['au_float']}
 COVER = {'y2026', 'sbox'} # shown at once, before anything else
 
 class Page(HTMLParser):

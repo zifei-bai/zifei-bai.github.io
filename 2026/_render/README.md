@@ -26,12 +26,14 @@ A pack is resumed where the line broke. The single `.webp` files stay for browse
 when packs do not arrive. After half a minute without a single byte the page opens anyway.
 `python _render/stamp.py` does all of this; run it before every publish.
 
-## The flight home to Beijing
+## The flight home, and on to Sichuan
 The last part of May, `#home` in `index.html`, moved by `home.js`; `data-part="may"` gives it the box of May in the rail.
-`bj_map` is the globe over the Pacific, `bj_tiantan` a small Temple of Heaven that only marks the city. Behind the clouds lies the living room:
-`bj_room` (2192 x 1408, the last 64 added by hand to finish the leaves of the plant; `bj_side_l` and `bj_side_r` go on with plain wall and floor on very wide screens; `LAMP` and `PANE` in `home.js` say where its lamp and its window are, `LINE` where the wall meets the floor), `bj_sofa`
-in front of it. The evening before the lamp is lit is a dark layer with a hole at the window; wall and floor go on in plain colour on phones.
-`bj_still` is a screenshot of the room for the page without motion.
+From San Francisco to Beijing, one more hop to Chengdu, then the car sets off for western Sichuan and the clouds open on June.
+`bj_map` is the globe over the Pacific, `bj_west` the same land carried on to the west (painted from pieces of `bj_map`), `bj_tiantan` a small Temple of Heaven that only marks Beijing, `bj_panda` marks Chengdu.
+`bj_still` is a screenshot of the map for the page without motion.
+
+## Kashgar
+`tb_kgate` is the gate with its opening cut out, `tb_karch` the middle of it once more, sharper, for the moment the camera is close; `tb_kdoor` is one wing of the door. Behind the opening there is only a warm light, so the figure stands out.
 
 `python _render/skel.py` draws the centre lines of the big words (`skel/*.png`); `main.js` puts a round tube around them (scenes with `mask`), so the lettering has round ends and no serifs.
 

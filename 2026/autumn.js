@@ -42,14 +42,14 @@ function sep(o) {
   return {
     size(q) {
       ({ vw, vh, over, tall } = q);
-      const dw = tall ? Math.min(vw * .6, vh * .275) : Math.min(vh * .62, vw * .4); dial.style.width = dw + 'px'; dial.style.left = (tall ? vw * .045 : vw * .075) + 'px'; dial.style.top = (tall ? Math.max(vh * .142, 120) : vh * .255) + over + 'px';
-      DW = tall ? Math.min(vw * .93, vh * .445) : Math.min(vh * .745, vw * .5); DX = tall ? vw * .5 - DW * .5 : vw * .685 - DW * .5; DY = vh * (tall ? .888 : .955) + over - DW * .912; DZ = DW * (tall ? .15 : .27); desk.style.width = DW + 'px'; at(desk, DX, DY); code.forEach(c => { c.e.style.fontSize = Math.max(tall ? 13 : 12, DW * .031) + 'px'; c.e.hidden = tall && c.e.textContent.length > 14; });
+      const dw = tall ? Math.min(vw * .6, vh * .275) : Math.min(vh * .565, vw * .38, (vh * .762 - 84) / 1.09); dial.style.width = dw + 'px'; dial.style.left = (tall ? vw * .045 : vw * .075) + 'px'; dial.style.top = (tall ? Math.max(vh * .142, 120) : vh * .238) + over + 'px';
+      DW = tall ? Math.min(vw * .93, vh * .445) : Math.min(vh * .745, vw * .5); DX = tall ? vw * .5 - DW * .5 : vw * .685 - DW * .5; DY = vh * (tall ? .888 : .9) + over - DW * .912; DZ = DW * (tall ? .15 : .27); desk.style.width = DW + 'px'; at(desk, DX, DY); code.forEach(c => { c.e.style.fontSize = Math.max(tall ? 13 : 12, DW * .031) + 'px'; c.e.hidden = tall && c.e.textContent.length > 14; });
     },
     draw(v, dt) {
       T += dt; let alive = false;
-      const n = go(v, 3.25, 3.65) * (1 - go(v, 4.62, 4.9)); fade(neet, n);
+      const n = go(v, 3.25, 3.65) * (1 - go(v, 5.3, 5.7)); fade(neet, n);
       if (n > .004) {
-        const k = seg(v, 3.5, 4.28), N = SUM * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)); point(N + (k > 0 && k < 1 ? .35 * Math.sin(T * 31) : 0) * (N > 1 ? 1 : 0)); const up = (1 - go(v, 3.25, 3.7)) * vh * .08 - go(v, 4.6, 4.95) * vh * .08; dial.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; at(desk, DX, DY + up * 1.4);
+        const k = seg(v, 3.5, 4.28), N = SUM * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)); point(N + (k > 0 && k < 1 ? .35 * Math.sin(T * 31) : 0) * (N > 1 ? 1 : 0)); const up = (1 - go(v, 3.25, 3.7)) * vh * .08; dial.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; at(desk, DX, DY + up * 1.4);
         const hx = DX + DW * (tall ? .8 : .755), hy = DY - DW * (tall ? .035 : .02) + up * 1.4, turn = T * .32 + v * 1.1;
         code.forEach(c => { const a = c.a + turn * (c.ring ? 1 : -.82), z = Math.sin(a), rx = DZ * (c.ring ? 1 : .86), x = hx + Math.cos(a) * rx, y = hy + z * DW * (tall ? .08 : .05) - (c.ring ? 0 : DW * (tall ? .24 : .165)) - Math.cos(a) * DW * .02, s = .8 + .24 * z; c.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) scale(${s.toFixed(3)})`; c.e.style.opacity = (.48 + .26 * (z + 1)).toFixed(3); const f = z > 0 ? '4' : '1'; if (c.f !== f) { c.f = f; c.e.style.zIndex = f; } });
         alive = true;
