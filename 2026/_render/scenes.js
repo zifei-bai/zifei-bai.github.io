@@ -11,7 +11,7 @@ const FIGW={w:760,h:960,H:2.45,tgt:[0,.95,0]};
 const T=(n,str,c,o={})=>{S[n]={h:o.h||620,az:o.az??-12,el:o.el??6,sh:0,text:{str,mat:{c,r:.28},fat:o.fat??.022,dep:.16,rnd:.075,...o}};};
 [['0','0'],['2','2'],['6','6']].forEach(([n,s])=>T('d'+n,s,n==='0'?'#ff5b3a':n==='6'?'#2f7bf6':'#ffc21a',{h:900,fat:.045,dep:.2,rnd:.11,az:n==='0'?14:-18}));
 // Chinese titles: centre lines (skel/, made by skel.py) blown up into even strokes with completely round ends; ROUND is half a stroke
-const ROUND={apr:0.0503,aug:0.064,dec:0.0535,feb:0.064,home:0.0595,jan:0.059,jun:0.0425,mar:0.0569,may:0.064,nov:0.064,ny:0.0615,road:0.0513,sep:0.0455,ys:0.0505};
+const ROUND={apr:0.0503,aug:0.06,dec:0.0535,feb:0.064,home:0.0595,jan:0.053,jun:0.0395,mar:0.0545,may:0.064,nov:0.064,ny:0.058,road:0.0475,sep:0.043,ys:0.0505};
 [['jan','等待','WAITING','#2f6fd0'],['feb','马年','HORSE YEAR','#ffb62e'],['road','公路旅行','ROAD TRIP','#12a69b'],['mar','大峡谷','GRAND CANYON','#ffcb1f'],['apr','失望','LET DOWN','#7f90ba'],['may','毕业','GRADUATED','#ffcb05'],['ny','纽约','NEW YORK','#ff4f45'],['ys','黄石','YELLOWSTONE','#ff8b2c'],['home','回家了','HOME','#ffb62e'],['jun','自驾西藏','ROAD TO TIBET','#e8392f'],['aug','找工作','JOB HUNT','#ff6b3d'],['sep','新学期','NEW SEMESTER','#ffc928'],['nov','生日','BIRTHDAY','#3f7bff'],['dec','意想不到','UNEXPECTED','#ffb300']].forEach(([k,z,e,c])=>{T('w_'+k+'_zh',z,c,{mask:k,fat:ROUND[k],rnd:Math.min(.06,ROUND[k]*.92)});T('w_'+k+'_en',e.replace('\n',' '),c,{fat:.03,h:480});});
 
 // April: wording of PhD rejection letters (most of it from letters applicants have posted), drifting out of the phone
@@ -387,6 +387,8 @@ vec2 map(vec3 p){ `+code+` }`,paint:`
 S.sbox=SOFT(`vec2 r=body(p,false); return U(r,lid(p));`);
 S.sbox_cute=SOFT(`vec2 r=body(p,false); return U(r,lid(p));`,{def:{CUTE:'1',QY:'.86',QS:'.56'}});
 const CUTE={def:{CUTE:'1',QY:'.80',QS:'.50'}}; S.sbox_open=SOFT(`return body(p,true);`,CUTE); S.sbox_front=SOFT(`vec2 r=body(p,true); r.x=max(r.x,-max(-(p.x+.60),p.z-.60)); return r;`,{...CUTE,sh:0}); S.sbox_lid=SOFT(`return lid(p);`,{sh:0});
+// the twelve small boxes of the cover, one colour each; the last one is the rare one
+[['#ff94b6','#ffc9da','#fff'],['#74b6f4','#bfe0ff','#ffe08a'],['#ffd05e','#fff0bd','#ff8f7a'],['#ff9e63','#ffd2b3','#fff'],['#8a9cee','#c6d0ff','#ffd86b'],['#62d0b2','#bff0e2','#ffb3c6'],['#f2655f','#ffb8ae','#ffd35c'],['#86cf70','#cdf0bf','#fff'],['#ab92f7','#dccfff','#ffe08a'],['#5cc6dc','#bdebf5','#ff9db0'],['#ff86a0','#ffc7d3','#8fd3ff'],['#ffc22e','#fff2b8','#ff6f61']].forEach(([box,dot,bow],i)=>{ const s=SOFT(`vec2 r=body(p,false); return U(r,lid(p));`,CUTE); s.mats={...s.mats,box:{c:box,r:i===11?.35:.75,s:i===11?1.6:.7},dot:{c:dot,r:.7,s:.7},bow:{c:bow,r:.6,s:.9}}; S['cbox_'+(i+1)]=s; });
 
 // the ribbon under the balloon; the words on it are text of the page
 S.ribbon={w:2000,h:420,az:0,el:4,dist:26,H:1.10,tgt:[0,0,0],bound:2.7,sh:0,step:.6,skyI:.74,keyI:.9,sat:1.12,mats:{rib:{c:'#e4281c',r:.3,s:1.5},gold:{c:'#ffb01e',r:.2,m:.35,s:2},fold:{c:'#7d0f0c',r:.6}},code:`

@@ -16,9 +16,12 @@ Safari on the iPhone shows a strip above and below the page, about 60 pixels eac
 
 `car_front` is the car of the avenue seen from the front, for the drive from Yellowstone to Salt Lake City. The small Golden Gate on the coast of `map_us` is `bridge.webp`, scaled down and pasted in with a soft shadow. Both car trips use the same road, listed as points in `PLAN` in `app.js`; the length of May and the places in `PLAN` are in screens.
 
-## Everything is loaded before the page opens
-The cover (`y2026`, `sbox`) stands there at once with a progress bar and does not scroll. `app.js` (`gate`) then fetches all pictures for the
-chosen language, about 5 MB, and opens the page when the last one is here; the lettering of the other language follows.
+## The cover comes first, the rest while somebody reads
+The cover has its own files (`COVER` in `pack.py`: `y2026`, `cv_open`, `cv_front`, `cv_lid`, `cv_boxes`), asked for before anything else. The four
+digits blow up as soon as the balloon is here, then the twelve small boxes fall, one for every twelfth of the first packs (January, February, the last
+page, the lettering of the chosen language). After that the page opens (`gate` in `app.js`) and the other packs follow in the order of the chapters, two
+at a time; the other language comes last. Whoever is faster than the line sees "packing the next box" (`#veil`), and that chapter jumps the queue.
+The three pictures of the big box share one frame, so they lie on each other. `cv_boxes` is a sheet of 6 by 2.
 `light.py` makes AVIF copies (kept in `_render/avif`, not in the repository), `pack.py` puts them one after the other into a few files in
 `pack/` and writes the list `#packs` into `index.html`. In the page they live in memory: `url('img/name.webp')` gives the address there.
 A picture that a script or a style asks for, not an `<img>`, has to be named in `MORE` in `pack.py`.
@@ -36,7 +39,7 @@ From San Francisco to Beijing, one more hop to Chengdu, then the car sets off fo
 ## Kashgar
 `tb_kgate` is the gate with its opening cut out, `tb_karch` the middle of it once more, sharper, for the moment the camera is close; `tb_kdoor` is one wing of the door. Behind the opening there is only a warm light, so the figure stands out.
 
-`python _render/skel.py` draws the centre lines of the big words (`skel/*.png`); `main.js` puts a round tube around them (scenes with `mask`), so the lettering has round ends and no serifs.
+`python _render/skel.py` draws the centre lines of the big words (`skel/*.png`); `main.js` puts a round tube around them (scenes with `mask`), so the lettering has round ends and no serifs. `cutoff()` in there says how short a branch may be before it is dropped as a burr: too high a value eats real strokes (the bars of 期 that stick out, the hook of 新). Look at every sign, stroke by stroke, after a change.
 
 ## The Christmas tree
 Rendered here (`scenes.js`). `au_tree` has pale balls. `node tree.mjs` prints where the balls and lamps hang (`BALL` and `LAMP` in `autumn.js`; the page lights them), `tree.py` colours the balls in the picture itself.
@@ -59,3 +62,17 @@ What once made the page stutter, so that it does not come back:
 ## The two pictures of August
 
 `fig_laptop` and `fig_laptop_mess` lie on each other to the pixel: same width, same lower edge, desk and laptop in the same place. A new one has to be lined up the same way, or the desk jumps when one fades into the other.
+
+## From the car to the mountain road
+
+In `tibet.js` (`t-road`) the camera leaves the car through the windscreen: everything in the cab grows away from the point the road runs to. The mountain
+with the hairpins then comes up small behind the meadows (a mirrored copy on each side, `.land2`, makes it a range) and grows until we stand at its foot.
+The car, its shadow and the dust use the same scale.
+
+## The note at the end
+
+`#wall` is a form. What is written there goes through formspree.io to the owner of the page and is shown to nobody else. `data-form` on `#note` is the id
+of the form (the last part of `https://formspree.io/f/...`, not a secret). As long as it is empty the part stays hidden; on localhost it is shown and only
+pretends to send (a note with the word "fail" shows the error).
+
+Class names that a script adds (`fell`, `blown`, `shown`, `sent`) are not seen by `clash.py`: search `style.css` for a new one before using it.

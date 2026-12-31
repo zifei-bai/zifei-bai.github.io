@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=282e7168', home: './home.js?v=67205c15', tibet: './tibet.js?v=e31e3355', autumn: './autumn.js?v=d237702c' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=282e7168', home: './home.js?v=67205c15', tibet: './tibet.js?v=469833ef', autumn: './autumn.js?v=d237702c' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
@@ -452,7 +452,7 @@
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
       size: fit, load() { if (asked) return; asked = true; return import(FILES[file] + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $(`#${id} .stage`), clamp, mix, ease, still, url, bits, heat }); fit(); kick(); }).catch(e => { console.warn(file, e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
-      draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false, warm: () => it && it.warm ? it.warm() : false
+      draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false, warm: () => it && it.warm ? it.warm() : false, ready: () => !!it
     };
   }, home = part('home', 'home'), tibet = part('tibet', 'jun'), late = ['sep', 'nov', 'dec'].map(id => ({ at: scenes.find(s => s.id === id), ...part('autumn', id) }));
 
@@ -481,26 +481,31 @@
   // unpack the pictures of a sprite shortly before it comes in, not in the middle of a scroll
   const warm = it => { (it.pics ??= $$('img', it.e)).forEach(e => { if (real(e) && e.offsetParent) e.decode().catch(() => {}); }); };
 
-  /* ---------- loading: everything first, then the page opens ---------- */
+  /* ---------- loading: the cover, then the first chapters, then the page opens and the rest follows in the order of the chapters ---------- */
   // the pictures travel in a few packs (_render/pack.py), read from the list #packs: [file, bytes, language, [[name, bytes], ...]]
   const gate = still ? null : (() => {
-    const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, got: 0, done: false })), bar = $('#load'), lit = $('.y26'), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
-    let shut = true, ready = false, full = 0, news = performance.now(), any = false, dry = false; // any: some pack has begun to arrive; dry: packs cannot be had here
-    const need = p => !p.l || p.l === root.dataset.lang, wait = ms => new Promise(r => setTimeout(r, ms)), rest = n => wait(Math.min(4000, 350 * 2 ** n));
+    const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, of: f.match(/^[a-z]+/)[0], got: 0, done: false })), bar = $('#load'), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
+    // which packs a chapter needs: its own and those that hold one of its pictures
+    const uses = Object.fromEntries(scenes.map(s => { const k = new Set($$('img,[data-img],[data-src]', s.el).flatMap(e => [e.getAttribute('src'), e.dataset.src, e.dataset.img]).filter(Boolean).map(q => q.replace(/^img\/|\.webp$/g, ''))); return [s.id, packs.filter(p => !p.l && (p.of === s.id || p.list.some(q => k.has(q[0]))))]; }));
+    const FIRST = ['jan', 'end', 'feb'], small = $$('.cb').sort((a, b) => a.style.getPropertyValue('--i') - b.style.getPropertyValue('--i')), born = performance.now(); let fell = 0, wish = null, rush = () => {}; // small: the twelve boxes on the cover, one falls for every twelfth that has arrived; wish: the chapter somebody is waiting for
+    let drip = 0, shut = true, ready = false, full = 0, news = performance.now(), any = false, dry = false; // any: some pack has begun to arrive; dry: packs cannot be had here
+    const need = p => p.l ? p.l === root.dataset.lang : FIRST.includes(p.of), wait = ms => new Promise(r => setTimeout(r, ms)), rest = n => wait(Math.min(4000, 350 * 2 ** n));
     // without an address the browser asks for nothing: each <img> gets the one in memory once its pack is here
-    const own = {}; $$('.scene img[loading=lazy]:not([data-src])').forEach(e => { const k = (e.getAttribute('src') || '').replace(/^img\/|\.webp$/g, ''); if (/^(y2026|sbox)$/.test(k)) e.loading = 'eager'; if (!names.has(k)) return; (own[k] ??= []).push(e); e.removeAttribute('src'); e.loading = 'eager'; });
+    const own = {}; $$('.scene img[loading=lazy]:not([data-src])').forEach(e => { const k = (e.getAttribute('src') || '').replace(/^img\/|\.webp$/g, ''); if (!names.has(k)) return; (own[k] ??= []).push(e); e.removeAttribute('src'); e.loading = 'eager'; });
     const put = (k, blob) => { if (blob) bag[k] = URL.createObjectURL(blob); if (blob && /^(lookout|campus|tb_kdoor)$/.test(k)) root.style.setProperty('--i-' + k, `url(${bag[k]})`); (own[k] || []).forEach(e => { e.src = url(`img/${k}.webp`); }); };
     const show = () => {
-      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; lit.style.setProperty('--lit', k); bar.setAttribute('aria-valuenow', k); }
+      if (!shut) return; const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all; full = Math.max(full, Math.floor(Math.min(ready ? 1 : .99, q) * 12)); bar.setAttribute('aria-valuenow', Math.round(full / 12 * 100));
+      // they fall one by one, also when everything comes at once
+      if (fell < full && performance.now() - born > 550 + fell * 120) { small[fell++].classList.add('fell'); num.textContent = fell + ' / 12'; } if (fell < full) { clearTimeout(drip); drip = setTimeout(show, 60); }
     };
     // one pack. What has arrived is kept when the line breaks: only the rest is asked for again. A pack that cannot be had is replaced by its single files
-    const pack = async (p, avif) => {
+    const pack = async (p, avif, low) => {
       if (avif) {
         const buf = new Uint8Array(p.n); let at = 0;
         for (let bad = 0; bad < 7 && at < p.n && !dry;) {
           const from = at, stop = new AbortController(); let t; const calm = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 15000); }; calm();
           try {
-            const r = await fetch('pack/' + p.f, { signal: stop.signal, cache: at ? 'no-store' : 'force-cache', headers: at ? { Range: `bytes=${at}-` } : {} }); if (!r.ok) throw r.status; if (at && r.status !== 206) at = 0;
+            const r = await fetch('pack/' + p.f, { signal: stop.signal, priority: low ? 'low' : 'auto', cache: at ? 'no-store' : 'force-cache', headers: at ? { Range: `bytes=${at}-` } : {} }); if (!r.ok) throw r.status; if (at && r.status !== 206) at = 0;
             const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; if (at + value.length > p.n) { at = 0; throw 'size'; } buf.set(value, at); at += value.length; p.got = Math.max(p.got, at); any = true; news = performance.now(); calm(); show(); }
           } catch (e) { if (at < p.n) console.warn(p.f, String(e)); if (!any && (e > 399 || await fetch('img/pin.webp', { cache: 'no-store' }).then(r => r.ok, () => false))) dry = true; } finally { clearTimeout(t); }
           if (at < p.n) { bad = at > from ? 0 : bad + 1; if (!dry) await rest(bad); }
@@ -511,23 +516,36 @@
       await Promise.all([one(), one(), one(), one()]); p.got = p.n; p.done = true;
     };
     const open = () => {
-      if (!shut) return; shut = false; ready = true; show(); root.classList.add('open'); root.classList.remove('wait'); measure(); const s = by[location.hash.slice(1)]; scrollTo({ top: s ? s.el.offsetTop + 2 : 0, behavior: 'instant' }); kick();
+      if (!shut) return; shut = false; ready = true; small.forEach(e => e.classList.add('fell')); root.classList.add('open'); root.classList.remove('wait'); measure(); const s = by[location.hash.slice(1)]; if (s && !uses[s.id].every(p => p.done)) { wish = s.id; rush(); } scrollTo({ top: s ? s.el.offsetTop + 2 : 0, behavior: 'instant' }); kick();
     };
     // the smallest picture there is, to see whether this browser can read AVIF
     const can = () => { const i = new Image(); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGobWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAALGlsb2MAAAAARAAAAgABAAAAAQAAAdAAAAAbAAIAAAABAAAB6wAAABIAAABCaWluZgAAAAAAAgAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAGmluZmUCAAAAAAIAAGF2MDFBbHBoYQAAAAAaaXJlZgAAAAAAAAAOYXV4bAACAAEAAQAAANdpcHJwAAAAsWlwY28AAAAUaXNwZQAAAAAAAAACAAAAAgAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAATY29scm5jbHgAAgACAAGAAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAOcGl4aQAAAAABCAAAAAxhdjFDgQAcAAAAADhhdXhDAAAAAHVybjptcGVnOm1wZWdCOmNpY3A6c3lzdGVtczphdXhpbGlhcnk6YWxwaGEAAAAAHmlwbWEAAAAAAAAAAgABBAECgwQAAgQFBocIAAAANW1kYXQKCBgANsgQEAwgMg8cgAAAWAAAAACv7KrxS4AKBxgANtgQEA0yBxyAAAFgBA8='; return i.decode().then(() => i.naturalWidth > 0, () => false); };
     const run = async () => {
-      const avif = await can(), L = [...packs.filter(need), ...packs.filter(p => !need(p))], first = packs.filter(need);
-      const next = async only => { for (;;) { const i = L.findIndex(p => !only || first.includes(p)); if (i < 0) return; await pack(L.splice(i, 1)[0], avif); } };
-      const code = Promise.all([home.load(), tibet.load(), ...late.map(s => s.load()), import(FILES.avenue).catch(() => {})]);
-      await Promise.all([next(true), next(true), next(true), next(true)]); await code;
-      await Promise.race([Promise.all($$('#start img,#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {})).concat(march.load())), wait(2500)]); // the first chapters are unpacked before they are scrolled to, and the two big sheets with the raised arms as well: later they would hold up the scroll
-      open(); next(false); // the lettering of the other language follows
+      const avif = await can(), first = packs.filter(need), L = [...FIRST.map(k => first.filter(p => p.of === k)).flat(), ...first.filter(p => p.l), ...packs.filter(p => !need(p) && !p.l), ...packs.filter(p => !need(p) && p.l)];
+      const next = async only => { for (;;) { let i = L.findIndex(p => only ? first.includes(p) : wish && uses[wish].includes(p)); if (i < 0 && !only) i = L.length ? 0 : -1; if (i < 0) return; await pack(L.splice(i, 1)[0], avif, !only); kick(); } };
+      rush = () => uses[wish].forEach(p => { const i = L.indexOf(p); if (i >= 0) { L.splice(i, 1); pack(p, avif, false).then(kick); } }); // what somebody is waiting for does not queue behind the others
+      await Promise.race([Promise.all($$('#start img[src]').map(e => e.decode().catch(() => {}))), wait(5000)]); // nothing else is asked for before the cover stands there
+      peep(); await Promise.all([next(true), next(true), next(true)]);
+      await Promise.race([Promise.all($$('#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
+      ready = true; show(); while (fell < 12) await wait(60); await wait(420); open();
+      home.load(); tibet.load(); late.forEach(s => s.load()); import(FILES.avenue).catch(() => {}); next(false); next(false); // the rest, two at a time; the lettering of the other language comes last
     };
     addEventListener('lang', show); show(); run().catch(e => { console.warn('gate', e); open(); });
     // a line that is dead must not lock the page for ever: it opens after half a minute without a single byte, and what is missing goes on loading
     const dead = setInterval(() => { if (!shut) clearInterval(dead); else if (!document.hidden && performance.now() - news > 30000) open(); }, 2000); document.addEventListener('visibilitychange', () => { news = performance.now(); });
-    return { get shut() { return shut; } };
-  })();
+    // the figure that looks out of the big box is another one every time (only those that have arrived; the rare one is not given away)
+    const peep = () => { const e = $('#peep'), who = ['jan', 'feb', 'mar', 'may', 'jun', 'aug', 'sep', 'nov'].map(k => 't_' + k); let n = 0; const next = () => { const L = who.filter(k => bag[k]); if (L.length) e.src = bag[L[n++ % L.length]]; }; $('#cv .peep').addEventListener('animationiteration', next); };
+    // the curtain in front of a chapter that has not arrived
+    const veil = $('#veil'), pc = $('b', veil); let on = false, since = 0;
+    const has = id => dry || performance.now() - news > 30000 && !shut || uses[id].every(p => p.done);
+    return {
+      has, get shut() { return shut; },
+      watch(s, c) { // s: the chapter in view that is missing, or nothing
+        if (s) { if (wish !== s.id) { wish = s.id; rush(); } const P = uses[s.id], q = P.reduce((a, p) => a + p.got, 0) / P.reduce((a, p) => a + p.n, 0); pc.textContent = Math.floor(Math.min(.99, q) * 100) + '%'; if (!on) { on = true; since = performance.now(); } veil.style.background = `linear-gradient(rgb(${c[0].map(Math.round)}),rgb(${c[1].map(Math.round)}))`; veil.style.color = `rgb(${c[3].map(Math.round)})`; }
+        else { wish = null; on = false; } if (veil.classList.contains('shown') !== on) veil.classList.toggle('shown', on); return on;
+      }
+    };
+  })(), sets = { home, jun: tibet, ...Object.fromEntries(late.map(s => [s.at.id, s])) }, has = id => !gate || (gate.has(id) && (!sets[id] || sets[id].ready()));
   const paint = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const goal = scrollY; ih = innerHeight; const gap = goal - y; /* both are read once, before anything is written: later the browser would have to lay out the page for them */ const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
@@ -561,18 +579,21 @@
       if (a > fxA) { fxKind = k; fxA = a; fxAmt = .55 + .45 * ease(clamp((s.p - lo) / Math.max(.01, hi - lo) * 2)); }
     });
     fx.draw(fxKind, fxAmt, fxA, y - ly, dt); const ly0 = ly; ly = y;
+    // a chapter whose pictures have not arrived yet stays behind the curtain; the one that comes into view counts as soon as a third of it can be seen
+    if (gate) { const s = B && y > B.top - vh * .66 ? B : A, late = !has(s.id) ? s : !has(A.id) && y < A.top + A.len + vh * .4 ? A : null; if (gate.watch(late, c)) setTimeout(kick, 120); }
+    $('#cv').classList.toggle('off', y > scenes[0].len * .1);
     // set pieces
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) safe(() => { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; });
-    if (y > by.mar.top - 2.5 * vh && y < by.apr.top + vh) march.load();
-    if (by.mar.live) safe(() => { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } if (march.draw(p, roadD, dt)) alive = true; });
-    if (y > by.mar.top && y < by.may.top + vh) notes.load();
-    if (by.apr.live) safe(() => { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; });
-    const mv = clock(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
-    if (by.may.live) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
-    for (const s of late) { const v = clock(s.at); if (v > -4 && v < s.at.span + 3) { s.load(); if (s.warm()) alive = true; } if (s.at.live && safe(() => s.draw(v, dt, c))) alive = true; }
-    const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
-    const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (jv > -4.2 && jv < by.jun.span) tibet.warm(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
+    if (y > by.mar.top - 2.5 * vh && y < by.apr.top + vh && has('mar')) march.load();
+    if (by.mar.live && has('mar')) safe(() => { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } if (march.draw(p, roadD, dt)) alive = true; });
+    if (y > by.mar.top && y < by.may.top + vh && has('apr')) notes.load();
+    if (by.apr.live && has('apr')) safe(() => { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; });
+    const mv = clock(by.may) - .38, may = has('may'); if (may && mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (may && mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
+    if (by.may.live && may) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
+    for (const s of late) { if (!has(s.at.id)) continue; const v = clock(s.at); if (v > -4 && v < s.at.span + 3) { s.load(); if (s.warm()) alive = true; } if (s.at.live && safe(() => s.draw(v, dt, c))) alive = true; }
+    const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && has('home') && safe(() => home.draw(hv, dt, c))) alive = true;
+    const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (jv > -4.2 && jv < by.jun.span && has('jun')) tibet.warm(); if (by.jun.live && has('jun') && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .6 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     { const at = (s, k) => s.top + s.len * k, Q = [[at(by.sep, .6), 0], [at(by.sep, .7), .12], [at(by.sep, .88), .31], [by.nov.top, .425], [at(by.nov, .3), .54], [at(by.nov, .72), .73], [by.dec.top, .845], [at(by.dec, .68), 1]]; let g = 0; for (let k = 1; k < Q.length; k++) g += clamp((y - Q[k - 1][0]) / (Q[k][0] - Q[k - 1][0])) * (Q[k][1] - Q[k - 1][1]); proc.style.setProperty('--go', g.toFixed(4)); const n = [.12, .31, .54, .73, 1].filter(p => g > p - .012).length; if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
@@ -589,6 +610,24 @@
     e.preventDefault(); history.replaceState(null, '', '#' + s.id); const to = s.id === 'start' ? 0 : s.el.offsetTop + 2, far = Math.abs(to - scrollY) > innerHeight * 4;
     scrollTo({ top: to, behavior: still || far ? 'instant' : 'smooth' });
   });
+
+  /* ---------- the note at the end: goes to the owner of the page and is shown to nobody else ---------- */
+  (() => {
+    const box = $('#wall'), form = $('#note'), msg = $('#nmsg'), name = $('#nname'), oops = $('.oops', form), send = $('button', form), demo = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), key = form.dataset.form; if (!key && !demo) return; box.hidden = false;
+    const zh = () => root.dataset.lang === 'zh', words = () => [msg, name].forEach(e => { e.placeholder = e.dataset[root.dataset.lang]; }), signed = () => form.who.value === '1'; words(); addEventListener('lang', words);
+    form.addEventListener('change', () => { name.hidden = !signed(); if (signed() && !name.value) name.focus(); }); form.addEventListener('input', () => { oops.textContent = ''; });
+    const say = (z, e, at) => { oops.textContent = zh() ? z : e; if (at) at.focus(); };
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault(); const text = msg.value.trim(), who = signed() ? name.value.trim() : ''; if (!text) return say('先写点什么吧。', 'Write something first.', msg); if (signed() && !who) return say('名字还空着。', 'Your name is still missing.', name); if (send.disabled) return; send.disabled = true; oops.textContent = '';
+      try {
+        if (key) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000), r = await fetch('https://formspree.io/f/' + key, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ _subject: `2026 留言：${who || '匿名'}`, name: who || '匿名', message: text, _gotcha: form._gotcha.checked ? '1' : '' }) }); clearTimeout(t); if (!r.ok) throw r.status + ' ' + (await r.text().catch(() => '')).slice(0, 200); }
+        else { await new Promise(r => setTimeout(r, 500)); if (/fail/.test(text)) throw 'demo'; }
+        box.classList.add('sent'); msg.value = '';
+      } catch (e) { console.warn('note', e); say('没发出去，再试一次吧，你写的还在。', 'That did not go through. Your note is still here, please try again.'); }
+      send.disabled = false;
+    });
+    $('#more').addEventListener('click', () => { box.classList.remove('sent'); setTimeout(() => msg.focus(), 80); });
+  })();
 
   if (still) { // no motion: show every scene at rest
     notes.load();

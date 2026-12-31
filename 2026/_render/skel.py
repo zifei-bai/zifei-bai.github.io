@@ -34,12 +34,12 @@ def prune(s,L):
                 cut+=1
         if not cut: break
     return s
-def smooth(s):
-    return s
+# loose ends shorter than this are taken away. Only the little feet below a box may go; anything that belongs to the way the character is written (the bars of 其 that stick out, the hook of 新, the upright of 寺) has to stay
+def cutoff(ch): return round(PX*(.09 if ch in '石回自西日谷' else .034))
 for name,text in [q.split('=') for q in sys.argv[3:]]:
     f=ImageFont.truetype(F,PX); parts=[]; Q=[]
     for ch in text:
-        im=Image.new('L',(PX,round(PX*1.2)),0); ImageDraw.Draw(im).text((0,round(PX*.98)),ch,font=f,fill=255,anchor='ls'); g=np.asarray(im)>110; k=prune(thin(g),round(PX*(.062 if ch in '藏驾毕峡黄续约' else .09))); parts.append(k); Q.append((ch,round(float(k.sum())*1.12/PX,2)))
+        im=Image.new('L',(PX,round(PX*1.2)),0); ImageDraw.Draw(im).text((0,round(PX*.98)),ch,font=f,fill=255,anchor='ls'); g=np.asarray(im)>110; k=prune(thin(g),cutoff(ch)); parts.append(k); Q.append((ch,round(float(k.sum())*1.12/PX,2)))
     R=[min(.064,max(.034,.30/q[1]**.98)) for q in Q]; lo=min(R); R=[min(r,lo*1.32) for r in R]; lo=min(R); print(name,'fat',round(lo,4),[(q[0],q[1],round(r,3)) for q,r in zip(Q,R)])
     parts=[nd.distance_transform_edt(~k)<=max(2.6,(r-lo)*PX) for k,r in zip(parts,R)]; open(f'{OUT}/{name}.txt','w').write(f'{lo:.4f}')
     M=np.concatenate(parts,1); Image.fromarray((M*255).astype(np.uint8)).save(f'{OUT}/{name}.png'); print(name,M.shape)
