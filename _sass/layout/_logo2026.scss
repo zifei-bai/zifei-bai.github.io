@@ -4,9 +4,9 @@
 
 .greedy-nav .visible-links a.logo2026 {
   position: relative;
-  width: 168px;
-  height: 48px;
-  margin: -4px 0.5rem;
+  width: 126px;
+  height: 36px;
+  margin: 0 0.5rem;
   padding: 0;
 
   &:before {
@@ -42,9 +42,9 @@
   }
 
   @media (max-width: 420px) {
-    width: 140px;
-    height: 40px;
-    margin: 0 0 0 -1rem;
+    width: 112px;
+    height: 32px;
+    margin: 0 0 0 -0.5rem;
   }
 }
 
