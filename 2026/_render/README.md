@@ -29,8 +29,8 @@ when packs do not arrive. After half a minute without a single byte the page ope
 ## The flight home, and on to Sichuan
 The last part of May, `#home` in `index.html`, moved by `home.js`; `data-part="may"` gives it the box of May in the rail.
 From San Francisco to Beijing, one more hop to Chengdu, then the car sets off for western Sichuan and the clouds open on June.
-`bj_map` is the globe over the Pacific. Clouds over Beijing lead to the map of China, `bj_china`; `bj_sichuan` is its west once more, twice as large, for the moment the camera is close to the car.
-Both are drawn by `python _render/china/scene.py` from real coordinates: coast, rivers, plateau, deserts and mountain ranges lie where they really are (no borders). `geo.py` has the coast and the rivers, `ground.py` the colours and the road, `scene.py` what stands where. The road in `ground.py` and in `home.js` must stay the same. `bj_tiantan` a small Temple of Heaven that only marks Beijing, `bj_panda` marks Chengdu.
+`bj_map` is the globe over the Pacific. Clouds over Beijing lead to the map of China, `bj_china`. The clouds are one group with a veil behind them, so no gap shows the change.
+`bj_china` is painted as one picture in the style of `bj_map` and `map_us`. `node _render/china/base.mjs` draws the exact base for it from real coordinates (`geo.json`: coast, islands, rivers, lakes, ranges, deserts; no borders) and prints where the cities are; `prompt.txt` is the order for repainting it; `finish.py` cleans the edge of the globe and paints in the road. The road in `finish.py` and in `home.js` must stay the same. `bj_tiantan` a small Temple of Heaven that only marks Beijing, `bj_panda` marks Chengdu.
 `bj_still` is a screenshot of the map for the page without motion.
 
 ## Kashgar
@@ -41,3 +41,9 @@ Both are drawn by `python _render/china/scene.py` from real coordinates: coast, 
 ## The Christmas tree
 Rendered here (`scenes.js`). `au_tree` has pale balls. `node tree.mjs` prints where the balls and lamps hang (`BALL` and `LAMP` in `autumn.js`; the page lights them), `tree.py` colours the balls in the picture itself.
 On a phone held upright the road into Tibet shows `tb_tank_front` coming towards us; its two rims `tb_rim_a`, `tb_rim_b` are cut out of it and turn.
+
+## Smooth scrolling
+What once made the page stutter, so that it does not come back:
+- Nothing that changes in every frame may be set on the page itself (`:root`): the colours of the sky are set on the sky only. Otherwise every element is styled anew in every frame.
+- `scrollY`, `innerHeight` and sizes are read once at the start of a frame, before anything is written.
+- Big pictures are unpacked before they are seen: `bits` (away from the main thread) and `heat` (to the graphics card) in `app.js` for sheets drawn on a canvas, a hardly visible opacity (`HAZE` in `home.js`) for maps.

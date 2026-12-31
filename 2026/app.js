@@ -2,12 +2,16 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=282e7168', home: './home.js?v=34579245', tibet: './tibet.js?v=6157c0cc', autumn: './autumn.js?v=0f8aff25' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=282e7168', home: './home.js?v=67205c15', tibet: './tibet.js?v=bfd5bcdb', autumn: './autumn.js?v=d237702c' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
   const bag = {}, url = src => bag[src.replace(/^img\/|\.webp$/g, '')] || src;
   // one part that fails must never stop the rest of the page
+  // a picture unpacked away from the main thread; where that cannot be done, the picture itself
+  const bits = im => fetch(im.src).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => im.decode().then(() => im));
+  // a sheet is brought to the graphics card once for every size it is drawn at (full, a half, a quarter ...): done ahead of time, one size after the other, and not all in the frame in which it is first seen
+  const heat = (g, b, n = 4) => { let k = 0; const f = () => { const s = 48 / 2 ** k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(b, 0, 0, 48, 48, 0, 0, s, s); g.clearRect(0, 0, 49, 49); g.restore(); if (++k < n) setTimeout(f, 90); }; f(); };
   // now and then a browser draws a picture on a canvas as nothing although it has arrived: draw it very small first and look
   const solid = (() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d', { willReadFrequently: true }); return e => { g.clearRect(0, 0, 8, 8); g.drawImage(e, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; for (let i = 3; i < 256; i += 4) if (d[i] > 9) return true; return false; }; })();
   let told = false; const safe = f => { try { return f(); } catch (e) { if (!told) { told = true; console.warn('2026', e); } return false; } };
@@ -185,7 +189,7 @@
     const first = [vista, $('img', stand)]; // the raised arms are two big sheets: the canyon and the lookout go before them
     const load = () => {
       if (asked || !first.every(real)) return; asked = true;
-      for (let i = 0; i < 2; i++) { const im = new Image(); im.src = url(`img/arms_${i + 1}.webp`); im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); }
+      return Promise.all([1, 2].map((k, i) => { const im = new Image(); im.src = url(`img/arms_${k}.webp`); return bits(im).then(b => { sheets[i] = b; drawn = -1; kick(); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); }));
     };
     const show = f => {
       const s = sheets[f / 15 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 15;
@@ -447,17 +451,17 @@
   const part = (file, id) => {
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
-      size: fit, load() { if (asked) return; asked = true; return import(FILES[file] + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $(`#${id} .stage`), clamp, mix, ease, still, url }); fit(); kick(); }).catch(e => { console.warn(file, e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
+      size: fit, load() { if (asked) return; asked = true; return import(FILES[file] + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $(`#${id} .stage`), clamp, mix, ease, still, url, bits, heat }); fit(); kick(); }).catch(e => { console.warn(file, e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
       draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false, warm: () => it && it.warm ? it.warm() : false
     };
   }, home = part('home', 'home'), tibet = part('tibet', 'jun'), late = ['sep', 'nov', 'dec'].map(id => ({ at: scenes.find(s => s.id === id), ...part('autumn', id) }));
 
   /* ---------- frame loop ---------- */
   const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), steps = $$('li', proc), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
-  const theme = $('meta[name=theme-color]'), under = $('#under'); let tint = '';
+  const theme = $('meta[name=theme-color]'), under = $('#under'), skies = [$('.sky'), under], head = $('.bar'); let tint = '', tone = '', ih = innerHeight; // the colours of the sky are set on the two boxes that show them: set on the page itself, every element would be styled anew in every frame of a change of chapters
   const hex = q => '#' + q.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   // the page behind everything: phone browsers show it behind the clock where no picture runs on, when the page is pulled past its top, and behind the address bar once it has ended
-  const edge = (top, mid, foot) => { const k = hex(top), h = innerHeight, b = y > pageH - h - 60 ? hex(mid.map((v, i) => mix(v, foot[i], clamp((h / vh - .66) / .34)))) : k; if (k + b !== tint) { tint = k + b; root.style.backgroundColor = b; theme.content = k; } };
+  const edge = (top, mid, foot) => { const k = hex(top), h = ih, b = y > pageH - h - 60 ? hex(mid.map((v, i) => mix(v, foot[i], clamp((h / vh - .66) / .34)))) : k; if (k + b !== tint) { tint = k + b; root.style.backgroundColor = b; theme.content = k; } };
   let hue = '', run = false, last = 0, ly = y, now = null, roadD = 0, cloudD = 0;
   // data-warp="screens:time, ..." gives some parts of a chapter more scrolling than others; the timelines themselves keep their times
   const prog = s => warped(s, clamp((y - s.top) / s.len)), warped = (s, q) => { const w = s.warp; if (!w) return q; const k = q * s.screens; let i = 1; while (i < w.length - 1 && k > w[i][0]) i++; const [a, b] = [w[i - 1], w[i]]; return clamp(mix(a[1], b[1], (k - a[0]) / (b[0] - a[0]))); };
@@ -516,7 +520,7 @@
       const next = async only => { for (;;) { const i = L.findIndex(p => !only || first.includes(p)); if (i < 0) return; await pack(L.splice(i, 1)[0], avif); } };
       const code = Promise.all([home.load(), tibet.load(), ...late.map(s => s.load()), import(FILES.avenue).catch(() => {})]);
       await Promise.all([next(true), next(true), next(true), next(true)]); await code;
-      await Promise.race([Promise.all($$('#start img,#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
+      await Promise.race([Promise.all($$('#start img,#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {})).concat(march.load())), wait(2500)]); // the first chapters are unpacked before they are scrolled to, and the two big sheets with the raised arms as well: later they would hold up the scroll
       open(); next(false); // the lettering of the other language follows
     };
     addEventListener('lang', show); show(); run().catch(e => { console.warn('gate', e); open(); });
@@ -526,7 +530,7 @@
   })();
   const paint = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-    const goal = scrollY, gap = goal - y; const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
+    const goal = scrollY; ih = innerHeight; const gap = goal - y; /* both are read once, before anything is written: later the browser would have to lay out the page for them */ const jump = Math.abs(gap) > vh * 3; if (jump) { ly = goal; fx.clear(); } y = jump || Math.abs(gap) < .4 ? goal : y + gap * (1 - Math.exp(-dt * 11));
     mx += (tmx - mx) * .07; my += (tmy - my) * .07;
     let cur = scenes[0], fxKind = '', fxAmt = 0, fxA = 0;
     for (const s of scenes) {
@@ -549,7 +553,7 @@
     const i = scenes.indexOf(cur), a = scenes.findLastIndex(s => y >= s.top), A = scenes[Math.max(0, a)], B = scenes[a + 1];
     let c = bgAt(A.bg, prog(A)); const into = B ? clamp((y - (B.top - vh)) / vh) : 0;
     if (into > 0) { const d = bgAt(B.bg, 0), k = ease(into); c = c.map((q, j) => q.map((v, n) => mix(v, d[j][n], j === 3 ? snap(k) : k))); }
-    { const q = c.map(v => `rgb(${v.map(Math.round)})`), key = q.join(); if (key !== hue) { hue = key; ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, q[j])); root.style.setProperty('--halo', halo(c[3])); } } edge(c[0], c[1], c[2]); under.style.transform = `translate3d(0,${(scrollY + vh * .5).toFixed(0)}px,0)`;
+    { const q = c.map(v => `rgb(${v.map(Math.round)})`), key = q.join(); if (key !== hue) { hue = key; ['--c0', '--c1', '--c2'].forEach((n, j) => skies.forEach(e => e.style.setProperty(n, q[j]))); if (cur.id === 'end' || cur === scenes.at(-2)) head.style.setProperty('--c0', q[0]); if (tone !== q[3]) { tone = q[3]; root.style.setProperty('--ink', tone); root.style.setProperty('--halo', halo(c[3])); } } } edge(c[0], c[1], c[2]); under.style.transform = `translate3d(0,${(goal + vh * .5).toFixed(0)}px,0)`;
     // particles
     // each kind fades in as its chapter arrives and is gone half a screen after its part ends, however fast the scroll
     for (const s of scenes) if (s.live) s.fx.forEach((k, j) => {
@@ -568,12 +572,12 @@
     if (by.may.live) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
     for (const s of late) { const v = clock(s.at); if (v > -4 && v < s.at.span + 3) { s.load(); if (s.warm()) alive = true; } if (s.at.live && safe(() => s.draw(v, dt, c))) alive = true; }
     const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
-    const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
+    const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (jv > -4.2 && jv < by.jun.span) tibet.warm(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .6 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
     { const at = (s, k) => s.top + s.len * k, Q = [[at(by.sep, .6), 0], [at(by.sep, .7), .12], [at(by.sep, .88), .31], [by.nov.top, .425], [at(by.nov, .3), .54], [at(by.nov, .72), .73], [by.dec.top, .845], [at(by.dec, .68), 1]]; let g = 0; for (let k = 1; k < Q.length; k++) g += clamp((y - Q[k - 1][0]) / (Q[k][0] - Q[k - 1][0])) * (Q[k][1] - Q[k - 1][1]); proc.style.setProperty('--go', g.toFixed(4)); const n = [.12, .31, .54, .73, 1].filter(p => g > p - .012).length; if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { if (s.id !== s.month) return; const on = s.id === cur.month; s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', on); if (on) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
-    run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
+    run = Math.abs(goal - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
     if (run && !document.hidden) requestAnimationFrame(frame); else run = false;
   };
   const frame = t => { try { paint(t); } catch (e) { run = false; safe(() => { throw e; }); } }; // the next scroll starts it again

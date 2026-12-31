@@ -12,7 +12,7 @@ const kit = ({ stage, clamp, ease }) => {
   };
 };
 // a picture that only a canvas uses: asked for once, again after a while if it does not come
-const sheet = (url, name, then) => { let asked = false; const q = { im: null, load() { if (asked) return q; asked = true; const i = new Image(); i.src = url(`img/${name}.webp`); i.decode().then(() => window.createImageBitmap ? createImageBitmap(i) : i).then(b => { q.im = b; if (then) then(b); dispatchEvent(new Event('scroll')); }).catch(() => { setTimeout(() => { asked = false; }, 2500); }); return q; } }; return q; };
+const sheet = (url, name, bits, then) => { let asked = false; const q = { im: null, load() { if (asked) return q; asked = true; const i = new Image(); i.src = url(`img/${name}.webp`); bits(i).then(b => { q.im = b; if (then) then(b); dispatchEvent(new Event('scroll')); }).catch(() => { setTimeout(() => { asked = false; }, 2500); }); return q; } }; return q; };
 
 /* ---------- September and October ---------- */
 function sep(o) {
@@ -42,7 +42,7 @@ function sep(o) {
   return {
     size(q) {
       ({ vw, vh, over, tall } = q);
-      const dw = tall ? Math.min(vw * .6, vh * .275) : Math.min(vh * .565, vw * .38, (vh * .762 - 84) / 1.09); dial.style.width = dw + 'px'; dial.style.left = (tall ? vw * .045 : vw * .075) + 'px'; dial.style.top = (tall ? Math.max(vh * .142, 120) : vh * .238) + over + 'px';
+      const dw = tall ? Math.min(vw * .6, vh * .255) : Math.min(vh * .565, vw * .38, (vh * .762 - 84) / 1.09); dial.style.width = dw + 'px'; dial.style.left = (tall ? vw * .045 : vw * .075) + 'px'; dial.style.top = (tall ? Math.max(vh * .174, 134) : vh * .238) + over + 'px';
       DW = tall ? Math.min(vw * .93, vh * .445) : Math.min(vh * .745, vw * .5); DX = tall ? vw * .5 - DW * .5 : vw * .685 - DW * .5; DY = vh * (tall ? .888 : .9) + over - DW * .912; DZ = DW * (tall ? .15 : .27); desk.style.width = DW + 'px'; at(desk, DX, DY); code.forEach(c => { c.e.style.fontSize = Math.max(tall ? 13 : 12, DW * .031) + 'px'; c.e.hidden = tall && c.e.textContent.length > 14; });
     },
     draw(v, dt) {
@@ -61,7 +61,7 @@ function sep(o) {
 
 /* ---------- November: the parade comes down the avenue ---------- */
 function nov(o) {
-  const { clamp, mix, url } = o, { $, seg, go, fade, at } = kit(o), box = $('#parade'), street = $('.street', box), road = $('.road', box), cv = $('canvas', box), g = cv.getContext('2d'), pair = $('.pair', box), pic = sheet(url, 'au_float');
+  const { clamp, mix, url, bits, heat } = o, { $, seg, go, fade, at } = kit(o), box = $('#parade'), street = $('.street', box), road = $('.road', box), cv = $('canvas', box), g = cv.getContext('2d'), pair = $('.pair', box), pic = sheet(url, 'au_float', bits, b => heat(g, b));
   const AT = { pup: [0, 0, 600, 499], cat: [610, 0, 529, 540], turkey: [1220, 0, 600, 468], dino: [0, 550, 529, 540], star: [610, 550, 600, 433], pony: [1220, 550, 600, 537] }, HELP = [[0, 178], [186, 183], [377, 174], [559, 176], [743, 170], [921, 170], [1099, 172], [1279, 183]];
   // metres: X to the right of the middle of the road, Y above it, z ahead. The vanishing point of the street is at VX, VY of its picture
   const EYE = 1.75, VX = .4975, VY = .587, GAP = 15.5, FIRST = 3.6, KIND = [['pup', -1.5, 6.4], ['turkey', 1.2, 6.6], ['cat', -1, 5.8], ['dino', 1.3, 6], ['star', -1.3, 6.4], ['pony', .9, 6.4]], LOOP = GAP * KIND.length;
@@ -91,17 +91,17 @@ function nov(o) {
 
 /* ---------- December: the tree. Its glass balls change colour in waves, from the top down, while the page is scrolled; bands of light wind around it ---------- */
 function dec(o) {
-  const { clamp, mix, ease } = o, { $, seg } = kit(o), box = $('.xt'), img = $('img', box), back = $('.lb', box), front = $('.lf', box), RT = 1200 / 1822;
+  const { clamp, mix, ease, bits } = o, { $, seg } = kit(o), box = $('.xt'), img = $('img', box), back = $('.lb', box), front = $('.lf', box), RT = 1200 / 1822;
   // where the balls and the little lamps are in the picture (_render/tree.mjs): x, y, radius in thousandths of the width, the height, the width
   const BALL = [[920,843,47],[786,776,37],[796,852,48],[649,780,40],[591,858,51],[490,785,41],[383,859,47],[329,783,39],[183,855,50],[236,774,37],[56,844,51],[875,712,48],[754,655,36],[759,717,43],[624,662,35],[552,726,48],[440,663,38],[326,724,46],[300,655,40],[168,714,43],[218,646,40],[831,594,48],[709,534,38],[668,598,45],[552,541,35],[432,597,44],[360,540,34],[229,600,42],[241,533,35],[777,482,44],[653,440,33],[618,493,41],[495,437,34],[371,493,40],[352,433,34],[225,482,43],[698,384,36],[590,344,30],[509,392,39],[412,348,27],[295,388,35],[630,299,30],[504,259,26],[369,301,32]].map(b => b.map(q => q / 1000)), HUE = [[244, 58, 74], [255, 190, 52], [255, 128, 172], [78, 158, 255], [255, 122, 74], [160, 112, 255]],
     LAMP = [[829,792],[839,814],[851,837],[821,818],[776,799],[765,822],[743,844],[695,825],[647,804],[615,827],[573,848],[523,827],[479,806],[429,828],[378,848],[350,825],[321,803],[258,824],[209,843],[218,820],[216,797],[154,816],[113,835],[158,812],[789,664],[798,685],[819,707],[785,690],[729,672],[709,692],[691,714],[642,696],[587,676],[546,696],[500,717],[452,697],[412,676],[365,695],[312,714],[281,693],[266,672],[227,689],[191,707],[189,685],[202,664],[761,549],[764,569],[769,588],[737,573],[685,557],[657,576],[626,595],[575,578],[523,560],[476,578],[423,596],[378,577],[350,558],[307,574],[257,590],[238,571],[247,551],[228,566],[709,445],[724,463],[709,480],[664,466],[625,452],[595,469],[550,486],[500,470],[455,454],[407,469],[361,484],[331,466],[314,449],[285,463],[264,476],[657,352],[653,368],[647,384],[594,371],[543,358],[500,373],[446,387],[410,371],[378,356],[338,368],[321,380],[608,268],[606,283],[573,297],[524,285],[477,273],[434,284],[389,296],[377,281]].map(b => b.map(q => q / 1000));
   const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`; let vw = 1, vh = 1, U = 1, tall = false, T = 0, W = 1, H = 1, D = 1, PX = 0, PY = 0, atlas = null, cell = [], made = 0;
   const glow = [...HUE, [255, 244, 214]].map(c => { const e = document.createElement('canvas'); e.width = e.height = 96; const g = e.getContext('2d'), r = g.createRadialGradient(48, 48, 0, 48, 48, 48); r.addColorStop(0, css(c.map(q => mix(q, 255, .7)), 1)); r.addColorStop(.16, css(c.map(q => mix(q, 255, .3)), .75)); r.addColorStop(.45, css(c, .22)); r.addColorStop(1, css(c, 0)); g.fillStyle = r; g.fillRect(0, 0, 96, 96); return e; });
   // every ball in every colour, painted once from the picture itself, a few at a time before the tree comes: light and reflections stay
-  let sheetOf = null;
+  let sheetOf = null, bit = null, asking = false;
   const paint = () => {
-    if (atlas || !img.complete || !img.naturalWidth) return false; if (sheetOf) return sheetOf(); const nw = img.naturalWidth, nh = img.naturalHeight, S = 2048, e = document.createElement('canvas'), k = nw / 1200; let x = 0, y = 0, row = 0; cell = BALL.map(([, , r]) => { const c = Math.ceil(r * nw * 2.12 / k * Math.min(1, k)) + 2; if (x + c * HUE.length > S) { x = 0; y += row; row = 0; } const q = { x, y, c }; x += c * HUE.length; row = Math.max(row, c); return q; });
-    e.width = S; e.height = y + row; const g = e.getContext('2d'); sheetOf = () => { for (const end = Math.min(BALL.length, made + 4); made < end; made++) { const i = made, [bx, by, r] = BALL[i], q = cell[i], R = r * nw * 1.06; HUE.forEach((c, j) => { const X = q.x + j * q.c; g.save(); g.beginPath(); g.arc(X + q.c / 2, q.y + q.c / 2, q.c / 2 - 1, 0, TAU); g.clip(); g.drawImage(img, bx * nw - R, by * nh - R, 2 * R, 2 * R, X, q.y, q.c, q.c); g.globalCompositeOperation = 'color'; g.fillStyle = css(c); g.fillRect(X, q.y, q.c, q.c); g.globalCompositeOperation = 'soft-light'; g.fillStyle = css(c, .55); g.fillRect(X, q.y, q.c, q.c); g.restore(); }); } if (made >= BALL.length) atlas = e; return !atlas; }; return true;
+    if (atlas || !img.complete || !img.naturalWidth) return false; if (sheetOf) return sheetOf(); if (!bit) { if (!asking) { asking = true; bits(img).then(b => { bit = b; }).catch(() => { asking = false; }); } return true; } const nw = img.naturalWidth, nh = img.naturalHeight, S = 2048, e = document.createElement('canvas'), k = nw / 1200; let x = 0, y = 0, row = 0; cell = BALL.map(([, , r]) => { const c = Math.ceil(r * nw * 2.12 / k * Math.min(1, k)) + 2; if (x + c * HUE.length > S) { x = 0; y += row; row = 0; } const q = { x, y, c }; x += c * HUE.length; row = Math.max(row, c); return q; });
+    e.width = S; e.height = y + row; const g = e.getContext('2d'); sheetOf = () => { for (const end = Math.min(BALL.length, made + 4); made < end; made++) { const i = made, [bx, by, r] = BALL[i], q = cell[i], R = r * nw * 1.06; HUE.forEach((c, j) => { const X = q.x + j * q.c; g.save(); g.beginPath(); g.arc(X + q.c / 2, q.y + q.c / 2, q.c / 2 - 1, 0, TAU); g.clip(); g.drawImage(bit, bx * nw - R, by * nh - R, 2 * R, 2 * R, X, q.y, q.c, q.c); g.globalCompositeOperation = 'color'; g.fillStyle = css(c); g.fillRect(X, q.y, q.c, q.c); g.globalCompositeOperation = 'soft-light'; g.fillStyle = css(c, .55); g.fillRect(X, q.y, q.c, q.c); g.restore(); }); } if (made >= BALL.length) atlas = e; return !atlas; }; return true;
   };
   const star = (g, x, y, r, a, c) => { g.globalAlpha = a; g.drawImage(glow[c], x - r * 1.5, y - r * 1.5, r * 3, r * 3); g.strokeStyle = '#fff'; g.lineWidth = Math.max(.8, r * .09); g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke(); };
   return {

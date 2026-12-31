@@ -1,0 +1,15 @@
+Repaint image 1 as a 3D designer-toy relief map. Image 1 is an accurate base map of China and its surroundings seen from the south, high above a small round toy planet. Every coastline, peninsula, island, river, lake and the curved horizon must stay EXACTLY where it is in image 1: same positions, same shapes, same scale, same framing. Do not add, remove, move or simplify any coast or island. Images 2 and 3 are the finished maps of the neighbouring regions: use exactly their material, colours, mountains, trees, fields, shore rims, water and light, and their level of finish, so that all three look like the same toy planet made by the same hand.
+
+LAND: soft raised slab in fresh spring greens with a rounded cream sandy rim along every shore, also around every island. The ground is smooth and clean everywhere; every mountain grows softly out of the land with a wide smooth foot in the colour of the ground around it, never a cut-out sticker with a hard edge.
+- The thick white strokes in image 1 are the great snow ranges. Put along each of them one continuous, overlapping chain of beautifully modelled toy mountains with thick clean white snow caps and blue-grey rock, like the mountains in image 2. The long curved range along the south-western edge (the Himalaya) is the highest and most majestic. Small dark pines stand at the feet of the ranges.
+- The khaki area between them is the high plateau: a smooth, gently raised table of warm golden-green grassland, a little higher than the land around it, almost empty, with two or three small smooth hills and its two blue lakes.
+- The two orange areas are deserts: smooth warm golden sand with a few large, soft, rounded dunes. No red rocks, no mesas, no cactus.
+- The dark green strokes are chains of low, rounded, soft blue-green hills like the hills in the east of image 2.
+- East and south: many clusters of round and conical toy trees and pale soft rectangular farm fields, spread evenly with space between them. North: open steppe that gets paler and hazier toward the horizon, with small groups of pines in the north-east.
+- The two thin blue lines are the Yellow River and the Yangtze: clear, smooth, glossy blue rivers of even width with soft edges, following image 1 exactly.
+
+THREE PLACES THAT MUST STAY EMPTY: the two pale green ovals are smooth, flat, empty, light-green clearings without any building, tree, field or mountain. The pale green band running west from the lower oval is a smooth, flat, empty green valley between the mountains, wide enough for a road, without trees.
+
+WATER: glossy smooth teal-blue sea with a few soft raised cream wave ripples, three tiny white sailboats and one tiny happy whale in the sea in the lower right.
+
+No buildings at all. No text, no letters, no labels, no pins, no borders between countries, no lines on the land except the two rivers, no road, no route line, no clouds, no plane. Everything above the curved horizon is fully transparent; land and sea run to the left, right and bottom edges of the image.

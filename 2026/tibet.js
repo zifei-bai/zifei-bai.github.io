@@ -2,7 +2,7 @@
    v is the scroll of the chapter in screens, counted from LEAD: the drive at the start lies before 0. (The data-at of the captions counts the same way; data-bg counts from the start of the chapter.)
    Every number pair below is "from, to" in those screens, so a stop is retimed by changing its pairs.
    Everything is moved with transforms and opacity only; the skirt is drawn on a canvas. */
-export default ({ stage, clamp, mix, ease, still, url }) => {
+export default ({ stage, clamp, mix, ease, still, url, bits, heat }) => {
   const $ = (s, e = stage) => e.querySelector(s), $$ = (s, e = stage) => [...e.querySelectorAll(s)], TAU = Math.PI * 2, LEAD = 1.2;
   const seg = (v, a, b) => clamp((v - a) / (b - a)), go = (v, a, b) => ease(seg(v, a, b)), hash = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
   let vw = 1, vh = 1, U = 1, over = 0, tall = false, T = 0, mx = 0, my = 0;
@@ -24,8 +24,9 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     let EYE = 3; const g = cv.getContext('2d'), FAR = 420, LANE = 1.75, N = 60, NEAR = [160, 172, 82], AWAY = [222, 188, 98], TAR = [98, 100, 116], TARF = [168, 158, 158], rgb = (a, b, t, k = 1) => `rgb(${mix(a[0], b[0], t) * k | 0},${mix(a[1], b[1], t) * k | 0},${mix(a[2], b[2], t) * k | 0})`;
     // bends and dips of the road, as functions of the way driven
     const turn = z => .1 * Math.sin(z / 74) + .055 * Math.sin(z / 31 + 2), side = z => -7.4 * Math.cos(z / 74) - 1.705 * Math.cos(z / 31 + 2), up = z => .75 * Math.sin(z / 88) + .3 * Math.sin(z / 37 + 1), rise = z => .75 / 88 * Math.cos(z / 88) + .3 / 37 * Math.cos(z / 37 + 1);
-    let W = 1, H = 1, D = 1, ok = false, asked = false, p = 40, pace = 11, spot = null; const ask = () => { if (asked || !sheet.complete || !sheet.naturalWidth) return; asked = true; sheet.decode().then(() => { ok = true; }).catch(() => { asked = false; }); }, whole = y => Math.round(y * D) / D;
+    let W = 1, H = 1, D = 1, ok = false, asked = false, p = 40, pace = 11, spot = null, pic = sheet; const ask = () => { if (asked || !sheet.complete || !sheet.naturalWidth) return; asked = true; bits(sheet).then(b => { pic = b; heat(g, b); setTimeout(() => { ok = true; }, 400); }).catch(() => { asked = false; }); }, whole = y => Math.round(y * D) / D;
     return {
+      ask, // unpack the sheet long before it is needed: done while the road comes in, it held up the scroll
       size(w, h) { D = Math.min(devicePixelRatio || 1, 2, 1800 / w); W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + 'px'; cv.style.height = h + 'px'; },
       get heading() { return turn(p); },
       go(dt, dv, way = 1) { pace = mix(pace, still ? 0 : 11 + Math.min(60, dv / Math.max(dt, .008) * 26), 1 - Math.exp(-dt * 6)); p += way * (pace * dt + (still ? dv * 40 : 0)); },
@@ -45,9 +46,9 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
         const card = t => {
           const { d, X, w } = t, s = F / d; if (t.dash) { if (d > near) quad(-.1, .1, d + 3.4, d, Y(d + 3.4), Y(d), '#fff1c9'); return; }
           const [ax, ay, aw, ah] = AT[t.n === 'gate' ? 'flags' : t.n], x = cx + (sx(d) + X) * s, y = Y(d) + (t.flat ? .5 * s : .06 * s), ww = w * s, hh = ww * ah / aw; if (x + ww < -60 || x - ww > W + 60) return; const far = t.flat ? FAR : t.n === 'gate' || w > 4.5 ? 330 : 200; g.globalAlpha = clamp((far - d) / (far * .16)) * clamp((d - 3.2) / 1.6);
-          if (t.n === 'gate') { const [bx, by, bw, bh] = AT.wood, top = y - 6.6 * s; for (const q of [-1, 1]) g.drawImage(sheet, bx, by, bw, bh, x + q * w / 2 * s - .17 * s, top - .2 * s, .34 * s, 6.8 * s); g.drawImage(sheet, ax, ay, aw, ah, x - ww / 2, top, ww, hh); g.globalAlpha = 1; return; }
-          if (!t.flat) { const [bx, by, bw, bh] = AT.blob; g.drawImage(sheet, bx, by, bw, bh, x - ww * .58, y - ww * .09, ww * 1.16, ww * .17); }
-          if (t.flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(sheet, ax, ay, aw, ah, -ww / 2, y - hh, ww, hh); g.restore(); } else g.drawImage(sheet, ax, ay, aw, ah, x - ww / 2, y - hh, ww, hh); g.globalAlpha = 1;
+          if (t.n === 'gate') { const [bx, by, bw, bh] = AT.wood, top = y - 6.6 * s; for (const q of [-1, 1]) g.drawImage(pic, bx, by, bw, bh, x + q * w / 2 * s - .17 * s, top - .2 * s, .34 * s, 6.8 * s); g.drawImage(pic, ax, ay, aw, ah, x - ww / 2, top, ww, hh); g.globalAlpha = 1; return; }
+          if (!t.flat) { const [bx, by, bw, bh] = AT.blob; g.drawImage(pic, bx, by, bw, bh, x - ww * .58, y - ww * .09, ww * 1.16, ww * .17); }
+          if (t.flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(pic, ax, ay, aw, ah, -ww / 2, y - hh, ww, hh); g.restore(); } else g.drawImage(pic, ax, ay, aw, ah, x - ww / 2, y - hh, ww, hh); g.globalAlpha = 1;
         };
         for (let i = 0; i < N; i++) { // from the horizon to our feet: a strip of ground, then what stands on it
           const d1 = z(i), d2 = z(i + 1), y1 = whole(Y(d1)), y2 = i === N - 1 ? H + 2 : whole(Y(d2)), t = d2 / (d2 + 85); if (y2 <= y1) { if (ok) while (j < things.length && things[j].d >= d2) card(things[j++]); continue; } g.fillStyle = rgb(NEAR, AWAY, t, 1 + .035 * Math.sin((p + d2) / 5) * (1 - t)); g.fillRect(0, y1 - (i ? 0 : 3), W, y2 - y1 + (i ? 0 : 3));
@@ -68,6 +69,7 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) / RT)); const all = L[L.length - 1];
     const on = q => { const d = clamp(q) * all; let a = 0, b = L.length - 1; while (b - a > 1) { const m = (a + b) >> 1; L[m] > d ? b = m : a = m; } const t = (d - L[a]) / (L[b] - L[a] || 1); return [mix(P[a][0], P[b][0], t), mix(P[a][1], P[b][1], t)]; };
     return {
+      near: ground.ask,
       size() {
         wide(land, Math.max(vw * 1.03, (vh + 2 * over) * RT * (tall ? 1.2 : 1.1))); wide(car, land.w * (tall ? .22 : .175)); car.e.style.height = car.h + 'px'; sh.style.width = car.w + 'px'; rims.forEach(e => { e.style.width = car.w * .2 + 'px'; }); dust.forEach(e => { e.style.width = e.style.height = car.w * .16 + 'px'; });
         range.forEach(q => wide(q, tall ? vw * 2.1 : Math.max(vw * .5, vh * 1.3))); ground.size(vw, vh + over);
@@ -240,6 +242,7 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
   };
 
   return {
+    warm() { stops.forEach(s => { if (s.near) s.near(); }); }, // while the plane is over the ocean: the sheet for the plateau road
     size(o) { ({ vw, vh, U, over, tall } = o); stops.forEach(s => { s.size(); s.on = null; }); },
     draw(v, dt, o) { // o: the pointer
       v -= LEAD;      T += dt; mx = o.mx; my = o.my; let live = false;

@@ -82,7 +82,7 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 @media (orientation:portrait) and (min-aspect-ratio:60/100){#aug .word{--my:27.5!important;--mw:76!important}}
 @media (min-aspect-ratio:2/1){#jan .melt{--w:310!important;--y:112!important}} /* very wide windows: the snow has to reach both sides */
 @media (orientation:landscape){html[data-lang=en] #jan .word{--w:72!important;--y:15!important}}
-@media (orientation:landscape){html[data-lang=zh] #jan .word{--w:60!important;--y:15.5!important}html[data-lang=zh] #aug .word{--w:68!important;--y:12.5!important}html[data-lang=en] #aug .word{--w:84!important;--y:11.5!important}html[data-lang=zh] #sep .word{--w:40!important}}
+@media (orientation:landscape){html[data-lang=zh] #jan .word{--w:60!important;--y:15.5!important}html[data-lang=zh] #aug .word{--w:68!important;--y:12.5!important}html[data-lang=en] #aug .word{--w:84!important;--y:11.5!important}}
 .squish{animation:squish 3.4s ease-in-out infinite;transform-origin:50% 95%}
 @keyframes squish{0%,58%,100%{transform:none}64%{transform:scale(1.07,.9)}71%{transform:translateY(-3.5%) scale(.95,1.07)}78%{transform:scale(1.05,.94)}85%{transform:scale(.985,1.02)}92%{transform:scale(1.005,.995)}}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
@@ -175,7 +175,7 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .words .zh{word-break:keep-all;overflow-wrap:anywhere}
 .words .tl{position:absolute;left:0;top:0;width:100%}
 .words .tl.h{top:2.55em}
-.one{white-space:nowrap}html[data-lang=zh] .words .tl.kl{white-space:nowrap}
+.one{white-space:nowrap}@media (orientation:portrait){br.wide{display:none}}html[data-lang=zh] .words .tl.kl{white-space:nowrap}
 @media (orientation:landscape) and (max-height:500px){.words .tl.kl{top:-4vh;font-size:14px;line-height:1.4;white-space:nowrap}}
 .words .tl{text-shadow:var(--glow),0 0 3px var(--halo),0 0 12px var(--halo)}
 @media (orientation:landscape){.words .tl.w{top:-7vh;width:64vw}}
@@ -197,6 +197,7 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .trip,.air{position:absolute;inset:0;pointer-events:none}
 .trip>*,.air>*,.route i{position:absolute;left:0;top:0;will-change:transform}
 .planet{max-width:none;transform-origin:0 0}
+.hm .shut{inset:calc(var(--over)*-1) 0;opacity:0}.shut>*{position:absolute;left:0;top:0;will-change:transform}.shut .veil{inset:0;background:linear-gradient(#eef3f8,#f6f7f9 45%,#dfe9f2)}
 .hm .mist{inset:0 0 auto;height:46%;top:calc(var(--over)*-1);background:linear-gradient(rgba(206,234,250,.97) 30%,rgba(206,234,250,.8) 52%,rgba(206,234,250,0));opacity:0}
 .route i{width:calc(var(--u)*1.05);height:calc(var(--u)*1.05);margin:calc(var(--u)*-.52);border-radius:50%;background:#fffaf0;box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.3) rgba(20,60,40,.35)}
 .pin{width:0;height:0;transform-origin:0 0}
@@ -344,7 +345,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .duo>img{position:absolute;width:auto;height:auto;max-width:none}.duo>.me{position:relative;display:block}
 .tch>.me{width:100%}.tch>.a{left:-2%;bottom:-2.5%;width:100%}.tch>.b{right:1%;bottom:0;width:15%}
 .gymn>.me{width:63%;margin-left:33%}.gymn>.a{left:0;bottom:11%;width:100%}.gymn>.b{left:26%;bottom:-3%;width:78%}.gymn>.c{left:-3%;bottom:-1%;width:40%}
-@media (orientation:landscape) and (max-aspect-ratio:3/2){html[data-lang=en] #sep .word{--w:42!important}}
+@media (orientation:landscape) and (max-aspect-ratio:3/2){#sep .word{--w:42!important}}
 @media (orientation:portrait) and (max-height:780px){.tch{--mw:58!important;--my:60.5!important}.gymn{--mw:75!important;--my:92.5!important}}
 @media (orientation:landscape) and (max-height:500px){#sep .copy{top:44px;font-size:15px;line-height:1.45;width:29vw}#sep .copy .mo{font-size:32px}#sep .copy.side{top:58px;width:26vw}}
 .copy>.up{display:none}@media (orientation:portrait){.js:not(.still) #sep .copy>.up{display:block}.js:not(.still) #sep .side{display:none}}
@@ -410,7 +411,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
   .copy.center{left:50%;right:auto;width:86vw}
   .mo{margin-bottom:.1em}
   .ph{display:inline}
-  html[data-lang=zh] #jan .word{--mw:50!important;--my:33.5!important}html[data-lang=zh] #aug .word{--mw:70!important}html[data-lang=zh] #sep .word{--mw:58!important}html[data-lang=zh] #nov .word{--mw:46!important;--my:31!important}
+  html[data-lang=zh] #jan .word{--mw:50!important;--my:33.5!important}html[data-lang=zh] #aug .word{--mw:70!important}html[data-lang=zh] #nov .word{--mw:46!important;--my:31!important}
   .hw{top:27%!important;width:74vw}html[data-lang=en] .hw{top:26.5%!important;width:80vw}
   .tw{top:31%!important;width:86vw}html[data-lang=en] .tw{width:92vw}
   .fl2{left:-45%!important;top:24%!important;width:190%}
