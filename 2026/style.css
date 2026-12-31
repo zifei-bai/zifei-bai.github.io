@@ -170,7 +170,7 @@ html[data-lang=en] .tw{width:calc(112*var(--u))}
 .wing{background:var(--i-tb_kdoor,url(img/tb_kdoor.webp)) 0 0/200% 100%;backface-visibility:visible}
 .wing.r{background-position:100% 0;transform-origin:100% 0!important}
 .inn{background:radial-gradient(62% 52% at 50% 44%,#fff8e6,#ffecca 45%,#f8cd97 100%)}
-.sand{width:100%;background:#f6c48c}
+.kfloor{width:100%;background:#f6c48c}
 .words .tl p{text-wrap:balance}
 .words .zh{word-break:keep-all;overflow-wrap:anywhere}
 .words .tl{position:absolute;left:0;top:0;width:100%}

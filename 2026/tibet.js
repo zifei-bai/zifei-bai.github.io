@@ -194,7 +194,7 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
   /* ---------- Kashgar: the gate opens, she comes out of it with two platters, and we end in front of the blue arch: warm, plain walls, nothing else ---------- */
   const gate = { x: 0, y: 0, w: 1, s: 1, from: 0, to: 0, h: 1 }, END = 29.2; // the opening on the screen: middle, lower edge, width; from, to: the gap between the two wings
   stop('t-gate', 24.4, 31, box => {
-    const land = pic($('.land', box), 1.7778, .4965, .66), next = $$('.next', box).map((e, i) => pic(e, 1.7778, i, .66)), wing = $$('.wing', box), arch = $('.arch', box), inn = $('.inn', box), sand = $('.sand', box); let far = 1.4, y1 = 0;
+    const land = pic($('.land', box), 1.7778, .4965, .66), next = $$('.next', box).map((e, i) => pic(e, 1.7778, i, .66)), wing = $$('.wing', box), arch = $('.arch', box), inn = $('.inn', box), sand = $('.kfloor', box); let far = 1.4, y1 = 0;
     const D = [.3663, .4066, .2604, .4977], C = [290 / 2304, 340 / 1296, 1700 / 2304]; // in the picture of the gate: the opening (left, top, width, height); the middle part that comes once more, larger
     return {
       size() {
