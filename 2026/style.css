@@ -82,7 +82,7 @@ a.chip:active,button.chip:active{transform:translateY(1px)}
 @media (orientation:portrait) and (min-aspect-ratio:60/100){#aug .word{--my:27.5!important;--mw:76!important}}
 @media (min-aspect-ratio:2/1){#jan .melt{--w:310!important;--y:112!important}} /* very wide windows: the snow has to reach both sides */
 @media (orientation:landscape){html[data-lang=en] #jan .word{--w:72!important;--y:15!important}}
-@media (orientation:landscape){html[data-lang=zh] #jan .word{--w:60!important;--y:15.5!important}html[data-lang=zh] #aug .word{--w:68!important;--y:12.5!important}html[data-lang=en] #aug .word{--w:84!important;--y:11.5!important}html[data-lang=zh] #sep .word{--w:80!important}}
+@media (orientation:landscape){html[data-lang=zh] #jan .word{--w:60!important;--y:15.5!important}html[data-lang=zh] #aug .word{--w:68!important;--y:12.5!important}html[data-lang=en] #aug .word{--w:84!important;--y:11.5!important}html[data-lang=zh] #sep .word{--w:40!important}}
 .squish{animation:squish 3.4s ease-in-out infinite;transform-origin:50% 95%}
 @keyframes squish{0%,58%,100%{transform:none}64%{transform:scale(1.07,.9)}71%{transform:translateY(-3.5%) scale(.95,1.07)}78%{transform:scale(1.05,.94)}85%{transform:scale(.985,1.02)}92%{transform:scale(1.005,.995)}}
 .sp.mid{transform:translate(-50%,-50%);transform-origin:50% 50%}
@@ -352,6 +352,14 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 
 .lift{animation:lift 1.8s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes lift{50%{scale:1.02 .965}}
+/* September and October on one screen: blackboard on the left, dumbbells on the right */
+.duo>img{position:absolute;width:auto;height:auto;max-width:none}.duo>.me{position:relative;display:block}
+.tch>.me{width:100%}.tch>.a{left:-2%;bottom:-2.5%;width:100%}.tch>.b{right:1%;bottom:0;width:15%}
+.gymn>.me{width:63%;margin-left:33%}.gymn>.a{left:0;bottom:11%;width:100%}.gymn>.b{left:26%;bottom:-3%;width:78%}.gymn>.c{left:-3%;bottom:-1%;width:40%}
+@media (orientation:landscape) and (max-aspect-ratio:3/2){html[data-lang=en] #sep .word{--w:42!important}}
+@media (orientation:portrait) and (max-height:780px){.tch{--mw:58!important;--my:60.5!important}.gymn{--mw:75!important;--my:92.5!important}}
+@media (orientation:landscape) and (max-height:500px){#sep .copy{top:44px;font-size:15px;line-height:1.45;width:29vw}#sep .copy .mo{font-size:32px}#sep .copy.side{top:58px;width:26vw}}
+.copy>.up{display:none}@media (orientation:portrait){.js:not(.still) #sep .copy>.up{display:block}.js:not(.still) #sep .side{display:none}}
 /* Google process, Oct to Dec: the months stand on the line, the interviews hang below it. app.js has the same places in Q */
 .proc{position:fixed;z-index:8;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(700px,calc(100vw - 2*var(--gut)));display:flex;align-items:flex-start;gap:34px;padding:0 34px 0 0;text-shadow:var(--glow);transform:translate(-50%,170%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s,visibility 0s .5s;pointer-events:none}
 .proc.on{opacity:1;visibility:visible;transition-delay:0s;transform:translate(-50%,0)}
