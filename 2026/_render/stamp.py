@@ -14,5 +14,5 @@ def stamp(page, files):
         t, n = re.subn(r'(["\'`/])' + re.escape(f) + r'(\?v=\w+)?(?=["\'`])', lambda m: f'{m[1]}{f}?v={tag(f)}', t)
         if not n: sys.exit(f'{page} does not ask for {f}')
     if t != read(page): open(page, 'w', encoding='utf-8').write(t)
-stamp('app.js', ['avenue.js', 'home.js', 'tibet.js']); stamp('index.html', ['style.css', 'app.js'])
-print({f: tag(f) for f in ('app.js', 'home.js', 'tibet.js', 'avenue.js', 'style.css')})
+stamp('app.js', ['avenue.js', 'home.js', 'tibet.js', 'autumn.js']); stamp('index.html', ['style.css', 'app.js'])
+print({f: tag(f) for f in ('app.js', 'home.js', 'tibet.js', 'autumn.js', 'avenue.js', 'style.css')})

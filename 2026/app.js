@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=58e62af3' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=efb2495d', autumn: './autumn.js?v=0770ca5e' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
@@ -62,7 +62,9 @@
     el.style.setProperty('--len', el.dataset.len);
     const items = $$('[data-t],[data-d]', el).map(e => ({ e, k: parseT(e.dataset.t), m: e.dataset.tM ? parseT(e.dataset.tM) : null, d: +(e.dataset.d || 0), base: e.matches('.sp') ? (e.matches('.mid') ? 'translate(-50%,-50%) ' : 'translate(-50%,-100%) ') : '', v: {} }));
     const last = el.classList.contains('last'), stage = $('.stage', el), fix = document.createElement('div'); if (!last && !still) { fix.className = 'fix'; stage.before(fix); fix.append(stage); } // the stage is held by a fixed box
-    return { el, id: el.id, fix, last, screens: +el.dataset.len, span: +(el.dataset.span || el.dataset.len), warp: el.dataset.warp ? el.dataset.warp.split(',').map(k => k.split(':').map(Number)) : null, items, bg: parseBg(el.dataset.bg, 'bgScreens' in el.dataset ? +el.dataset.len : 1), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
+    // a chapter can be shorter to scroll than its own clock runs (data-span): data-warp says which part goes by how fast, as "screens:clock"
+    const span = +(el.dataset.span || el.dataset.len), warp = el.dataset.warp ? el.dataset.warp.split(',').map(k => k.split(':').map(Number)) : null; if (warp && warp.at(-1)[1] > 1) warp.forEach(k => { k[1] /= span; });
+    return { el, id: el.id, fix, last, screens: +el.dataset.len, span, warp, items, bg: parseBg(el.dataset.bg, 'bgScreens' in el.dataset ? span : 1), fx: (el.dataset.fx || '').split(',').filter(Boolean), fr: (el.dataset.fxRange || '0,1').split(',').map(Number), party: (el.dataset.party || '2,3').split(',').map(Number) };
   });
 
   /* ---------- chapter boxes ---------- */
@@ -89,7 +91,7 @@
     over = portrait && touch.matches ? clamp(Math.max(screen.height, screen.width) - vh - 56, 64, 112) : 0; root.style.setProperty('--over', over + 'px');
     U = portrait ? Math.min(vw / 100, vh / 165) : Math.min(vh / 100, vw / 150);
     root.style.setProperty('--u', U + 'px');
-    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); home.size(); tibet.size(); pageH = root.scrollHeight;
+    scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); home.size(); tibet.size(); late.forEach(s => s.size()); pageH = root.scrollHeight;
     scenes.forEach(plan); fx.size(); party.size(); kick();
   };
 
@@ -117,28 +119,6 @@
         }
         g.globalAlpha = 1; P = P.filter(p => !p.dead);
       }
-    };
-  })();
-
-  /* ---------- NeetCode: invert a binary tree as you scroll ---------- */
-  const neet = (() => {
-    const svg = $('#tree'), NS = 'http://www.w3.org/2000/svg', mk = (t, a, par = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); par.append(e); return e; };
-    const defs = mk('defs', {}), hue = [['#ffb3c7', '#ff4f86', '#c4215a'], ['#ffe49a', '#ffb81a', '#c97f00'], ['#a9d3ff', '#3d8bff', '#1b55bd'], ['#a5f0cf', '#1fbf82', '#0b7d52']];
-    hue.forEach((h, i) => { const r = mk('radialGradient', { id: 'n' + i, cx: '.35', cy: '.28', r: '.85' }, defs); [['0', '#fff'], ['.10', h[0]], ['.5', h[1]], ['1', h[2]]].forEach(([o, c]) => mk('stop', { offset: o, 'stop-color': c }, r)); });
-    const T = [4, 2, 7, 1, 3, 6, 9], X = [350, 175, 525, 85, 265, 435, 615], Y = [55, 200, 200, 350, 350, 350, 350];
-    const L = T.slice(1).map(() => mk('line', {})), G = T.map((v, i) => { const q = mk('g', {}); mk('circle', { r: 46, fill: `url(#n${[0, 1, 2, 3, 1, 2, 3][i]})` }, q); mk('text', { y: 2 }, q).textContent = v; return q; });
-    const lines = $$('#code span'), ac = $('#ac'); let was = '';
-    return p => {
-      const t = [0, .3, .55].map(a => ease(clamp((p - a) / .22))); // root, left pair, right pair
-      const flip = (x, c, k) => c + (x - c) * Math.cos(k * Math.PI), lift = k => Math.sin(k * Math.PI) * 26;
-      const px = X.slice(), py = Y.slice(); let c1 = flip(175, 350, t[0]), c2 = flip(525, 350, t[0]);
-      px[1] = c1; px[2] = c2; py[1] -= lift(t[0]); py[2] += lift(t[0]);
-      [[3, 1, -90, t[1]], [4, 1, 90, t[1]], [5, 2, -90, t[2]], [6, 2, 90, t[2]]].forEach(([i, par, off, k]) => { px[i] = px[par] + off * Math.cos(k * Math.PI); py[i] += (off < 0 ? -1 : 1) * lift(k) * .7; });
-      const key = px.map(Math.round).join() + (p > .84); if (key === was) return; was = key;
-      G.forEach((q, i) => q.setAttribute('transform', `translate(${px[i].toFixed(1)} ${py[i].toFixed(1)})`));
-      L.forEach((l, i) => { const c = i + 1, a = (c - 1) >> 1; l.setAttribute('x1', px[a]); l.setAttribute('y1', py[a]); l.setAttribute('x2', px[c]); l.setAttribute('y2', py[c]); });
-      const on = p <= .01 ? [0] : p < .24 ? [2, 3] : p < .3 ? [4] : p < .54 ? [4, 2, 3] : p < .8 ? [5, 2, 3] : [6];
-      lines.forEach((e, i) => e.classList.toggle('on', on.includes(i))); ac.classList.toggle('on', p > .84);
     };
   })();
 
@@ -194,7 +174,7 @@
     const seg = (p, a, b) => clamp((p - a) / (b - a));
     const vis = (e, on) => { const v = on ? '' : 'hidden'; if (e.style.visibility !== v) e.style.visibility = v; };
     // 30 frames in two sheets: arms at the sides -> arms up, laughing
-    const N = 30, sheets = []; let asked = false, drawn = -1, S = 1, own = 0;
+    const N = 30, HIGH = 122, sheets = []; let asked = false, drawn = -1, S = 1, own = 0, J = 0, up1 = false; const LIFT = .2, AIR = .56, DONE = 1.15; // the jump in seconds: when the feet leave the ground, how long they are in the air, when all is still again
     const first = [vista, $('img', stand)]; // the raised arms are two big sheets: the canyon and the lookout go before them
     const load = () => {
       if (asked || !first.every(real)) return; asked = true;
@@ -209,7 +189,7 @@
       size() { S = Math.max(vw, vh * 1.778) / 2304; const k = 640 * S / 626; walker.style.transform = `translate(${(1090 * S - 298 * k).toFixed(1)}px,${(1068 * S - 633 * k).toFixed(1)}px) scale(${k.toFixed(4)})`; },
       // how fast the roadside streams past: the camera stops when the car pulls away
       pace: p => p < .41 ? 1 - ease(seg(p, .25, .33)) : 0,
-      draw(p, dist) {
+      draw(p, dist, dt) {
         const road = p < .41; vis(drive, road); vis(car, p < .335); vis(near, p < .31);
         if (road) {
           const t = seg(p, .245, .33), go = t * t * (1.6 - .6 * t) * (vw * .5 + 46 * U); own = go / U;
@@ -224,10 +204,13 @@
         vista.style.transform = `translate3d(${(-mx * 7).toFixed(1)}px,${((low * .69 + (up + down) * .006) * vh - my * 4).toFixed(1)}px,0) scale(${(1.012 + fly * .07).toFixed(4)})`;
         const here = up > 0 && down < 1; vis(stand, here); if (!here) return;
         const H = 1296 * S; stand.style.transform = `translate3d(${(-mx * 20).toFixed(1)}px,${(H * .055 + ((1 - up) + down) * H * 1.0 - my * 8).toFixed(1)}px,0)`;
-        const f = seg(p, .632, .708); show(Math.round(f * (N - 1)));
-        const jump = Math.sin(Math.PI * seg(p, .672, .712)), dip = Math.sin(Math.PI * seg(p, .648, .672)) - .8 * Math.sin(Math.PI * seg(p, .712, .734));
-        hop.style.transform = `translate3d(0,${(-26 * jump).toFixed(1)}px,0) scale(${(1 + .018 * Math.abs(dip)).toFixed(4)},${(1 - .03 * Math.abs(dip)).toFixed(4)})`;
-        sharp.style.opacity = seg(p, .71, .72).toFixed(3);
+        // one push of the finger is one whole jump: it runs by itself as soon as the lookout stands. Scrolled back, the arms simply come down again
+        if (p > .652) up1 = true; else if (p < .63) up1 = false;
+        J = up1 ? Math.min(DONE, J + dt) : Math.min(J, .5) - dt * .9; if (J < 0) J = 0;
+        const a = seg(J, .08, .46), air = up1 ? seg(J, LIFT, LIFT + AIR) : 0, high = 4 * air * (1 - air), dip = up1 ? Math.sin(Math.PI * seg(J, 0, LIFT + .02)) + .9 * Math.exp(-seg(J, LIFT + AIR, DONE) * 4) * Math.sin(Math.PI * 2 * Math.min(.5, seg(J, LIFT + AIR, DONE) * 1.15)) : 0; show(Math.round((up1 ? a * (2 - a) * .55 + a * .45 : a) * (N - 1)));
+        hop.style.transform = `translate3d(0,${(-HIGH * high).toFixed(1)}px,0) scale(${(1 + .035 * dip - .018 * high).toFixed(4)},${(1 - .062 * dip + .022 * high).toFixed(4)})`; hop.style.setProperty('--air', high.toFixed(3));
+        sharp.style.opacity = up1 ? seg(J, .62, .72).toFixed(3) : 0;
+        return up1 ? J < DONE : J > 0;
       }
     };
   })();
@@ -458,12 +441,12 @@
     let it = null, asked = false, tries = 0; const fit = () => { if (it) it.size({ vw, vh, U, over, tall: portrait }); };
     return {
       size: fit, load() { if (asked) return; asked = true; return import(FILES[file] + (tries ? '&r=' + tries : '')).then(m => { it = m.default({ stage: $(`#${id} .stage`), clamp, mix, ease, still, url }); fit(); kick(); }).catch(e => { console.warn(file, e); setTimeout(() => { asked = false; kick(); }, 700 * 2 ** Math.min(4, tries++)); }); },
-      draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false
+      draw: (v, dt, sky) => it ? it.draw(v, dt, { sky, mx, my }) : false, warm: () => it && it.warm ? it.warm() : false
     };
-  }, home = part('home', 'home'), tibet = part('tibet', 'jun');
+  }, home = part('home', 'home'), tibet = part('tibet', 'jun'), late = ['sep', 'nov', 'dec'].map(id => ({ at: scenes.find(s => s.id === id), ...part('autumn', id) }));
 
   /* ---------- frame loop ---------- */
-  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), ball = $('#ball'), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
+  const inbox = $('#inbox'), count = $('#count'), proc = $('#proc'), steps = $$('li', proc), road = $('#drive .road'), by = Object.fromEntries(scenes.map(s => [s.id, s]));
   const theme = $('meta[name=theme-color]'), under = $('#under'); let tint = '';
   const hex = q => '#' + q.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   // the page behind everything: phone browsers show it behind the clock where no picture runs on, when the page is pulled past its top, and behind the address bar once it has ended
@@ -473,6 +456,8 @@
   const prog = s => warped(s, clamp((y - s.top) / s.len)), warped = (s, q) => { const w = s.warp; if (!w) return q; const k = q * s.screens; let i = 1; while (i < w.length - 1 && k > w[i][0]) i++; const [a, b] = [w[i - 1], w[i]]; return clamp(mix(a[1], b[1], (k - a[0]) / (b[0] - a[0]))); };
   // where the scroll stands in a chapter, in its own screens. Not simply divided by the height of the window: on an iPhone a chapter is measured in 100vh, a fifth more than what can be seen, and a long one would run ahead of its pictures
   const pos = s => { const d = y - s.top; return d < 0 ? d / vh : d > s.len ? s.screens + (d - s.len) / vh : d / s.len * s.screens; };
+  // the same on the chapter's own clock
+  const clock = s => { const d = y - s.top; return d < 0 ? d / vh : d > s.len ? s.span + (d - s.len) / vh : prog(s) * s.span; };
   // when each sprite can be seen, in screens from the top of its chapter
   const plan = s => {
     const N = Math.ceil(s.screens * 8), P = [...Array(N + 1)].map((_, i) => warped(s, i / N)), v = {};
@@ -488,14 +473,14 @@
   /* ---------- loading: everything first, then the page opens ---------- */
   // the pictures travel in a few packs (_render/pack.py), read from the list #packs: [file, bytes, language, [[name, bytes], ...]]
   const gate = still ? null : (() => {
-    const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, got: 0, done: false })), bar = $('#load'), fill = $('i i', bar), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
+    const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, got: 0, done: false })), bar = $('#load'), lit = $('.y26'), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
     let shut = true, ready = false, full = 0, news = performance.now(), any = false, dry = false; // any: some pack has begun to arrive; dry: packs cannot be had here
     const need = p => !p.l || p.l === root.dataset.lang, wait = ms => new Promise(r => setTimeout(r, ms)), rest = n => wait(Math.min(4000, 350 * 2 ** n));
     // without an address the browser asks for nothing: each <img> gets the one in memory once its pack is here
     const own = {}; $$('.scene img[loading=lazy]:not([data-src])').forEach(e => { const k = (e.getAttribute('src') || '').replace(/^img\/|\.webp$/g, ''); if (/^(y2026|sbox)$/.test(k)) e.loading = 'eager'; if (!names.has(k)) return; (own[k] ??= []).push(e); e.removeAttribute('src'); e.loading = 'eager'; });
     const put = (k, blob) => { if (blob) bag[k] = URL.createObjectURL(blob); if (blob && /^(lookout|campus|tb_kdoor)$/.test(k)) root.style.setProperty('--i-' + k, `url(${bag[k]})`); (own[k] || []).forEach(e => { e.src = url(`img/${k}.webp`); }); };
     const show = () => {
-      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; fill.style.transform = `scaleX(${k / 100})`; bar.setAttribute('aria-valuenow', k); }
+      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; lit.style.setProperty('--f', k); bar.setAttribute('aria-valuenow', k); }
     };
     // one pack. What has arrived is kept when the line breaks: only the rest is asked for again. A pack that cannot be had is replaced by its single files
     const pack = async (p, avif) => {
@@ -522,7 +507,7 @@
     const run = async () => {
       const avif = await can(), L = [...packs.filter(need), ...packs.filter(p => !need(p))], first = packs.filter(need);
       const next = async only => { for (;;) { const i = L.findIndex(p => !only || first.includes(p)); if (i < 0) return; await pack(L.splice(i, 1)[0], avif); } };
-      const code = Promise.all([home.load(), tibet.load(), import(FILES.avenue).catch(() => {})]);
+      const code = Promise.all([home.load(), tibet.load(), ...late.map(s => s.load()), import(FILES.avenue).catch(() => {})]);
       await Promise.all([next(true), next(true), next(true), next(true)]); await code;
       await Promise.race([Promise.all($$('#start img,#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
       open(); next(false); // the lettering of the other language follows
@@ -569,16 +554,16 @@
     let alive = false; const step = clamp((y - ly0) / vh, -1, 1) * 45;
     if (by.feb.live) safe(() => { cloudD += dt * 13 + step * .5; stream('feb', cloudD); horse(t / 1000); alive = true; });
     if (y > by.mar.top - 2.5 * vh && y < by.apr.top + vh) march.load();
-    if (by.mar.live) safe(() => { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } march.draw(p, roadD); });
+    if (by.mar.live) safe(() => { const p = prog(by.mar); const pace = march.pace(p); if (p < .41) { roadD += (dt * 24 + step) * pace; stream('mar', roadD); road.style.setProperty('--roll', (-(roadD % 16) * U).toFixed(1) + 'px'); alive = true; } if (march.draw(p, roadD, dt)) alive = true; });
     if (y > by.mar.top && y < by.may.top + vh) notes.load();
     if (by.apr.live) safe(() => { notes.draw(prog(by.apr), dt + Math.min(.06, Math.abs(step) * .03)); alive = true; });
-    const mv = pos(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
+    const mv = clock(by.may) - .38; if (mv > -4 && mv < 34.7 && (mv < 19 || (mv < 29 && ys.ready()))) trip.load(mv); if (mv > 13 && mv < 29.5) ys.load(mv); // sets with many pictures: only when the view comes near
     if (by.may.live) safe(() => { const p = prog(by.may), q = by.may.party; if (trip.draw(p, dt, step, c)) alive = true; if (ys.draw(p * by.may.span - .38, dt, !trip.clouds())) alive = true; if (party.draw(ease(clamp((p - q[0]) / .035)) * (1 - ease(clamp((p - q[1]) / .025))), dt, step / 45 * vh)) alive = true; });
-    if (by.sep.live) safe(() => neet(clamp((prog(by.sep) - .64) / .17)));
-    const hv = pos(by.home); if (hv > -9 && hv < by.home.screens + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
-    const jv = pos(by.jun); if (jv > -9 && jv < by.jun.screens + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
+    for (const s of late) { const v = clock(s.at); if (v > -4 && v < s.at.span + 3) { s.load(); if (s.warm()) alive = true; } if (s.at.live && safe(() => s.draw(v, dt, c))) alive = true; }
+    const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
+    const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
-    const q = [by.sep.top + by.sep.len * .9, by.nov.top, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 3; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 3; ball.style.left = (g * 100).toFixed(2) + '%';
+    { const q = [by.sep.top + by.sep.len * .93, by.nov.top + by.nov.len * .1, by.nov.top + by.nov.len * .5, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 4; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 4; proc.style.setProperty('--go', g.toFixed(4)); const n = y < q[0] - 1 ? 0 : Math.floor(g * 4 + 1.02); if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { if (s.id !== s.month) return; const on = s.id === cur.month; s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', on); if (on) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
@@ -597,7 +582,7 @@
   if (still) { // no motion: show every scene at rest
     notes.load();
     const c = bgAt(scenes[0].bg, 0); ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j]})`));
-    scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.el.style.setProperty('--halo', halo(k[3])); s.dot.classList.add('seen'); }); neet(1); inbox.classList.add('hit'); count.textContent = 1; return;
+    scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.el.style.setProperty('--halo', halo(k[3])); s.dot.classList.add('seen'); }); inbox.classList.add('hit'); count.textContent = 1; return;
   }
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', measure); addEventListener('load', measure);

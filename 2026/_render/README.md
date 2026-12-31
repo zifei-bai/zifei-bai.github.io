@@ -32,3 +32,5 @@ The last part of May, `#home` in `index.html`, moved by `home.js`; `data-part="m
 `bj_room` (2192 x 1408, the last 64 added by hand to finish the leaves of the plant; `bj_side_l` and `bj_side_r` go on with plain wall and floor on very wide screens; `LAMP` and `PANE` in `home.js` say where its lamp and its window are, `LINE` where the wall meets the floor), `bj_sofa`
 in front of it. The evening before the lamp is lit is a dark layer with a hole at the window; wall and floor go on in plain colour on phones.
 `bj_still` is a screenshot of the room for the page without motion.
+
+`python _render/skel.py` draws the centre lines of the big words (`skel/*.png`); `main.js` puts a round tube around them (scenes with `mask`), so the lettering has round ends and no serifs.

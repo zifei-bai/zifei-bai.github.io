@@ -136,20 +136,17 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     };
   });
 
-  /* ---------- Kailash: the clouds open, and the joined hands go up, from the chest to above the head ---------- */
+  /* ---------- Kailash: the clouds open; the figure stands on the left, turned to the mountain, hands joined and still ---------- */
   stop('t-kailash', 14.95, 18.75, box => {
-    const land = pic($('.land', box), 1.6585), rg = pic($('.rg', box), 5.2863), me = pic($('.me', box), .5625, .458, .99), cv = $('canvas', box), g = cv.getContext('2d'), sh = $$('.shd', box), fog = $$('.fog', box), halo = $('.halo', box), plain = $$('.plain', box), sheets = [], N = 24; let asked = false, drawn = -1; cv.width = 433; cv.height = 739;
-    const load = () => { if (asked) return; asked = true; for (let i = 0; i < 2; i++) { const im = new Image(); im.src = url(`img/tb_pray_${i + 1}.webp`); im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(b => { sheets[i] = b; drawn = -1; dispatchEvent(new Event('scroll')); }).catch(() => { setTimeout(() => { asked = false; }, 3000); }); } };
-    const show = f => { const s = sheets[f / 12 | 0]; if (!s || f === drawn) return; drawn = f; const j = f % 12; g.clearRect(0, 0, 433, 739); g.drawImage(s, 433 * (j % 4), 739 * (j / 4 | 0), 433, 739, 0, 0, 433, 739); };
+    const land = pic($('.land', box), 1.6585), rg = pic($('.rg', box), 5.2863), me = pic($('.me', box), .39, .58, .985), sh = $$('.shd', box), fog = $$('.fog', box), halo = $('.halo', box), plain = $$('.plain', box);
     return {
-      size() { wide(land, tall ? vw * 1.5 : vh * 1.3); wide(rg, tall ? vw * 2.6 : Math.max(vw * 1.12, vh * 2.1)); wide(me, (tall ? Math.min(vh * .5, vw * 1.12) : vh * .6) * .5625); me.e.style.height = me.h + 'px'; sh[0].style.width = me.w * .62 + 'px'; sh[1].style.width = me.w * .2 + 'px'; fog.forEach((e, i) => { e.style.width = land.w * [.5, .44, .36][i] + 'px'; }); halo.style.width = halo.style.height = land.w * .9 + 'px'; plain.forEach(e => { e.style.height = vh * .6 + over + 'px'; e.style.setProperty('--a', land.h * .035 + 'px'); e.style.setProperty('--b', land.h * .125 + 'px'); }); },
-      near: load,
+      size() { wide(land, tall ? vw * 1.5 : vh * 1.3); wide(rg, tall ? vw * 2.6 : Math.max(vw * 1.12, vh * 2.1)); wide(me, (tall ? Math.min(vh * .47, vw * 1.02) : vh * .62) * .39); sh[0].style.width = me.w * .86 + 'px'; fog.forEach((e, i) => { e.style.width = land.w * [.5, .44, .36][i] + 'px'; }); halo.style.width = halo.style.height = land.w * .9 + 'px'; plain.forEach(e => { e.style.height = vh * .6 + over + 'px'; e.style.setProperty('--a', land.h * .035 + 'px'); e.style.setProperty('--b', land.h * .125 + 'px'); }); },
       draw(v) {
-        load(); const come = go(v, 14.95, 15.75), out = go(v, 17.95, 18.7), dy = (1 - come + out) * vh * 1.02, base = vh * (tall ? .735 : .84) + dy, x = vw * (tall ? .5 : .56) - mx * U * .7, top = base - land.h * .97, open = go(v, 15.8, 16.6), pray = go(v, 16.2, 17.35);
-        put(land, x, base); put(rg, vw * (tall ? .36 : .5) - mx * U * .3, base - land.h * .13); plain.forEach(e => { e.style.transform = `translate3d(0,${(base - land.h * .16).toFixed(1)}px,0)`; });
-        fade(halo, go(v, 16.7, 17.4) * .9); halo.style.transform = `translate3d(${x.toFixed(1)}px,${(top + land.h * .14).toFixed(1)}px,0) scale(${(.7 + .3 * pray).toFixed(3)}) translate(-50%,-50%)`;
+        const come = go(v, 14.95, 15.75), out = go(v, 17.95, 18.7), dy = (1 - come + out) * vh * 1.02, base = vh * (tall ? .735 : .84) + dy, x = vw * (tall ? .66 : .63) - mx * U * .7, top = base - land.h * .97, open = go(v, 15.8, 16.6), glow = go(v, 16.2, 17.35);
+        put(land, x, base); put(rg, vw * (tall ? .4 : .5) - mx * U * .3, base - land.h * .13); plain.forEach(e => { e.style.transform = `translate3d(0,${(base - land.h * .16).toFixed(1)}px,0)`; });
+        fade(halo, go(v, 16.7, 17.4) * .9); halo.style.transform = `translate3d(${x.toFixed(1)}px,${(top + land.h * .14).toFixed(1)}px,0) scale(${(.7 + .3 * glow).toFixed(3)}) translate(-50%,-50%)`;
         fog.forEach((e, i) => { const d = [-1, 1, 1][i], o = open * d; fade(e, 1 - .25 * open); e.style.transform = `translate3d(${(x + ([-.1, .13, -.01][i] + o * [.4, .37, .16][i]) * land.w - mx * U * (1 + i)).toFixed(1)}px,${(top + land.h * ([.13, .2, .05][i] + open * [.12, .02, -.16][i])).toFixed(1)}px,0) scale(${(1 - .28 * open * (i === 2 ? 1.6 : 1)).toFixed(3)}) translate(-50%,-50%)`; });
-        const px = vw * (tall ? .5 : .56) - mx * U * 2, py = vh * (tall ? .905 : .955) + dy; put(me, px, py); show(Math.round((N - 1) * pray)); sh[0].style.transform = `translate3d(${px.toFixed(1)}px,${(py - me.h * .012).toFixed(1)}px,0) translate(-50%,-50%)`; sh[1].style.transform = `translate3d(${(px - .37 * me.w).toFixed(1)}px,${(py - me.h * .006).toFixed(1)}px,0) translate(-50%,-50%)`;
+        const px = vw * (tall ? .27 : .25) - mx * U * 2, py = vh * (tall ? .905 : .955) + dy; put(me, px, py); sh[0].style.transform = `translate3d(${px.toFixed(1)}px,${(py - me.h * .012).toFixed(1)}px,0) translate(-50%,-50%)`;
       }
     };
   });
