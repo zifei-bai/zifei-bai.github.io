@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = root.classList.contains('still');
-  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=efb2495d', autumn: './autumn.js?v=0770ca5e' }; // _render/stamp.py adds the versions
+  const FILES = { avenue: './avenue.js?v=1cfaa0cf', home: './home.js?v=2d058500', tibet: './tibet.js?v=a91eec13', autumn: './autumn.js?v=c6e7e213' }; // _render/stamp.py adds the versions
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const real = e => e.complete && e.naturalWidth > 0;
   // every picture below the cover is loaded before the page opens and then lives in memory: bag knows its address there
@@ -79,13 +79,16 @@
 
   /* ---------- layout ---------- */
   let vw, vh, U, portrait, over = 0, pageH = 1e9, y = scrollY, mx = 0, my = 0, tmx = 0, tmy = 0;
-  // One height for everything, in the styles (--H) and here. On a phone the window grows when the address bar folds away: take the tallest so far, so that it only ever grows once.
-  // 100vh cannot be trusted there: on a real iPhone it can be the height of the whole screen, 120 more than what can be seen, and everything at the foot of a picture ended up behind the address bar.
-  // So the window is measured with a fixed box. 100vh only counts where it is a little more than that: then it is the window with the address bar folded away.
-  const probe = document.createElement('i'), touch = matchMedia('(pointer:coarse)'); probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.body.append(probe);
+  // One height for everything, in the styles (--H) and here: on a phone, what can be seen once the address bar has folded away. It is not taken from 100vh, which can be the height of the whole screen (Brave):
+  // everything then sits a tenth too low, behind the address bar. The window is measured with a fixed box; 100lvh only counts where it is a little more than that.
+  // Brave also starts with the whole screen and takes the bars off a moment later, so nothing is remembered before the first touch, and a height that turns out too large after a good stretch downwards is given up again.
+  const probe = document.createElement('i'), touch = matchMedia('(pointer:coarse)'); probe.style.cssText = 'position:absolute;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none'; document.body.append(probe);
   const pane = document.createElement('i'); pane.style.cssText = 'position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none'; document.body.append(pane);
+  let big = 0, large = true, sy = scrollY, used = false; addEventListener('touchstart', () => { used = true; }, { once: true, passive: true }); const see = () => touch.matches ? pane.offsetHeight || innerHeight : innerHeight;
   const measure = e => {
-    const w = innerWidth, win = touch.matches ? pane.offsetHeight || innerHeight : innerHeight, tall = probe.offsetHeight, h = Math.max(win, touch.matches && tall - win <= 64 ? tall : 0, touch.matches && w === vw ? vh : 0); if (e && e.type === 'resize' && w === vw && h === vh) return;
+    const w = innerWidth, win = see(), most = probe.offsetHeight, shut = root.classList.contains('wait'); if (w !== vw || !used) big = 0; big = Math.max(big, win);
+    const h = touch.matches && large && most - win <= 110 && most < (win > w ? Math.max(screen.height, screen.width) : 1e4) - 40 ? Math.max(big, most) : big; if (e && e.type === 'resize' && w === vw && h === vh) return;
+    const was = !shut && vh && sy > vh && scenes.findLast(s => s.top <= sy), at = was ? (sy - was.top) / was.len : 0;
     vw = w; vh = h; portrait = vh > vw; root.style.setProperty('--H', vh + 'px');
     // the strips behind the clock and the address bar show whatever fixed content runs on past the window: pictures and canvases are this much taller, above and below
     over = portrait && touch.matches ? clamp(Math.max(screen.height, screen.width) - vh - 56, 64, 112) : 0; root.style.setProperty('--over', over + 'px');
@@ -93,7 +96,11 @@
     root.style.setProperty('--u', U + 'px');
     scenes.forEach(s => { s.top = s.el.offsetTop; s.len = Math.max(1, s.el.offsetHeight - vh); }); march.size(); trip.size(); ys.size(); home.size(); tibet.size(); late.forEach(s => s.size()); pageH = root.scrollHeight;
     scenes.forEach(plan); fx.size(); party.size(); kick();
+    if (was && Math.abs(was.top + at * was.len - scrollY) > 2) scrollTo({ top: was.top + at * was.len, behavior: 'instant' }); // the same picture as before
   };
+  let down = 0, low = 0, soon = 0; // down: how far down without turning back; the address bar has folded away by then
+  const later = e => { if (!touch.matches || innerWidth !== vw || !vh) return measure(e); clearTimeout(soon); soon = setTimeout(measure, 140, e); };
+  const check = () => { const to = scrollY; down = to > sy ? down + to - sy : 0; sy = to; if (!touch.matches) return; clearTimeout(low); if (down > vh * .6) low = setTimeout(() => { const win = see(); if (win < vh - 12) { big = win; large = probe.offsetHeight <= win + 12; measure(); } }, 260); };
 
   /* ---------- particles: snow, rain, paper bits, gold ---------- */
   const fx = (() => {
@@ -480,7 +487,7 @@
     const own = {}; $$('.scene img[loading=lazy]:not([data-src])').forEach(e => { const k = (e.getAttribute('src') || '').replace(/^img\/|\.webp$/g, ''); if (/^(y2026|sbox)$/.test(k)) e.loading = 'eager'; if (!names.has(k)) return; (own[k] ??= []).push(e); e.removeAttribute('src'); e.loading = 'eager'; });
     const put = (k, blob) => { if (blob) bag[k] = URL.createObjectURL(blob); if (blob && /^(lookout|campus|tb_kdoor)$/.test(k)) root.style.setProperty('--i-' + k, `url(${bag[k]})`); (own[k] || []).forEach(e => { e.src = url(`img/${k}.webp`); }); };
     const show = () => {
-      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; lit.style.setProperty('--f', k); bar.setAttribute('aria-valuenow', k); }
+      const P = packs.filter(need), all = P.reduce((a, p) => a + p.n, 0), q = P.reduce((a, p) => a + p.got, 0) / all, k = Math.floor(Math.min(ready ? 1 : .99, q) * 100); if (k > full || ready) { full = k; num.textContent = k + '%'; lit.style.setProperty('--lit', k); bar.setAttribute('aria-valuenow', k); }
     };
     // one pack. What has arrived is kept when the line breaks: only the rest is asked for again. A pack that cannot be had is replaced by its single files
     const pack = async (p, avif) => {
@@ -563,7 +570,7 @@
     const hv = clock(by.home); if (hv > -9 && hv < by.home.span + 5) home.load(); if (by.home.live && safe(() => home.draw(hv, dt, c))) alive = true;
     const jv = clock(by.jun); if (jv > -9 && jv < by.jun.span + 5) tibet.load(); if (by.jun.live && safe(() => tibet.draw(jv, dt, c))) alive = true;
     const inProc = y > by.sep.top + by.sep.len * .9 && y < by.dec.top + by.dec.len * .985; proc.classList.toggle('on', inProc);
-    { const q = [by.sep.top + by.sep.len * .93, by.nov.top + by.nov.len * .1, by.nov.top + by.nov.len * .5, by.dec.top, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 4; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 4; proc.style.setProperty('--go', g.toFixed(4)); const n = y < q[0] - 1 ? 0 : Math.floor(g * 4 + 1.02); if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
+    { const q = [by.sep.top + by.sep.len * .93, by.nov.top + by.nov.len * .5, by.dec.top + by.dec.len * .68]; let g = 0; for (let k = 0; k < 2; k++) g += clamp((y - q[k]) / (q[k + 1] - q[k])) / 2; proc.style.setProperty('--go', g.toFixed(4)); const n = y < q[0] - 1 ? 0 : Math.floor(g * 2 + 1.02); if (proc._n !== n) { proc._n = n; steps.forEach((e, k) => e.classList.toggle('on', k < n)); } }
     const got = y > by.dec.top + by.dec.len * .675; if (inbox.classList.contains('hit') !== got) { inbox.classList.toggle('hit', got); count.textContent = got ? 1 : 0; }
     if (now !== cur) { now = cur; root.classList.toggle('fin', cur.id === 'end'); scenes.forEach((s, j) => { if (s.id !== s.month) return; const on = s.id === cur.month; s.dot.classList.toggle('seen', j <= i); s.dot.classList.toggle('now', on); if (on) s.dot.setAttribute('aria-current', 'true'); else s.dot.removeAttribute('aria-current'); }); }
     run = Math.abs(scrollY - y) > .3 || Math.abs(tmx - mx) + Math.abs(tmy - my) > .004 || !!fxKind || alive;
@@ -584,8 +591,8 @@
     const c = bgAt(scenes[0].bg, 0); ['--c0', '--c1', '--c2', '--ink'].forEach((n, j) => root.style.setProperty(n, `rgb(${c[j]})`));
     scenes.forEach(s => { const k = s.bg.length > 1 && s.id !== 'dec' ? s.bg[1].c : s.bg[0].c; s.el.style.background = `linear-gradient(rgb(${k[0]}),rgb(${k[1]}))`; s.el.style.color = `rgb(${k[3]})`; s.el.style.setProperty('--halo', halo(k[3])); s.dot.classList.add('seen'); }); inbox.classList.add('hit'); count.textContent = 1; return;
   }
-  addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', measure); addEventListener('load', measure);
+  addEventListener('scroll', () => { check(); kick(); }, { passive: true });
+  addEventListener('resize', later); addEventListener('load', measure); if (window.ResizeObserver) new ResizeObserver(() => later({ type: 'resize' })).observe(pane);
   // back in front: phones may have thrown away what was drawn on the canvases, and the downloads go on
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!still) { measure(); dispatchEvent(new Event('fresh')); } kick(); });
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { tmx = e.clientX / vw * 2 - 1; tmy = e.clientY / vh * 2 - 1; kick(); }, { passive: true });

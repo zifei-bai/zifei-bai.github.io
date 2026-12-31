@@ -24,14 +24,15 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     let EYE = 3; const g = cv.getContext('2d'), FAR = 420, LANE = 1.75, N = 60, NEAR = [160, 172, 82], AWAY = [222, 188, 98], TAR = [98, 100, 116], TARF = [168, 158, 158], rgb = (a, b, t, k = 1) => `rgb(${mix(a[0], b[0], t) * k | 0},${mix(a[1], b[1], t) * k | 0},${mix(a[2], b[2], t) * k | 0})`;
     // bends and dips of the road, as functions of the way driven
     const turn = z => .1 * Math.sin(z / 74) + .055 * Math.sin(z / 31 + 2), side = z => -7.4 * Math.cos(z / 74) - 1.705 * Math.cos(z / 31 + 2), up = z => .75 * Math.sin(z / 88) + .3 * Math.sin(z / 37 + 1), rise = z => .75 / 88 * Math.cos(z / 88) + .3 / 37 * Math.cos(z / 37 + 1);
-    let W = 1, H = 1, D = 1, ok = false, asked = false, p = 40, pace = 11; const ask = () => { if (asked || !sheet.complete || !sheet.naturalWidth) return; asked = true; sheet.decode().then(() => { ok = true; }).catch(() => { asked = false; }); }, whole = y => Math.round(y * D) / D;
+    let W = 1, H = 1, D = 1, ok = false, asked = false, p = 40, pace = 11, spot = null; const ask = () => { if (asked || !sheet.complete || !sheet.naturalWidth) return; asked = true; sheet.decode().then(() => { ok = true; }).catch(() => { asked = false; }); }, whole = y => Math.round(y * D) / D;
     return {
       size(w, h) { D = Math.min(devicePixelRatio || 1, 2, 1800 / w); W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + 'px'; cv.style.height = h + 'px'; },
       get heading() { return turn(p); },
-      go(dt, dv) { pace = mix(pace, still ? 0 : 11 + Math.min(60, dv / Math.max(dt, .008) * 26), 1 - Math.exp(-dt * 6)); p += pace * dt + (still ? dv * 40 : 0); },
+      go(dt, dv, way = 1) { pace = mix(pace, still ? 0 : 11 + Math.min(60, dv / Math.max(dt, .008) * 26), 1 - Math.exp(-dt * 6)); p += way * (pace * dt + (still ? dv * 40 : 0)); },
+      at: (d, X) => spot(d, X), // a place on the road: x, y and the pixels of a metre there
       draw(hor, F, cx, eye) { // hor: height of the horizon, F: pixels of one metre at one metre, eye: how high we look from
         EYE = eye; if (!ok) ask(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const c0 = side(p), t0 = turn(p), h0 = up(p), r0 = rise(p) * .92, sx = d => side(p + d) - c0 - t0 * d - LANE, lift = d => up(p + d) - h0 - r0 * d, Y = d => hor + (EYE - lift(d)) * F / d;
-        const things = [], add = (n, X, d, w, o = {}) => { if (d > 3.2) things.push({ n, X, d, w, ...o }); }, each = (step, to, f) => { for (let k = Math.ceil((p + 3) / step); k * step < p + to; k++) f(k, k * step - p, hash(k + step), hash(k * 1.7 + step), hash(k * 2.3 + step)); };
+        const things = [], add = (n, X, d, w, o = {}) => { if (d > 3.2) things.push({ n, X, d, w, ...o }); }, each = (step, to, f) => { for (let k = Math.ceil((p + 3) / step); k * step < p + to; k++) f(k, k * step - p, hash(k + step), hash(k * 1.7 + step), hash(k * 2.3 + step)); }; spot = (d, X) => [cx + (sx(d) + X) * F / d, Y(d), F / d];
         each(8, 150, (k, d) => things.push({ d, dash: 1 }));
         each(4.2, 170, (k, d, a, b) => [-1, 1].forEach(s => { const q = hash(k * 3.1 + s); if (q < .62) add(q < .3 ? 'tuft' : q < .52 ? 'bloom' : 'rocks', s * (5.6 + (s > 0 ? a : b) ** 1.5 * 22), d + b, q < .3 ? 1.7 : q < .52 ? 1.9 : 2.6, { flip: b > .5 }); }));
         each(15, 230, (k, d, a, b, c) => { const s = k % 2 ? 1 : -1, n = ['yak', 'graze', 'sheep', 'yak', 'calf', 'graze'][c * 6 | 0]; add(n, s * (8.5 + a * 13), d, n === 'calf' ? 2.5 : n === 'sheep' ? 3 : 4.2, { flip: n === 'graze' ? s > 0 : s < 0 }); if (b > .5) add(b > .75 ? 'calf' : 'yak', s * (15 + b * 12), d + 5, b > .75 ? 2.4 : 4.1, { flip: s < 0 }); });
@@ -57,11 +58,11 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
     };
   };
 
-  /* ---------- the road into Tibet: out in the open first, then from the back seat, then small on the hairpins ---------- */
+  /* ---------- the road into Tibet: out in the open first, then from the back seat (on a phone held upright: from in front, the car comes up the road until both faces are near), then small on the hairpins ---------- */
   const BEND = [[-9, 98], [0, 91], [5, 88.3], [10, 86.4], [17, 85.6], [30, 85.2], [50, 85], [70, 84.9], [82, 84.6], [89, 83.7], [93.5, 81.8], [95.3, 79.5], [94.5, 77], [91, 74.8], [85, 73.5], [75, 73.1], [50, 73], [25, 72.8], [15, 72.2], [8, 70.3], [4.8, 67.6], [5.6, 64.9], [9.5, 62.8], [16, 61.8], [30, 61.4], [50, 61.2], [75, 60.9], [84, 60.4], [90.5, 59], [94.3, 56.4], [93.6, 53.8], [90, 51.6], [84, 50.4], [75, 50.2], [50, 50], [25, 49.9], [16, 49.5], [9.5, 48], [6, 45.4], [7, 42.8], [11, 40.8], [18, 39.7], [30, 39.4], [50, 39.2], [75, 38.9], [84, 38.2], [91, 36.8], [93.6, 34.6], [92.5, 32.3], [88, 30.2], [80, 29.3], [50, 29], [25, 28.9], [15, 28], [9.8, 26.3], [9, 24.6], [11, 22.6], [16, 21.2], [25, 20.4], [50, 20], [75, 19.6], [84, 18.8], [88.6, 17.4], [89.6, 15.9], [88, 14.2], [83, 13], [75, 12.6], [58, 12.7]];
   stop('t-road', -3.4, 6.7, box => {
     const RT = .6636, land = pic($('.land', box), RT, 0, 0), word = $$('.tw', box), car = pic($('.car', box), 1.5578, .5, .93), sh = $('.shd', box), rims = $$('.whl', box), dust = $$('.puff', box), sky = $$('.cl', box);
-    const range = $$('.rg', box).map(e => pic(e, 5.2863)), cab = $('.cab', box), roof = $('.roof', cab), sides = $('.sides', cab), front = $('.seats', cab), low = $('.low', cab), nav = $('.nav', cab), lid = $('.lid', cab), say = $('.incar', box), ground = plateau($('.rd', box), $('.src', box)); let C = {}, last = null, q0 = 0, roll = 0;
+    const range = $$('.rg', box).map(e => pic(e, 5.2863)), cab = $('.cab', box), roof = $('.roof', cab), sides = $('.sides', cab), front = $('.seats', cab), low = $('.low', cab), nav = $('.nav', cab), lid = $('.lid', cab), say = $('.incar', box), nose = pic($('.nose', box), 1300 / 898, .5, .955), nsh = $('.nsh', box), nr = $$('.nose .rim', box), ground = plateau($('.rd', box), $('.src', box)); let C = {}, last = null, q0 = 0, roll = 0, spin = 0;
     // a smooth line through the points, then points at equal distances along it
     const P = []; for (let i = 0; i < BEND.length - 1; i++) for (let k = 0; k < 10; k++) { const t = k / 10, at = j => BEND[clamp(j, 0, BEND.length - 1)], [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; P.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t) / 100)); }
     const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) / RT)); const all = L[L.length - 1];
@@ -73,14 +74,15 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
         // the inside of the car: one picture on a wide screen; on a phone the roof goes to the top, the seats to the bottom, the pillars get longer
         const w = tall ? Math.min(vw * 1.16, vh * .74) : Math.max(vw * 1.04, (vh + 2 * over) * 1.66), h = w * .5625, x = (vw - w) / 2, y = tall ? Math.max(44, vh * .055) : -over, dash = tall ? vh * .8 : y + .5347 * h, top = dash - .5347 * h, set = (e, l, t, a, b) => { e.style.left = l.toFixed(1) + 'px'; e.style.top = t.toFixed(1) + 'px'; e.style.width = a.toFixed(1) + 'px'; e.style.height = b.toFixed(1) + 'px'; };
         set(roof, x, y, w, .27006 * h); set(lid, x, y - over - vh * .12, w, over + vh * .12 + 1.5); set(sides, x, y + .27 * h - 1, w, dash - y - .27 * h + 2); set(front, x, top, w, w * .606); set(low, x, top + w * .606 - 1, w, Math.max(0, vh + over + vh * .05 - top - w * .606)); set(nav, x + w * .4395, top + h * .588, w * .1375, h * .137); nav.style.fontSize = w * .0125 + 'px'; C = { w, h, x, y, dash, top, rb: y + .27 * h };
-        const m = y + .265 * h; if (tall) { say.style.left = vw * .07 + 'px'; say.style.top = m + vh * .03 + 'px'; say.style.width = vw * .8 + 'px'; } else { say.style.left = x + w * .328 + 'px'; say.style.top = m + h * .012 + 'px'; say.style.width = w * .312 + 'px'; }
+        if (tall) { wide(nose, vw * 1.4); nose.e.style.height = nose.h + 'px'; nsh.style.width = nose.w * .98 + 'px'; }
+        const m = y + .265 * h; if (tall) { say.style.left = vw * .07 + 'px'; say.style.top = vh * .145 + 'px'; say.style.width = vw * .86 + 'px'; } else { say.style.left = x + w * .328 + 'px'; say.style.top = m + h * .012 + 'px'; say.style.width = w * .312 + 'px'; }
       },
       draw(v, dt) {
         const dv = last === null ? 0 : Math.abs(v - last); last = v;
         const B = vh + over - land.h, q = mix(.012, .985, Math.min(1, seg(v, 3.25, 5.95) * 1.02 - .01 * Math.sin(Math.PI * seg(v, 3.25, 5.95)))), [px, py] = on(q), a = on(q - .006), b = on(q + .006), dx = b[0] - a[0], dy = (b[1] - a[1]) / RT, l = Math.hypot(dx, dy) || 1;
         // the open road; then we sit in the car; then both make room for the mountain
-        const inn = go(v, .55, 1.35), out = go(v, 2.35, 3), sink = go(v, 2.45, 3.25), hor = mix(vh * (tall ? .56 : .6), tall ? mix(C.y + .27 * C.h, C.dash, .52) : C.y + .4 * C.h, inn), F = mix(tall ? vh * .66 : Math.max(vw * .56, vh * .8), tall ? vh * .74 : C.w * .56, inn), cx = vw * mix(.5, tall ? .5 : .505, inn), eye = tall ? 4.6 : 3.4;
-        if (sink < 1) { ground.go(dt, dv); ground.draw(hor, F, cx, eye); }
+        const inn = go(v, .55, 1.35), out = go(v, 2.35, 3), sink = go(v, 2.45, 3.25), hor = mix(vh * (tall ? .56 : .6), tall ? vh * .53 : C.y + .4 * C.h, inn), F = mix(tall ? vh * .66 : Math.max(vw * .56, vh * .8), tall ? vh * .66 : C.w * .56, inn), cx = vw * mix(.5, tall ? .5 : .505, inn), eye = tall ? mix(4.6, 2.9, inn) : 3.4;
+        if (sink < 1) { ground.go(dt, dv, tall ? -1 : 1); ground.draw(hor, F, cx, eye); }
         const down = sink * vh * .75, th = ground.heading; box.classList.toggle('gone', sink >= 1); $('.rd', box).style.transform = `translate3d(0,${down.toFixed(1)}px,0)`; if (sink < 1) range.forEach((e, i) => put(e, vw * .5 - th * F * .9 - mx * U + (i - 1) * (e.w - 1), hor + e.h * .055 + down, 1, 0, i === 1 ? 1 : -1, 1));
         sky.forEach((e, i) => { fade(e, 1 - sink); e.style.transform = `translate3d(${(vw * [.07, .72, .3][i] - th * F * .35 - mx * U * .6).toFixed(1)}px,${(hor - vh * (tall ? [.17, .19, .13] : [.27, .33, .2])[i] + down * .4).toFixed(1)}px,0) scale(${(tall ? [.8, .45, .4] : [1, .8, .5])[i]})`; });
         const lt = go(v, -.7, -.15), lo = go(v, .4, .7); word.forEach(e => { fade(e, lt * (1 - lo)); e.style.transform = `translate(-50%,-50%) translate3d(0,${(-(1 - lt) * U * 12 - lo * U * 10).toFixed(1)}px,0)`; });
@@ -88,6 +90,12 @@ export default ({ stage, clamp, mix, ease, still, url }) => {
         const w = (1 - inn) + out, jog = still ? 0 : (Math.sin(T * 7.3) * .6 + Math.sin(T * 12.1) * .4) * U * .16, here = w < 1; cab.style.visibility = here ? '' : 'hidden'; if (here) {
           const a = -w * (C.dash + over + 20) + jog * .6, b = w * (vh * 1.1 + over - C.top) + jog, t = `translate3d(${(-mx * U * .7).toFixed(1)}px,${a.toFixed(1)}px,0)`, u = `translate3d(${(-mx * U * .9).toFixed(1)}px,${b.toFixed(1)}px,0)`; roof.style.transform = lid.style.transform = t; front.style.transform = low.style.transform = nav.style.transform = u;
           sides.style.transform = `translate3d(${(-mx * U * .8).toFixed(1)}px,${a.toFixed(1)}px,0) scale(1,${((C.dash - C.rb + b - a + 3) / (C.dash - C.rb + 2)).toFixed(4)})`; // the pillars keep the two together
+        }
+        // held upright: we drive ahead of the car and look back at it. It is far away at first, comes near, and at the end it passes us
+        if (tall) {
+          const s0 = F / 64, s1 = nose.w / 6.4, near = go(v, .25, 1.4), sm = mix(s0, s1, near ** 1.5), d = F / sm, [gx, gy] = ground.at(Math.max(3.3, d), 1.75), k = sm / s1, pass = seg(v, 2.35, 3.05), leave = pass * pass * (1.6 - .6 * pass), on = go(v, -.75, -.45) * (pass < 1 ? 1 : 0), g = 1 + leave * .55 + .13 * seg(v, 1.4, 2.6);
+          const hop = still ? 0 : (Math.sin(T * 9.1) * .5 + Math.sin(T * 14.7) * .3) * U * .22 * k, x = mix(gx, vw * .43, near) + leave * vw * 1.5, y = mix(gy, vh * .868, near) + leave * vh * .3; fade(nose.e, on); fade(nsh, on * .9);
+          if (on) { spin += dt * (still ? 0 : 420) + dv * 700; put(nose, x, y + hop, k * g, still ? 0 : Math.sin(T * 5.3) * .25 * k); nsh.style.transform = `translate3d(${x.toFixed(1)}px,${(y + 1).toFixed(1)}px,0) scale(${(k * g).toFixed(4)}) translate(-50%,-62%)`; nr.forEach(e => { e.style.transform = `translate(-50%,-50%) scaleX(${e.dataset.k}) rotate(${(spin % 360).toFixed(1)}deg)`; }); }
         }
         // the mountain with the hairpins
         const climb = go(v, 2.45, 3.4), end = go(v, 5.85, 6.65), y = Math.max(B, vh * .56 - py * land.h) + (1 - climb) * vh * 1.08 + end * vh * .95, x = tall ? clamp(vw * .5 - px * land.w, vw - land.w, 0) : (vw - land.w) / 2; fade(land.e, climb > 0 ? 1 : 0); put(land, x - mx * U * .4 * (tall ? 0 : 1), y);
