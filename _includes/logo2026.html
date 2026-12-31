@@ -1,4 +1,4 @@
-{% comment %} The way into /2026/: the horse balloon with three small fireworks. A click lets fireworks go off and the pink of that page spreads from here. Styles: _sass/layout/_logo2026.scss {% endcomment %}
+{% comment %} The way into /2026/: the horse balloon with three small fireworks. A click lets fireworks go off and the pink of that page spreads from here. Styles: _sass/layout/_logo2026.scss. The published page is squeezed into one line: only /* */ comments in the script {% endcomment %}
 <a class="logo2026" href="{{ include.url }}" aria-label="My 2026 in review ({{ include.title }})" title="My 2026 in review · {{ include.title }}">
   <svg viewBox="0 0 168 48" aria-hidden="true">
     {% assign bursts = "84 9 1.05 0s|154 17 1.2 -2.1s|10 36 .8 -4.2s" | split: "|" %}
@@ -9,15 +9,15 @@
 <script>
 (function () {
   var a = document.querySelector('.logo2026'), still = matchMedia('(prefers-reduced-motion: reduce)'), over;
-  function ahead() { // the page is fetched as soon as somebody points at the logo
+  function ahead() { /* the page is fetched as soon as somebody points at the logo */
     a.removeEventListener('pointerenter', ahead); var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
   }
   a.addEventListener('pointerenter', ahead);
   a.addEventListener('click', function (e) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || still.matches) return;
-    e.preventDefault(); if (over) return; // the second half of a double click
+    e.preventDefault(); if (over) return; /* the second half of a double click */
     var r = a.querySelector('img').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, W = innerWidth, H = innerHeight, u = Math.max(Math.min(W, H) / 60, 7), s = '';
-    // x and y in parts of the window, size, start in ms
+    /* x and y in parts of the window, size, start in ms */
     [[x / W, y / H, .7, 0], [.24, .34, 1.15, 190], [.7, .26, 1.4, 290], [.46, .56, 1.7, 400], [.84, .62, 1, 480], [.12, .7, .9, 540]].forEach(function (b) {
       s += '<g transform="translate(' + b[0] * W + ' ' + b[1] * H + ') scale(' + b[2] * u + ')" style="--t:' + b[3] + 'ms">';
       for (var i = 0; i < 14; i++) s += '<line y1="-2.6" y2="' + (i % 2 ? -7.4 : -10) + '" pathLength="1" transform="rotate(' + i * 360 / 14 + ')"/>';
@@ -27,6 +27,6 @@
     over.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true">' + s + '</svg>'; document.body.appendChild(over);
     setTimeout(function () { location.href = a.href; }, 900);
   });
-  addEventListener('pageshow', function (e) { if (e.persisted && over) { over.remove(); over = null; } }); // back again with the browser's back button
+  addEventListener('pageshow', function (e) { if (e.persisted && over) { over.remove(); over = null; } }); /* back again with the browser's back button */
 })();
 </script>
