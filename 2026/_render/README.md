@@ -35,7 +35,6 @@ in front of it. The evening before the lamp is lit is a dark layer with a hole a
 
 `python _render/skel.py` draws the centre lines of the big words (`skel/*.png`); `main.js` puts a round tube around them (scenes with `mask`), so the lettering has round ends and no serifs.
 
-## The parade and the Christmas tree
-Both are rendered here (`scenes.js`). `au_town` is the street and `au_town_z` its distances; `town.py` lays the haze over it (`au_street`) and packs `pf_pup`, `pf_turkey`, `pf_star` and the two helpers `pf_peg1`, `pf_peg2` into the sheet `au_float`, whose places are listed as `AT` and `PEG` in `autumn.js`.
-`au_tree` has pale balls. `node tree.mjs` prints where the balls and lamps hang (`BALL` and `LAMP` in `autumn.js`; the page lights them), `tree.py` colours the balls in the picture itself.
+## The Christmas tree
+Rendered here (`scenes.js`). `au_tree` has pale balls. `node tree.mjs` prints where the balls and lamps hang (`BALL` and `LAMP` in `autumn.js`; the page lights them), `tree.py` colours the balls in the picture itself.
 On a phone held upright the road into Tibet shows `tb_tank_front` coming towards us; its two rims `tb_rim_a`, `tb_rim_b` are cut out of it and turn.

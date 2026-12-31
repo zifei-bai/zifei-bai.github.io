@@ -19,10 +19,6 @@ function sep(o) {
   const { clamp, mix, ease, url } = o, { $, $$, seg, go, fade, at } = kit(o);
   let vw = 1, vh = 1, over = 0, tall = false, T = 0;
 
-  /* the gym: nothing but the figure with the dumbbells, a short film drawn frame by frame at its own speed. It follows the blackboard in from the right */
-  const gym = $('#gym'), cv = $('.lft', gym), sh = $('.shd', gym), g2 = cv.getContext('2d'), film = sheet(url, 'au_lift'), N = 32, COLS = 7, FW = 400, FH = 491; let was = -1; cv.width = FW; cv.height = FH;
-  const lift = t => { const f = Math.floor(t * 21) % N; if (!film.im || f === was) return; was = f; g2.clearRect(0, 0, FW, FH); g2.drawImage(film.im, FW * (f % COLS), FH * (f / COLS | 0), FW, FH, 0, 0, FW, FH); };
-
   /* the dial: 110 problems on a scale up to 120, easy, medium and hard one after the other */
   const NS = 'http://www.w3.org/2000/svg', neet = $('#neet'), dial = $('.dial', neet), EASY = 31, MED = 72, HARD = 7, SUM = EASY + MED + HARD, MAX = 120, R = 262, CX = 320, CY = 300;
   const mk = (t, a, par = dial, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); par.append(e); if (txt !== undefined) e.textContent = txt; return e; };
@@ -45,13 +41,12 @@ function sep(o) {
 
   return {
     size(q) {
-      ({ vw, vh, over, tall } = q); { const h = tall ? Math.min(vh * .56, vw * 1.2) : vh * .74, w = h * FW / FH, x = vw * (tall ? .5 : .63), y = vh * (tall ? .868 : .93) + over; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.style.left = x - w / 2 + 'px'; cv.style.top = y - h + 'px'; sh.style.width = w * .8 + 'px'; sh.style.left = x - w * .4 + 'px'; sh.style.top = y - w * .095 + 'px'; }
+      ({ vw, vh, over, tall } = q);
       const dw = tall ? Math.min(vw * .6, vh * .275) : Math.min(vh * .62, vw * .4); dial.style.width = dw + 'px'; dial.style.left = (tall ? vw * .045 : vw * .075) + 'px'; dial.style.top = (tall ? Math.max(vh * .142, 120) : vh * .255) + over + 'px';
       DW = tall ? Math.min(vw * .93, vh * .445) : Math.min(vh * .745, vw * .5); DX = tall ? vw * .5 - DW * .5 : vw * .685 - DW * .5; DY = vh * (tall ? .888 : .955) + over - DW * .912; DZ = DW * (tall ? .15 : .27); desk.style.width = DW + 'px'; at(desk, DX, DY); code.forEach(c => { c.e.style.fontSize = Math.max(tall ? 13 : 12, DW * .031) + 'px'; c.e.hidden = tall && c.e.textContent.length > 14; });
     },
     draw(v, dt) {
-      T += dt; let alive = false; const out = go(v, 2.9, 3.26), g = seg(v, .78, .86) * (1 - out); fade(gym, g); if (v > -2.5 && v < 4.5) film.load();
-      if (g > .004) { at(gym, (1 - go(v, .8, 1.32)) * vw * 1.05, out * vh * .16); lift(T); alive = true; }
+      T += dt; let alive = false;
       const n = go(v, 3.25, 3.65) * (1 - go(v, 4.62, 4.9)); fade(neet, n);
       if (n > .004) {
         const k = seg(v, 3.5, 4.28), N = SUM * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)); point(N + (k > 0 && k < 1 ? .35 * Math.sin(T * 31) : 0) * (N > 1 ? 1 : 0)); const up = (1 - go(v, 3.25, 3.7)) * vh * .08 - go(v, 4.6, 4.95) * vh * .08; dial.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; at(desk, DX, DY + up * 1.4);
@@ -64,30 +59,30 @@ function sep(o) {
   };
 }
 
-/* ---------- November: the parade comes down the avenue. Few things, one balloon after the other: plain inflated shapes, two ropes on each side ---------- */
+/* ---------- November: the parade comes down the avenue ---------- */
 function nov(o) {
   const { clamp, mix, url } = o, { $, seg, go, fade, at } = kit(o), box = $('#parade'), street = $('.street', box), road = $('.road', box), cv = $('canvas', box), g = cv.getContext('2d'), pair = $('.pair', box), pic = sheet(url, 'au_float');
-  const AT = { pup: [0, 0, 700, 613], turkey: [710, 0, 700, 590], star: [0, 623, 560, 548] }, PEG = [[580, 623, 150, 250], [740, 623, 150, 250]]; // printed by _render/town.py
-  // metres: X to the right of the middle of the road, w wide, z ahead. The vanishing point of the street is the middle of its picture
-  const EYE = 1.75, RATIO = .625, GAP = 24, FIRST = 4, KIND = [['pup', -1.3, 7], ['turkey', 1.7, 7], ['star', -1.6, 6.2]], LOOP = GAP * KIND.length;
+  const AT = { pup: [0, 0, 600, 499], cat: [610, 0, 529, 540], turkey: [1220, 0, 600, 468], dino: [0, 550, 529, 540], star: [610, 550, 600, 433], pony: [1220, 550, 600, 537] }, HELP = [[0, 178], [186, 183], [377, 174], [559, 176], [743, 170], [921, 170], [1099, 172], [1279, 183]];
+  // metres: X to the right of the middle of the road, Y above it, z ahead. The vanishing point of the street is at VX, VY of its picture
+  const EYE = 1.75, VX = .4975, VY = .587, GAP = 15.5, FIRST = 3.6, KIND = [['pup', -1.5, 6.4], ['turkey', 1.2, 6.6], ['cat', -1, 5.8], ['dino', 1.3, 6], ['star', -1.3, 6.4], ['pony', .9, 6.4]], LOOP = GAP * KIND.length;
   let vw = 1, vh = 1, over = 0, tall = false, T = 0, F = 1, D = 1, W = 1, H = 1, cx = 0, hy = 0, PW = 1;
   return {
     size(q) {
-      ({ vw, vh, over, tall } = q); const vy = vh * (tall ? .57 : .585) + over, all = vh + 2 * over, w = Math.max(vw * (tall ? 2.5 : 1.06), (all - vy) / (.5 * RATIO) * 1.02, (vy + vh * .05) / (.5 * RATIO) * (tall ? .72 : 1)), h = w * RATIO; cx = vw * .5; hy = vy; street.style.width = w + 'px'; street.style.left = (cx - w / 2).toFixed(1) + 'px'; street.style.top = (vy - h / 2).toFixed(1) + 'px'; street.style.transformOrigin = '50% 50%'; road.style.top = (vy + .41 * h).toFixed(1) + 'px'; // the picture fades out into it
-      F = (tall ? .66 : .86) * vh; D = Math.min(devicePixelRatio || 1, 2, 2200 / vw); W = vw; H = all; cv.width = Math.round(W * D); cv.height = Math.round(H * D); PW = tall ? Math.min(vw * .98, vh * .48) : Math.min(vh * .62, vw * .42); pair.style.width = PW + 'px';
+      ({ vw, vh, over, tall } = q); const vy = vh * (tall ? .56 : .585) + over, all = vh + 2 * over; let w = tall ? Math.max(vw * 3.3, vh * 1.25) : Math.max(vw * 1.06, (all - vy) / ((1 - VY) * .5625) * 1.02, (vy + vh * .05) / (VY * .5625)); const h = w * .5625; cx = vw * .5; hy = vy; street.style.width = w + 'px'; street.style.left = (cx - VX * w).toFixed(1) + 'px'; street.style.top = (vy - VY * h).toFixed(1) + 'px'; street.style.transformOrigin = `${VX * 100}% ${VY * 100}%`; road.style.top = (vy + (.91 - VY) * h).toFixed(1) + 'px'; // the picture fades out into it
+      F = (tall ? .66 : .9) * vh; D = Math.min(devicePixelRatio || 1, 2, 2200 / vw); W = vw; H = all; cv.width = Math.round(W * D); cv.height = Math.round(H * D); PW = tall ? Math.min(vw * .98, vh * .48) : Math.min(vh * .62, vw * .42); pair.style.width = PW + 'px';
     },
     draw(v, dt) {
-      if (v > -3) pic.load(); const on = go(v, 1.12, 1.62), off = seg(v, 3.96, 4.42); fade(box, on * (1 - off)); if (off >= 1) return false; if (on < .004) return false; T += dt; const push = .04 * seg(v, 1.2, 5.2), lift = (1 - on) * vh * .04; street.style.transform = `translate3d(0,${lift.toFixed(1)}px,0) scale(${(1 + push).toFixed(4)})`;
+      if (v > -3) pic.load(); const on = go(v, 1.12, 1.62), off = seg(v, 3.96, 4.42); fade(box, on * (1 - off)); if (off >= 1) return false; if (on < .004) return false; T += dt; const push = .04 * seg(v, 1.2, 5.2); street.style.transform = `translate3d(0,${((1 - on) * vh * .04).toFixed(1)}px,0) scale(${(1 + push).toFixed(4)})`;
       const come = go(v, 1.5, 2.05), px = vw * (tall ? .5 : .735) - PW / 2; at(pair, px, H + 2 - PW * 1.018 + (1 - come) * PW * 1.1);
-      if (!pic.im) return true; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round'; const way = (v - 1.55) * 21 + T * .9, L = KIND.map(([n, X, w], i) => ({ n, X, w, i, z: FIRST + (((27 + i * GAP - way - FIRST) % LOOP + LOOP) % LOOP) })).sort((a, b) => b.z - a.z);
+      if (!pic.im) return true; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const way = (v - 2.55) * 24 + T * 1.5, L = KIND.map(([n, X, w], i) => { let z = 19 + i * GAP - way; z = FIRST + ((z - FIRST) % LOOP + LOOP) % LOOP; return { n, X, w, z, i }; }).sort((a, b) => b.z - a.z), lift = (1 - on) * vh * .04;
       for (const { n, X, w, z, i } of L) {
-        const s = F / z, [ax, ay, aw, ah] = AT[n], seen = clamp((50 - z) / 14) * (tall ? clamp((z - 14.5) / 1.3) : clamp((z - 4.6) / 3)), high = tall ? 7.5 : 8.4, bw = w * s, bh = bw * ah / aw, bx = cx + (X + .25 * Math.sin(T * .7 + i * 2.1)) * s, by = hy + lift - (high + .25 * Math.sin(T * .9 + i * 1.7) - EYE) * s; if (seen < .004) continue;
-        const crew = [[-2.9, 1.6], [2.9, 1.2], [-1.7, -1.4], [1.8, -1.8]].map(([hx, dz], k) => { const hz = z + dz, q = F / hz, hh = 1.95 * q, ww = hh * .6; return { hz, k, x: cx + hx * q, y: hy + lift + EYE * q, hh, ww, step: Math.abs(Math.sin(T * 3.4 + k * 1.9 + i)) * .04 * q, a: seen * clamp((hz - 3) / 2.4) }; }).filter(c => c.hz > 3);
-        const draw = far => { for (const c of crew) if ((c.k < 2) === far) {
-          const x1 = bx + (c.x > bx ? 1 : -1) * (far ? .2 : .3) * bw, y1 = by + bh * .3, y0 = c.y - c.hh * .95 - c.step; g.globalAlpha = c.a * .9; g.strokeStyle = '#fbf4e6'; g.lineWidth = Math.max(.8, .04 * s); for (const e of [-1, 1]) { const x0 = c.x + e * c.ww * .43; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mix(x0, x1, .5) + (x0 - x1) * .1, mix(y0, y1, .42), x1, y1); g.stroke(); if (c.hz > 24) break; }
-          g.globalAlpha = c.a * .3; g.fillStyle = '#2a2740'; g.beginPath(); g.ellipse(c.x, c.y, c.ww * .36, c.ww * .08, 0, 0, TAU); g.fill(); g.globalAlpha = c.a; g.drawImage(pic.im, ...PEG[(c.k + i) % 2], c.x - c.ww / 2, c.y - c.hh - c.step, c.ww, c.hh);
-        } };
-        draw(true); if (by + bh > -20) { g.globalAlpha = seen; g.save(); g.translate(bx, by); g.rotate(.035 * Math.sin(T * .6 + i * 1.3)); g.drawImage(pic.im, ax, ay, aw, ah, -bw / 2, -bh / 2, bw, bh); g.restore(); } draw(false);
+        const s = F / z, [ax, ay, aw, ah] = AT[n], seen = clamp((FIRST + LOOP - z) / 16) * (tall ? clamp((z - 6.5) / 3) : 1), sway = Math.sin(T * .8 + i * 2.1), bx = cx + (X + .35 * sway) * s, alt = 7.9 + .35 * Math.sin(T * 1.05 + i * 1.7), by = hy + lift - (alt - EYE) * s, bw = w * s, bh = bw * ah / aw, tilt = .045 * Math.sin(T * .7 + i * 1.3);
+        const crew = [-2.5, 2.5, -1.15, 1.2].map((hx, k) => { const hz = z + [2.6, 2.2, -1.6, -2][k]; return { hz, k, x: cx + hx * F / hz, s: F / hz, y: hy + lift + EYE * F / hz }; }).filter(c => c.hz > 2.6);
+        g.globalAlpha = seen; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineCap = 'round';
+        const hand = crew.map(c => { const [hx, hw] = HELP[(i * 4 + c.k) % 8], hh = 1.62 * c.s, ww = hh * hw / 300, step = Math.abs(Math.sin(T * 4.4 + c.k * 1.9 + i)) * .05 * c.s; return { ...c, hx, hw, hh, ww, top: c.y - hh - step, a: seen * clamp((c.hz - 2.6) / 2.2) }; });
+        for (const c of hand) for (const e of [-1, 1]) { const x0 = c.x + e * c.ww * .44, y0 = c.top + c.hh * .15, x1 = bx + ((c.x > bx ? 1 : -1) * .26 + e * .07) * bw, y1 = by + bh * .33; g.globalAlpha = c.a * .85; g.lineWidth = Math.max(.7, .035 * s); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mix(x0, x1, .5) + (x0 - x1) * .1, mix(y0, y1, .42), x1, y1); g.stroke(); }
+        const crewDraw = far => { for (const c of hand) if ((c.hz > z) === far && c.x > -c.ww && c.x < W + c.ww) { g.globalAlpha = c.a; g.fillStyle = 'rgba(20,18,40,.22)'; g.beginPath(); g.ellipse(c.x, c.y, c.ww * .42, c.ww * .09, 0, 0, TAU); g.fill(); g.drawImage(pic.im, c.hx, 1100, c.hw, 300, c.x - c.ww / 2, c.top, c.ww, c.hh); } };
+        crewDraw(true); if (by + bh > -20) { g.globalAlpha = seen; g.save(); g.translate(bx, by); g.rotate(tilt); g.drawImage(pic.im, ax, ay, aw, ah, -bw / 2, -bh / 2, bw, bh); g.restore(); } crewDraw(false);
       }
       g.globalAlpha = 1; return true;
     }

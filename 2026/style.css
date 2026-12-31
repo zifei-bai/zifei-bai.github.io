@@ -343,7 +343,6 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 /* September, November, December, moved by autumn.js; the boxes run on behind clock and address bar */
 .au{position:absolute;left:0;width:100%;top:calc(var(--over)*-1);height:calc(100% + 2*var(--over));overflow:hidden;z-index:2;opacity:0;pointer-events:none;will-change:opacity}
 .au>*{position:absolute;left:0;top:0;max-width:none}
-#gym{will-change:transform,opacity}
 .neet{z-index:3}.dial{height:auto;overflow:visible;z-index:2;will-change:transform;filter:drop-shadow(0 1.4vh 2.4vh rgba(8,4,40,.5))}.desk{z-index:3;transform-origin:0 0;will-change:transform}.desk img{display:block;width:100%}
 .dial text{font-family:Nunito,sans-serif;font-weight:900;text-anchor:middle;fill:#fff}.dial .tk{font-size:26px;fill:#d9d0ff}.dial .big{font-size:94px;letter-spacing:-2px}.dial .of{font-size:29px;fill:#cfc4ff}.dial .kd{font-size:36px}.dial .kn{font-size:33px}
 .neet code{font:700 16px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap;text-shadow:0 0 .5em currentColor,0 1px 2px rgba(10,5,40,.8);will-change:transform,opacity;transform-origin:0 0}
@@ -351,19 +350,23 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 #parade .street,#parade .pair{will-change:transform}#parade .road{width:100%;height:100%;background:linear-gradient(#706774,#655d6b 40%)}#parade .street{-webkit-mask:linear-gradient(#000 92%,transparent);mask:linear-gradient(#000 92%,transparent)}#parade canvas{width:100%;height:100%}#parade .pair{z-index:2;transform-origin:0 0}
 .xt{z-index:2}.xt>*{position:relative;display:block}.xt>canvas{position:absolute;max-width:none;pointer-events:none}.xt>.lb{z-index:0}.xt>img{z-index:1;width:100%}.xt>.lf{z-index:2}
 
-/* Google process, Sep to Dec */
-.proc{position:fixed;z-index:8;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 2*var(--gut)));display:flex;align-items:flex-start;gap:58px;padding:0 34px 0 0;text-shadow:var(--glow);transform:translate(-50%,170%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s,visibility 0s .5s;pointer-events:none}
+.lift{animation:lift 1.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes lift{50%{scale:1.02 .965}}
+/* Google process, Oct to Dec: the months stand on the line, the interviews hang below it. app.js has the same places in Q */
+.proc{position:fixed;z-index:8;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(700px,calc(100vw - 2*var(--gut)));display:flex;align-items:flex-start;gap:34px;padding:0 34px 0 0;text-shadow:var(--glow);transform:translate(-50%,170%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s,visibility 0s .5s;pointer-events:none}
 .proc.on{opacity:1;visibility:visible;transition-delay:0s;transform:translate(-50%,0)}
 .proc .lbl{font-weight:900;font-size:17px;line-height:12px}
-.lane{position:relative;flex:1;height:46px}
+.lane{position:relative;flex:1;height:34px}
 .lane::before{content:"";position:absolute;left:0;right:0;top:3px;height:5px;border-radius:3px;background:currentColor;opacity:.38}
 .lane ol{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0}
-.lane li{position:absolute;top:0;width:33%;translate:-50% 0;padding-top:16px;text-align:center;font-size:13px;line-height:1.15;font-weight:700;opacity:.8;transition:opacity .3s}.lane li b{display:block;font-size:14px;font-weight:900}
-.lane li:nth-child(1){left:0;--g:#4285f4}.lane li:nth-child(2){left:50%;--g:#ea4335}.lane li:nth-child(3){left:100%;--g:#34a853}
+.lane li{position:absolute;top:0;translate:-50% 0;padding-top:17px;text-align:center;font-size:13px;line-height:1.15;font-weight:700;opacity:.8;transition:opacity .3s}
+.lane li:nth-child(1){left:12%;--g:#4285f4}.lane li:nth-child(2){left:31%;--g:#ea4335}.lane li:nth-child(3){left:54%;--g:#fbbc04}.lane li:nth-child(4){left:73%;--g:#34a853}.lane li:nth-child(5){left:100%;--g:#4285f4}
 .lane li::before{content:"";position:absolute;left:50%;top:-1px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#fff;box-shadow:inset 0 -2px 3px rgba(40,40,90,.35),0 1px 4px rgba(10,10,50,.4);transition:background .3s,scale .35s cubic-bezier(.2,1.9,.4,1)}
 .lane li.on{opacity:1}.lane li.on::before{background:var(--g);scale:1.12}
-@media (orientation:portrait){.proc{gap:44px;padding:0 40px 0 26px;width:100vw}.proc .lbl{font-size:14px}.lane li{font-size:11px;padding-top:14px}.lane li b{font-size:12px}}
-.lane::after{content:"";position:absolute;left:0;top:3px;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,#4285f4,#ea4335 50%,#fbbc04 75%,#34a853);clip-path:inset(0 calc((1 - var(--go,0))*100%) 0 0)}
+.lane>i{position:absolute;bottom:calc(100% - 9px);left:0;padding:0 0 13px 6px;font-size:14px;line-height:1;font-weight:900;font-style:normal;border-left:2.5px solid currentColor;border-radius:1px}.lane>i:nth-of-type(2){left:42.5%}.lane>i:nth-of-type(3){left:84.5%}
+@media (orientation:portrait){.proc{gap:16px;padding:0 30px 0 20px;width:100vw}.proc .lbl{font-size:14px}.lane li{font-size:10.5px;padding-top:15px}.lane>i{font-size:12px;padding:0 0 11px 5px}}
+@media (orientation:portrait) and (max-width:400px){.proc{gap:12px;padding:0 24px 0 16px}.proc .lbl{font-size:13px}.lane li{font-size:9.5px}}
+.lane::after{content:"";position:absolute;left:0;top:3px;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,#4285f4 12%,#ea4335 31%,#fbbc04 54%,#34a853 73%,#4285f4);clip-path:inset(0 calc((1 - var(--go,0))*100%) 0 0)}
 #ball{position:absolute;z-index:2;left:calc(var(--go,0)*100%);top:-6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,#7fb0ff 20%,#3578ee 58%,#1d54bd)}
 
 /* closing shelf */
