@@ -421,7 +421,7 @@ html[data-lang=en] #mar .cw{--w:78!important;--mw:88!important}
 .bye .chip{font-size:17px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 /* the note: written on a slip of paper, packed into the box */
 .wall[hidden]{display:none}.wall{min-height:calc(var(--H)*.86);max-width:max(1080px,70vw);margin:0 auto;padding:clamp(40px,8vh,90px) max(var(--gut),5vw) 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"say box" "slip box";align-content:center;align-items:center;gap:24px clamp(36px,7vw,110px)}
-.wsay{grid-area:say;font-size:clamp(17px,.6vw + 11px,23px);line-height:1.5}.wsay p{margin-top:.3em}
+.wsay{grid-area:say;font-size:clamp(17px,.6vw + 11px,23px);line-height:1.5}.wsay p{margin-top:.3em;text-wrap:balance}
 .slip{grid-area:slip;position:relative;padding:34px 26px 24px;border-radius:10px 10px 26px 10px;background:linear-gradient(#ffefa6,#ffe58a);color:#4a2a10;rotate:-1.2deg;box-shadow:0 18px 34px -16px rgba(120,40,10,.55),inset 0 -3px 0 rgba(200,130,20,.18);transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .4s .12s;transform-origin:100% 40%}
 .slip::before{content:"";position:absolute;left:50%;top:-13px;width:104px;height:27px;translate:-50% 0;rotate:2deg;border-radius:4px;background:#ff9d8a;box-shadow:0 2px 5px rgba(120,40,10,.25)}
 .slip :is(textarea,input[type=text]){font-family:Nunito,"Yuanti SC","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;font-weight:700;font-size:18px;color:inherit;border:0;background:none;outline:0;-webkit-appearance:none;border-radius:0}
