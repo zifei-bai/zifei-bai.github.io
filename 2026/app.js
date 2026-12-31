@@ -487,7 +487,7 @@
     const packs = JSON.parse($('#packs').textContent).map(([f, n, l, list]) => ({ f, n, l, list, of: f.match(/^[a-z]+/)[0], got: 0, done: false })), bar = $('#load'), num = $('b', bar), names = new Set(packs.flatMap(p => p.list.map(q => q[0])));
     // which packs a chapter needs: its own and those that hold one of its pictures
     const uses = Object.fromEntries(scenes.map(s => { const k = new Set($$('img,[data-img],[data-src]', s.el).flatMap(e => [e.getAttribute('src'), e.dataset.src, e.dataset.img]).filter(Boolean).map(q => q.replace(/^img\/|\.webp$/g, ''))); return [s.id, packs.filter(p => !p.l && (p.of === s.id || p.list.some(q => k.has(q[0]))))]; }));
-    const FIRST = ['jan', 'end', 'feb'], small = $$('.cb').sort((a, b) => a.style.getPropertyValue('--i') - b.style.getPropertyValue('--i')), born = performance.now(); let fell = 0, wish = null, rush = () => {}; // small: the twelve boxes on the cover, one falls for every twelfth that has arrived; wish: the chapter somebody is waiting for
+    const FIRST = ['jan'], SOON = ['end', 'feb'], small = $$('.cb').sort((a, b) => a.style.getPropertyValue('--i') - b.style.getPropertyValue('--i')), born = performance.now(); let fell = 0, wish = null, rush = () => {}; // small: the twelve boxes on the cover, one falls for every twelfth that has arrived; wish: the chapter somebody is waiting for
     let drip = 0, shut = true, ready = false, full = 0, news = performance.now(), any = false, dry = false; // any: some pack has begun to arrive; dry: packs cannot be had here
     const need = p => p.l ? p.l === root.dataset.lang : FIRST.includes(p.of), wait = ms => new Promise(r => setTimeout(r, ms)), rest = n => wait(Math.min(4000, 350 * 2 ** n));
     // without an address the browser asks for nothing: each <img> gets the one in memory once its pack is here
@@ -521,12 +521,12 @@
     // the smallest picture there is, to see whether this browser can read AVIF
     const can = () => { const i = new Image(); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGobWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAALGlsb2MAAAAARAAAAgABAAAAAQAAAdAAAAAbAAIAAAABAAAB6wAAABIAAABCaWluZgAAAAAAAgAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAGmluZmUCAAAAAAIAAGF2MDFBbHBoYQAAAAAaaXJlZgAAAAAAAAAOYXV4bAACAAEAAQAAANdpcHJwAAAAsWlwY28AAAAUaXNwZQAAAAAAAAACAAAAAgAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAATY29scm5jbHgAAgACAAGAAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAOcGl4aQAAAAABCAAAAAxhdjFDgQAcAAAAADhhdXhDAAAAAHVybjptcGVnOm1wZWdCOmNpY3A6c3lzdGVtczphdXhpbGlhcnk6YWxwaGEAAAAAHmlwbWEAAAAAAAAAAgABBAECgwQAAgQFBocIAAAANW1kYXQKCBgANsgQEAwgMg8cgAAAWAAAAACv7KrxS4AKBxgANtgQEA0yBxyAAAFgBA8='; return i.decode().then(() => i.naturalWidth > 0, () => false); };
     const run = async () => {
-      const avif = await can(), first = packs.filter(need), L = [...FIRST.map(k => first.filter(p => p.of === k)).flat(), ...first.filter(p => p.l), ...packs.filter(p => !need(p) && !p.l), ...packs.filter(p => !need(p) && p.l)];
+      const avif = await can(), first = packs.filter(need), L = [...FIRST.map(k => first.filter(p => p.of === k)).flat(), ...first.filter(p => p.l), ...SOON.map(k => packs.filter(p => p.of === k)).flat(), ...packs.filter(p => !need(p) && !p.l && !SOON.includes(p.of)), ...packs.filter(p => !need(p) && p.l)];
       const next = async only => { for (;;) { let i = L.findIndex(p => only ? first.includes(p) : wish && uses[wish].includes(p)); if (i < 0 && !only) i = L.length ? 0 : -1; if (i < 0) return; await pack(L.splice(i, 1)[0], avif, !only); kick(); } };
       rush = () => uses[wish].forEach(p => { const i = L.indexOf(p); if (i >= 0) { L.splice(i, 1); pack(p, avif, false).then(kick); } }); // what somebody is waiting for does not queue behind the others
       await Promise.race([Promise.all($$('#start img[src]').map(e => e.decode().catch(() => {}))), wait(5000)]); // nothing else is asked for before the cover stands there
       peep(); await Promise.all([next(true), next(true), next(true)]);
-      await Promise.race([Promise.all($$('#jan img,#feb img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
+      await Promise.race([Promise.all($$('#jan img').filter(e => e.getAttribute('src')).map(e => e.decode().catch(() => {}))), wait(2500)]); // the first chapters are unpacked before they are scrolled to
       ready = true; show(); while (fell < 12) await wait(60); await wait(420); open();
       home.load(); tibet.load(); late.forEach(s => s.load()); import(FILES.avenue).catch(() => {}); next(false); next(false); // the rest, two at a time; the lettering of the other language comes last
     };

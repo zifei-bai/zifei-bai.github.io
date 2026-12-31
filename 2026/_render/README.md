@@ -18,9 +18,9 @@ Safari on the iPhone shows a strip above and below the page, about 60 pixels eac
 
 ## The cover comes first, the rest while somebody reads
 The cover has its own files (`COVER` in `pack.py`: `y2026`, `cv_open`, `cv_front`, `cv_lid`, `cv_boxes`), asked for before anything else. The four
-digits blow up as soon as the balloon is here, then the twelve small boxes fall, one for every twelfth of the first packs (January, February, the last
-page, the lettering of the chosen language). After that the page opens (`gate` in `app.js`) and the other packs follow in the order of the chapters, two
-at a time; the other language comes last. Whoever is faster than the line sees "packing the next box" (`#veil`), and that chapter jumps the queue.
+digits blow up as soon as the balloon is here, then the twelve small boxes fall, one for every twelfth of the first packs (January and the
+lettering of the chosen language). After that the page opens (`gate` in `app.js`) and the other packs follow, two at a time: the last page (its figures look out of the
+big box), then the chapters in their order; the other language comes last. Whoever is faster than the line sees "packing the next box" (`#veil`), and that chapter jumps the queue.
 The three pictures of the big box share one frame, so they lie on each other. `cv_boxes` is a sheet of 6 by 2.
 `light.py` makes AVIF copies (kept in `_render/avif`, not in the repository), `pack.py` puts them one after the other into a few files in
 `pack/` and writes the list `#packs` into `index.html`. In the page they live in memory: `url('img/name.webp')` gives the address there.
