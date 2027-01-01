@@ -23,7 +23,7 @@ repository               : "zifei-bai/zifei-bai.github.io"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.jpg"
+  avatar           : "profile.webp"
   name             : "Zifei Bai (白梓菲)"
   pronouns         : # example: "she/her"  
   bio              : "CS master's student at UMich<br>Incoming intern at Google"

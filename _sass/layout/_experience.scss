@@ -1,0 +1,73 @@
+/* ==========================================================================
+   WORK EXPERIENCE (homepage)
+   ========================================================================== */
+
+.jobs {
+  margin: 1.25em 0 2.5em;
+}
+
+.job {
+  display: flex;
+  gap: 1em;
+  padding: 1.1em 0;
+  border-top: 1px solid var(--global-border-color);
+
+  &:last-child {
+    border-bottom: 1px solid var(--global-border-color);
+  }
+}
+
+.job__logo {
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--global-border-color);
+  border-radius: 10px;
+  font-size: 20px;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* the logo keeps its white ground in the dark theme */
+.job__logo--brand {
+  background: #fff;
+}
+
+.job__body {
+  flex: 1 1 0;
+  min-width: 0;
+
+  p {
+    margin: 0.4em 0 0;
+  }
+}
+
+.job__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1em;
+}
+
+.job__head h3 {
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.35;
+}
+
+.job__when,
+.job__role {
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.job__when {
+  opacity: 0.75;
+}
