@@ -39,6 +39,16 @@
   background: #fff;
 }
 
+.job__logo--umich {
+  background: #00274c;
+  border-color: transparent;
+
+  svg {
+    width: 32px;
+    height: 23px;
+  }
+}
+
 .job__body {
   flex: 1 1 0;
   min-width: 0;
@@ -48,12 +58,14 @@
   }
 }
 
+/* the time stands at the right; on phones always below the name */
 .job__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 1em;
+  @include breakpoint($small) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+  }
 }
 
 .job__head h3 {
@@ -70,4 +82,5 @@
 
 .job__when {
   opacity: 0.75;
+  white-space: nowrap;
 }

@@ -59,6 +59,8 @@ My research interests lie in the scientific understanding of foundation models a
 
 # Work Experience
 
+{% comment %} newest first. The Block M is the one from the URPS poster, in Michigan's maize {% endcomment %}
+{% capture block_m %}<svg width="32" height="23" viewBox="0 0 413 297" role="img" aria-label="University of Michigan"><path fill="#FFCB05" d="M0 0H122L206.5 117 291 0H413V84H381V213H413V297H257V213H291V130L206.5 244 122 130V213H156V297H0V213H32V84H0Z"/></svg>{% endcapture %}
 <div class="jobs">
   <div class="job">
     <div class="job__logo job__logo--brand">
@@ -70,26 +72,26 @@ My research interests lie in the scientific understanding of foundation models a
     </div>
   </div>
   <div class="job">
-    <div class="job__logo"><i class="fas fa-briefcase" aria-hidden="true"></i></div>
+    <div class="job__logo job__logo--umich">{{ block_m }}</div>
     <div class="job__body">
-      <div class="job__head"><h3 class="no_toc">MiningGoat</h3></div>
-      <div class="job__role">Intern</div>
-      <p>Built an internal natural-language-to-SQL platform using Python, Node.js, and the Claude API, enabling 20 non-technical employees to retrieve company data.</p>
-    </div>
-  </div>
-  <div class="job">
-    <div class="job__logo"><i class="fas fa-chalkboard-user" aria-hidden="true"></i></div>
-    <div class="job__body">
-      <div class="job__head"><h3 class="no_toc">University of Michigan</h3><span class="job__when">Fall 2026</span></div>
+      <div class="job__head"><h3 class="no_toc">University of Michigan</h3><span class="job__when">Aug – Dec 2026</span></div>
       <div class="job__role">Teaching Assistant, EECS 453 (Principles of Machine Learning)</div>
     </div>
   </div>
   <div class="job">
-    <div class="job__logo"><i class="fas fa-user-group" aria-hidden="true"></i></div>
+    <div class="job__logo job__logo--umich">{{ block_m }}</div>
     <div class="job__body">
-      <div class="job__head"><h3 class="no_toc">University of Michigan</h3></div>
+      <div class="job__head"><h3 class="no_toc">University of Michigan</h3><span class="job__when">Aug 2025 – May 2026</span></div>
       <div class="job__role">Peer Advisor, Department of Statistics</div>
       <p><a href="https://lsa.umich.edu/stats/undergraduate-students/advising/undergrad-peer-advising.html">Current website</a> · <a href="{{ '/images/Peer_Advisor_Web.jpg' | relative_url }}">Archived website</a> (a screenshot of the Winter 2026 page featuring my profile)</p>
+    </div>
+  </div>
+  <div class="job">
+    <div class="job__logo"><i class="fas fa-briefcase" aria-hidden="true"></i></div>
+    <div class="job__body">
+      <div class="job__head"><h3 class="no_toc">MiningGoat</h3><span class="job__when">May – Aug 2024</span></div>
+      <div class="job__role">Intern</div>
+      <p>Built an internal natural-language-to-SQL platform using Python, Node.js, and the Claude API, enabling 20 non-technical employees to retrieve company data.</p>
     </div>
   </div>
 </div>
