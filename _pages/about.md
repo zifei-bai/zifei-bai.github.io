@@ -21,6 +21,11 @@ poster:
 
 
 
+  /* the same room above every section: Work Experience, Projects, Misc */
+  .page__content > h1 {
+    margin-top: 1.6em;
+  }
+
   .btn {
     text-decoration: none !important;
   }
@@ -90,8 +95,7 @@ My research interests lie in the scientific understanding of foundation models a
     <div class="job__logo"><i class="fas fa-briefcase" aria-hidden="true"></i></div>
     <div class="job__body">
       <div class="job__head"><h3 class="no_toc">MiningGoat</h3><span class="job__when">May – Aug 2024</span></div>
-      <div class="job__role">Intern</div>
-      <p>Built an internal natural-language-to-SQL platform using Python, Node.js, and the Claude API, enabling 20 non-technical employees to retrieve company data.</p>
+      <div class="job__role">Software Engineer Intern</div>
     </div>
   </div>
 </div>
