@@ -73,7 +73,7 @@ My research interests lie in the scientific understanding of foundation models a
     </div>
     <div class="job__body">
       <div class="job__head"><h3 class="no_toc">Google</h3><span class="job__when">Summer 2027</span></div>
-      <div class="job__role">Incoming Intern · Sunnyvale, California</div>
+      <div class="job__role">SWE Intern · Sunnyvale, California</div>
     </div>
   </div>
   <div class="job">
